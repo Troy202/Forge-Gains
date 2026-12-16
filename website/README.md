@@ -6,6 +6,7 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | index.html | Crest, loadable barbell, links |
 | exercises.html | Searchable library; add a movement to your split |
 | splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
+| warmup.html | Timed warm-up (before) and stretches (after), 1 to 20 minutes, matched to a day in your split |
 | nutrition.html | Daily food and water tally, kept in the browser |
 | about.html | What Forge Gains is |
 | join.html | Launch signup (closed until config.js is filled in) |
@@ -15,4 +16,4 @@ Before opening, turn on your host's bot protection or add a CAPTCHA; the form on
 
 `data.js` comes from the app's exercise library. `figures.js` draws the animated demonstrations
 (one hand-set pose per exercise used in plans), `variants.js` assigns other exercises by name to a
-shared movement, `search.js` handles suggestions, and `sources.js` lists the pages checked. Menu nutrition values are approximate.
+shared movement, `warmup-moves.js` draws the warm-up and stretch moves, `search.js` handles suggestions, and `sources.js` lists the pages checked. Menu nutrition values are approximate.

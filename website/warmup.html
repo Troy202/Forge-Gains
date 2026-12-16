@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warm-up and stretches | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the trainer's stopwatch. */
+.setup{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;margin-block:16px}
+.setup select{min-width:min(300px,100%)}
+.mins{min-width:min(280px,100%);flex:1;max-width:420px}
+.mins input{width:100%;padding:0;background:none;border:0;accent-color:var(--brass);min-height:34px}
+.mins output{font:1.3rem var(--display);color:var(--brass)}
+label.check{flex-direction:row;align-items:center;gap:8px;min-height:40px}
+.check input{width:20px;height:20px;accent-color:var(--brass)}
+.check[hidden]{display:none}
+.player{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start;background:var(--panel);border:3px solid var(--brass);border-radius:14px;padding:18px;box-shadow:0 8px 0 var(--iron)}
+.watch{text-align:center}
+.watch svg{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+#left{font:44px var(--display);fill:#2b2d2f}
+#totalleft{display:block;margin:6px 0 12px;color:var(--dim)}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.now h2{margin-block:6px 4px}
+.now p{margin-block:4px}
+#phase,#next{color:var(--dim)}
+#cue{font-size:1.2rem}
+#switch,#done{font:1.3rem var(--display);color:var(--brass);min-height:1.2em}
+#art .demo{max-width:620px}
+#routine ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+#routine h3{margin-block:20px 8px;color:var(--brass)}
+#routine button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;background:var(--iron);color:var(--chalk);border:1.5px solid #e9e0cc44;border-radius:22px;padding:6px 16px;font:1rem var(--body);cursor:pointer}
+#routine button.past{opacity:.55}
+#routine button[aria-current]{background:var(--oxblood);border-color:var(--brass)}
+#routine small{color:var(--dim);white-space:nowrap}#routine [aria-current] small{color:var(--chalk)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){.player{grid-template-columns:minmax(0,1fr);padding:12px}.watch svg{max-width:190px}}
+</style></head><body>
+<main class="wrap">
+<h1>Warm-up and stretches</h1>
+<p>Warm up with movement before you lift, then hold stretches afterwards. Each routine follows the day you pick from your split, for as long as you have.</p>
+<div class="row" role="group" aria-label="Which routine">
+ <button type="button" class="bb" id="mode-warm"><span>Warm-up, before</span></button>
+ <button type="button" class="bb" id="mode-stretch"><span>Stretches, after</span></button>
+</div>
+<div class="setup">
+ <label>Workout day <select id="day"></select></label>
+ <label class="mins">Time: <output id="minsout" for="mins"></output><input id="mins" type="range" min="1" max="20" step="1"></label>
+ <label class="check" id="lowrow"><input type="checkbox" id="low"> No jumping</label>
+ <label class="check"><input type="checkbox" id="beep"> Beep on changes</label>
+ <span id="mix"></span>
+</div>
+<p id="about"></p><p id="short"></p>
+<section class="player" aria-label="Timer">
+ <div class="watch">
+  <svg viewBox="0 0 240 244" role="timer" aria-label="Time left on this move">
+   <rect x="107" y="2" width="26" height="14" rx="4" fill="#c49a45"/><rect x="113" y="14" width="14" height="18" fill="#c49a45"/>
+   <rect x="188" y="34" width="18" height="12" rx="3" fill="#c49a45" transform="rotate(40 197 40)"/>
+   <circle cx="120" cy="132" r="110" fill="#c49a45"/><circle cx="120" cy="132" r="101" fill="#17181a"/><circle cx="120" cy="132" r="95" fill="#efe8d6"/>
+   <circle id="arc" cx="120" cy="132" r="98" fill="none" stroke="#9e3b2e" stroke-width="6" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 120 132)"/>
+   <g id="ticks"></g>
+   <line id="hand" x1="120" y1="132" x2="120" y2="54" stroke="#9e3b2e" stroke-width="4" stroke-linecap="round"/><circle cx="120" cy="132" r="7" fill="#c49a45" stroke="#17181a" stroke-width="2"/>
+   <rect x="68" y="152" width="104" height="48" rx="8" fill="#efe8d6"/>
+   <text id="left" x="120" y="191" text-anchor="middle">0:00</text>
+  </svg>
+  <b id="totalleft"></b>
+  <div id="controls"></div>
+ </div>
+ <div class="now">
+  <div id="art"></div>
+  <h2 id="move"></h2>
+  <p id="cue"></p>
+  <p id="switch"></p>
+  <p id="done"></p>
+  <details id="how" hidden><summary>How to do this lift</summary><ol id="howlist"></ol></details>
+  <p id="next"></p>
+  <p id="phase"></p>
+ </div>
+</section>
+<p class="sr" id="say" aria-live="assertive"></p>
+<h2>Today's routine</h2>
+<p>Select any move to jump to it.</p>
+<div id="routine"></div>
+<h2>Good to know</h2>
+<p>Nothing here should hurt. Ease off a stretch until any pain stops, hold it without bouncing, and breathe. If you have an injury or a health condition, check with a doctor or physio first.</p>
+<p>Based on advice from <a href="https://www.nsca.com/education/articles/kinetic-select/introduction-to-dynamic-warm-up/" rel="noopener" target="_blank">the NSCA</a>, <a href="https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/stretching/art-20047931" rel="noopener" target="_blank">Mayo Clinic</a>, <a href="https://www.health.harvard.edu/healthbeat/how-to-properly-warm-up-before-a-body-weight-workout" rel="noopener" target="_blank">Harvard Health</a> and <a href="https://www.uhhospitals.org/blog/articles/2023/07/dynamic-stretching-how-to-properly-warm-up-for-exercise" rel="noopener" target="_blank">University Hospitals</a>. The routines themselves are put together by this page, not by those organizations.</p>
+</main>
+<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="warmup-moves.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="warmup.js"></script>
+</body></html>

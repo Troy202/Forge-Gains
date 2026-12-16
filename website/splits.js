@@ -29,7 +29,7 @@ function dayCard(d,i){
    el('button',{class:'mini',disabled:i===plan.days.length-1,'aria-label':`Move ${dayLabel(plan,i)} later`,onclick:()=>move(i,1)},'Later'),
    rolling?el('button',{class:'mini',disabled:plan.days.length===1,onclick:()=>{undo=structuredClone(plan);plan.days.splice(i,1);commit()}},'Delete day'):null),
   type,...items,
-  d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal));commit()},'Add to '+dayLabel(plan,i),d.items)},'Add exercise')):null)}
+  d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal));commit()},'Add to '+dayLabel(plan,i),d.items)},'Add exercise'),' ',el('a',{class:'mini warm',href:'warmup.html?day='+i},'Warm up and stretch')):null)}
 function show(e){$('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),barbell('Close',()=>$('dlg').close()));$('dlg').showModal()}
 function pick(muscle,done,title,skip=[]){
  const q=el('input',{type:'search',placeholder:'Search by name','aria-label':'Search exercises'}),m=el('select',{'aria-label':'Muscle'},el('option',{value:''},'Any muscle'),...[...new Set(EX.flatMap(e=>e.muscles))].sort().map(v=>el('option',{value:v},cap(v)))),list=el('div',{class:'results'});

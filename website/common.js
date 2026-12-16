@@ -1,5 +1,5 @@
 // Shared by every page.
-const PAGES=[['index.html','Home'],['exercises.html','Exercises'],['splits.html','Split builder'],['nutrition.html','Nutrition'],['about.html','About'],['join.html','Join']];
+const PAGES=[['index.html','Home'],['exercises.html','Exercises'],['splits.html','Split builder'],['warmup.html','Warm-up'],['nutrition.html','Nutrition'],['about.html','About'],['join.html','Join']];
 const $=id=>document.getElementById(id);
 function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k.startsWith('on'))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
 function barbell(text,onclick,extra={}){return el('button',{class:'bb',type:'button',onclick,...extra},el('span',{},text))}
