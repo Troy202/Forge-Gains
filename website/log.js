@@ -90,7 +90,7 @@ function history(){const ids=[...new Set(log.flatMap(s=>s.ex.filter(x=>x.sets.so
  $('history').replaceChildren(...[...log].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(s=>el('details',{},el('summary',{},`${nice(s.date)}. ${s.day}`),
   el('ul',{},...s.ex.map(x=>{const done=x.sets.filter(t=>t.done);if(!done.length||!byId[x.id])return null;
    return el('li',{},`${byId[x.id].name}: ${done.map(t=>x.kind==='reps'?(t.w!==''&&+t.w?`${t.w} ${s.unit} x ${t.r}`:`${t.r} reps`):`${t.r} ${x.kind}`).join(', ')}`)}).filter(Boolean)),
-  el('button',{type:'button',class:'mini',onclick:()=>{if(confirm('Delete this workout?')){log=log.filter(y=>y!==s);store.set('fg.log',log);history()}}},'Delete workout'))))}
+  el('button',{type:'button',class:'mini',onclick:async()=>{if(await ask('Delete this workout?','Delete it')){log=log.filter(y=>y!==s);store.set('fg.log',log);history()}}},'Delete workout'))))}
 function chart(){const id=$('pick').value,box=$('chart');if(!id){box.replaceChildren();return}
  const points=log.filter(s=>s.ex.some(x=>x.id===id&&x.sets.some(t=>t.done))).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20).map(s=>{const x=s.ex.find(x=>x.id===id),done=x.sets.filter(t=>t.done),w=Math.max(...done.map(t=>convert(+t.w||0,s.unit)));
   return{date:s.date,v:w||Math.max(...done.map(t=>+t.r||0)),weighted:!!w,kind:x.kind}});

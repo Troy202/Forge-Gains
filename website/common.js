@@ -3,6 +3,11 @@ const PAGES=[['index.html','Home'],['myplan.html','My plan'],['log.html','Log'],
 const $=id=>document.getElementById(id);
 function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k.startsWith('on'))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
 function barbell(text,onclick,extra={}){return el('button',{class:'bb',type:'button',onclick,...extra},el('span',{},text))}
+// Some preview windows block the browser's own form sending and pop-ups, so both happen inside the page.
+document.addEventListener('click',ev=>{const b=ev.target.closest?.('button'),f=b?.form;if(!f||b.type!=='submit')return;
+ ev.preventDefault();if(f.noValidate||f.reportValidity())f.dispatchEvent(new SubmitEvent('submit',{bubbles:true,cancelable:true,submitter:b}))});
+function ask(question,yes){return new Promise(done=>{const d=el('dialog',{'aria-label':question},el('p',{},question),el('div',{class:'row'},barbell(yes,()=>d.close('yes')),el('button',{type:'button',class:'mini',autofocus:true,onclick:()=>d.close('no')},'Cancel')));
+ d.onclose=()=>{d.remove();done(d.returnValue==='yes')};document.body.append(d);d.showModal()})}
 const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 (()=>{const here=(location.pathname.split('/').pop()||'index.html').replace('.html','');
 const cur=PAGES.some(p=>p[0]===here+'.html')?here+'.html':'index.html';

@@ -21,9 +21,9 @@ function summary(){const log=store.get('fg.log',[]),plans=Object.keys(store.get(
 
 /* ---------- backup ---------- */
 const backupText=()=>JSON.stringify({app:'forge-gains',version:1,saved:new Date().toISOString(),data:snapshot()});
-function load(text){let file;try{file=JSON.parse(text)}catch{say('backupmsg','That is not a Forge Gains backup.');return}
+async function load(text){let file;try{file=JSON.parse(text)}catch{say('backupmsg','That is not a Forge Gains backup.');return}
  if(file?.app!=='forge-gains'){say('backupmsg','That is not a Forge Gains backup.');return}
- if(!confirm('Replace the routine and settings on this device with the backup? Logged workouts from both are kept.'))return;
+ if(!await ask('Replace the routine and settings on this device with the backup? Logged workouts from both are kept.','Replace them'))return;
  say('backupmsg',restore(file.data)?'Backup restored.':'Nothing in that file could be restored.');summary()}
 $('backup').append(
  barbell('Download backup',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),download:'forge-gains-backup.json'});document.body.append(a);a.click();a.remove();say('backupmsg','If no file appeared, use Copy backup instead.')}),
@@ -75,10 +75,10 @@ function push(){return guarded(async()=>{const year=+$('year-again').value;
  say('syncmsg','Saved to your account.')})}
 function pull(){return guarded(async()=>{const rows=await api(row()+'&select=data,updated_at',{token:await token()});
  if(!rows?.length){say('syncmsg','Nothing saved in your account yet.');return}
- if(!confirm('Replace the routine and settings on this device with your account\'s copy? Logged workouts from both are kept.')){say('syncmsg','Left as it was.');return}
+ if(!await ask('Replace the routine and settings on this device with your account\'s copy? Logged workouts from both are kept.','Replace them')){say('syncmsg','Left as it was.');return}
  restore(rows[0].data);summary();say('syncmsg',`Loaded the copy saved ${new Date(rows[0].updated_at).toLocaleString('en-US')}.`)})}
 function signOut(){return guarded(async()=>{try{await api('/auth/v1/logout',{method:'POST',token:await token()})}catch{}keep(null);say('syncmsg','');say('accountmsg','Signed out. What is on this device stays here.');show()})}
-function remove(){if(!confirm('Delete your account and everything saved in it? This cannot be undone.'))return;
+async function remove(){if(!await ask('Delete your account and everything saved in it? This cannot be undone.','Delete my account'))return;
  return guarded(async()=>{await api('/rest/v1/rpc/delete_my_account',{method:'POST',token:await token(),body:{}});keep(null);say('syncmsg','');say('accountmsg','Your account is deleted.');show()})}
 function enroll(){return guarded(async()=>{const f=await api('/auth/v1/factors',{method:'POST',token:await token(),body:{factor_type:'totp',friendly_name:'Website '+Date.now()}});
  const svg=f.totp.qr_code,src=svg.startsWith('data:')?svg:'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
