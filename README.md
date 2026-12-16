@@ -64,4 +64,7 @@ checked by eye. Have the list reviewed by a qualified trainer, and confirm the p
 selling the app.
 
 ## Website
-`website/index.html` is one self-contained file. Upload it to any static host.
+Six static pages with no build step: home, exercise library, split builder, fuel counter,
+house rules and launch signup. Upload the whole `website/` folder to any static host.
+Signups stay closed until you run `supabase/waitlist.sql` and fill in `website/config.js`
+(see `website/README.md`).

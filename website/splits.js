@@ -21,7 +21,7 @@ function dayCard(d,i){
   const num=(key,max,label)=>el('input',{type:'number',min:1,max,value:x[key],'aria-label':`${label} for ${e.name}`,onchange:ev=>{x[key]=Math.min(max,Math.max(1,Math.round(+ev.target.value)||1));commit()}});
   return el('div',{class:'item'},el('span',{},e.name),el('button',{class:'mini','aria-label':'Remove '+e.name,onclick:()=>{d.items.splice(n,1);commit()}},'Remove'),
    el('span',{},num('sets',20,'Sets'),'x',num('reps',200,x.unit==='reps'?'Reps':'Time'),x.unit),
-   el('span',{},el('button',{class:'mini',onclick:()=>pick(e.muscles[0],c=>{d.items[n]=newItem(c,plan.goal);commit()},'Swap '+e.name)},'Swap'),el('button',{class:'mini',onclick:()=>show(e)},'Watch')))});
+   el('span',{},el('button',{class:'mini',onclick:()=>pick(e.muscles[0],c=>{d.items[n]=newItem(c,plan.goal);commit()},'Swap '+e.name,d.items)},'Swap'),el('button',{class:'mini',onclick:()=>show(e)},'Watch')))});
  const rolling=plan.mode==='rolling';
  return el('div',{class:'daycard'+(d.type==='rest'?' rest':'')},
   el('header',{},el('b',{},dayLabel(plan,i)),
@@ -29,12 +29,12 @@ function dayCard(d,i){
    el('button',{class:'mini',disabled:i===plan.days.length-1,'aria-label':`Move ${dayLabel(plan,i)} later`,onclick:()=>move(i,1)},'Later'),
    rolling?el('button',{class:'mini',disabled:plan.days.length===1,onclick:()=>{undo=structuredClone(plan);plan.days.splice(i,1);commit()}},'Delete day'):null),
   type,...items,
-  d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal));commit()},'Add to '+dayLabel(plan,i))},'Add exercise')):null)}
+  d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal));commit()},'Add to '+dayLabel(plan,i),d.items)},'Add exercise')):null)}
 function show(e){$('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),barbell('Close',()=>$('dlg').close()));$('dlg').showModal()}
-function pick(muscle,done,title){
+function pick(muscle,done,title,skip=[]){
  const q=el('input',{type:'search',placeholder:'Search by name','aria-label':'Search exercises'}),m=el('select',{'aria-label':'Muscle'},el('option',{value:''},'Any muscle'),...[...new Set(EX.flatMap(e=>e.muscles))].sort().map(v=>el('option',{value:v},cap(v)))),list=el('div',{class:'results'});
  m.value=muscle;
- const run=()=>{const s=q.value.trim().toLowerCase();const hits=EX.filter(e=>usable(e,plan.equip)&&(!s||e.name.toLowerCase().includes(s))&&(!m.value||e.muscles.includes(m.value)));
+ const run=()=>{const s=q.value.trim().toLowerCase();const hits=EX.filter(e=>usable(e,plan.equip)&&!skip.some(x=>x.id===e.id)&&(!s||e.name.toLowerCase().includes(s))&&(!m.value||e.muscles.includes(m.value)));
   // Familiar lifts first.
   const common=new Set(Object.values(POOL).flat());hits.sort((a,b)=>common.has(b.id)-common.has(a.id));
   list.replaceChildren(...hits.slice(0,30).map(e=>el('button',{class:'mini',onclick:()=>{$('dlg').close();done(e)}},e.name)),el('p',{},hits.length>30?`${hits.length-30} more. Type to narrow the list.`:hits.length?'':'Nothing matches with your equipment.'))};
