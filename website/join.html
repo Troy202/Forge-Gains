@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join the list | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: a gym membership card. */
+.member{max-width:560px;margin:24px auto;background:linear-gradient(135deg,#d8b25a,#a67c2e);color:var(--iron);border-radius:18px;padding:28px;box-shadow:10px 12px 0 var(--iron);border:3px solid var(--chalk)}
+.member h2{margin-top:0}.member input[type=email]{width:100%;background:var(--chalk);color:var(--iron);border-color:var(--iron)}
+.member form{display:grid;gap:14px;justify-items:start}.member form>label:first-child{justify-self:stretch}
+.check{flex-direction:row;gap:10px;align-items:center}
+</style></head><body>
+<main class="wrap">
+<h1 style="text-align:center">Join the list</h1>
+<div class="member"><h2>Founding member card</h2><p>Leave your email to hear when Forge Gains opens on iPhone.</p>
+<form id="form">
+ <label>Email <input id="email" type="email" required maxlength="254" autocomplete="email"></label>
+ <label class="check"><input id="age" type="checkbox" required> I am 13 or older</label>
+ <input id="trap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+ <button class="bb" id="go"><span>Sign me up</span></button>
+</form><p id="msg" role="status"></p></div>
+<section style="max-width:560px;margin:auto"><h2>Privacy</h2>
+<p>This form stores your email address and the date you signed up, only to tell you about the launch. It is not sold or shared for advertising. The list is stored with Supabase. To be removed, contact <b id="contact">the address shown here once signups open</b>.</p>
+<p>The other pages keep your splits and food list in your own browser; they are not sent to us.</p></section>
+</main>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+const C=window.FORGE_CONFIG||{},ready=!!(C.supabaseUrl&&C.anonKey&&C.contactEmail);
+if(ready)$('contact').textContent=C.contactEmail;else{$('go').disabled=true;$('msg').textContent='Signups are not open yet.'}
+$('form').onsubmit=async ev=>{ev.preventDefault();if(!ready||$('trap').value)return;$('go').disabled=true;$('msg').textContent='Sending.';
+ try{const r=await fetch(C.supabaseUrl+'/rest/v1/waitlist',{method:'POST',headers:{apikey:C.anonKey,Authorization:'Bearer '+C.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({email:$('email').value.trim().toLowerCase()})});
+  // 409 means already listed. Say the same thing so nobody can probe who signed up.
+  if(!r.ok&&r.status!==409)throw 0;$('msg').textContent="You're on the list.";$('form').hidden=true}
+ catch{$('msg').textContent='That did not go through. Check your connection and try again.';$('go').disabled=false}};
+</script></body></html>

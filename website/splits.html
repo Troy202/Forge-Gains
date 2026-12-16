@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Split builder | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Cabin+Sketch:wght@700&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the coach's chalkboard. */
+h1,h2,.board h3{font-family:'Cabin Sketch','Alfa Slab One',cursive}
+.board{background:#22302a;border:12px solid #6b4a2b;border-radius:8px;padding:16px;box-shadow:0 8px 0 var(--iron),inset 0 0 60px #0008}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.preset{text-align:left;background:none;color:var(--chalk);border:2px dashed #e9e0cc88;border-radius:8px;padding:10px 12px;cursor:pointer;font:.95rem var(--body)}
+.preset b{display:block;font:1.35rem 'Cabin Sketch',cursive}
+.preset[aria-pressed=true]{border:3px solid var(--brass);background:#ffffff14}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.daycard{border:2px solid #e9e0cc66;border-radius:8px;padding:12px;min-width:0}
+.daycard.rest{border-style:dashed;opacity:.75}
+.daycard header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.daycard header b{flex:1;font:1.5rem 'Cabin Sketch',cursive;color:var(--brass)}
+.daycard select{width:100%}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding-block:8px;border-bottom:1px solid #e9e0cc33}
+.item>span{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.item input{width:4.2em;padding:3px 6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal div{border:1px solid #e9e0cc33;border-radius:4px;padding:5px;min-height:64px;font-size:.8rem;overflow-wrap:anywhere}
+.cal div.on{background:var(--oxblood);border-color:var(--brass)}.cal div.now{outline:3px solid var(--brass)}
+.cal b{display:block;color:var(--brass)}.cal .on b{color:var(--chalk)}.cal .head{min-height:0;border:0;text-align:center;font-weight:600}
+.meter{display:grid;grid-template-columns:8.5em 1fr 4em;gap:8px;align-items:center;margin-block:4px}
+.meter span{height:14px;background:repeating-linear-gradient(90deg,var(--chalk) 0 9px,transparent 9px 12px)}
+.results button{display:block;width:100%;text-align:left;margin-block:4px}
+@media(max-width:560px){.cal div{font-size:.62rem;padding:2px}.days{grid-template-columns:1fr}}
+</style></head><body>
+<main class="wrap">
+<h1>Split builder</h1>
+<p>Pick a split, then change anything: swap days, reorder them, run it as a Monday to Sunday week or as a rolling rotation, and trade out any exercise. Your work is kept in this browser.</p>
+<h2>1. Choose a starting split</h2>
+<div class="board"><div class="presets" id="presets"></div></div>
+<h2>2. Set it up</h2>
+<div class="row">
+ <label>Schedule <select id="mode"><option value="week">Fixed week (Mon to Sun)</option><option value="rolling">Rolling rotation</option></select></label>
+ <label>Equipment <select id="equip"></select></label><label>Goal <select id="goal"></select></label><label>Start date <input id="start" type="date"></label>
+</div>
+<div class="row" id="tools"></div>
+<p id="hint"></p><p id="note"></p>
+<h2>3. Arrange your days</h2>
+<div class="board"><div class="days" id="days"></div></div>
+<h2>Weekly sets by muscle</h2>
+<p>Count of planned sets per week, by each exercise's main muscle. Use it to spot what a split leaves out.</p>
+<div id="volume"></div>
+<h2>Your calendar</h2>
+<div class="row" id="calnav"></div>
+<div class="board"><div class="cal" id="cal"></div></div>
+<h2>Saved splits</h2>
+<div class="row"><label>Name <input id="name" maxlength="40" placeholder="Summer block"></label><span id="savebar"></span></div>
+<div class="row" id="saved"></div><p id="status" aria-live="polite"></p>
+<textarea id="text" rows="8" hidden readonly aria-label="Your split as text" style="width:100%"></textarea>
+<dialog id="dlg"></dialog>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="splits.js"></script>
+</body></html>

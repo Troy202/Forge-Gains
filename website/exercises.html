@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exercise library | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Special+Elite&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: a gym's old card catalog. */
+.drawers{display:flex;flex-wrap:wrap;gap:4px;border-bottom:6px solid #6b4a2b;margin-top:18px}
+.drawers button{font:.95rem 'Special Elite',Courier,monospace;background:#8a6a45;color:#fff;border:0;border-radius:8px 8px 0 0;padding:8px 14px;cursor:pointer}
+.drawers button[aria-pressed=true]{background:var(--chalk);color:var(--iron)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-block:22px}
+.card{text-align:left;cursor:pointer;background:var(--chalk) repeating-linear-gradient(transparent 0 25px,#9db 25px 26px);color:var(--iron);border:0;border-top:5px solid var(--oxblood);padding:10px;box-shadow:5px 6px 0 var(--iron);font:1rem 'Special Elite',Courier,monospace;transition:transform .12s}
+.card:hover{transform:rotate(-.8deg) translateY(-3px)}
+.card b{display:block;margin-block:8px 2px}
+ol li{margin-bottom:6px}
+</style></head><body>
+<main class="wrap">
+<h1>Exercise library</h1>
+<p>Pull a card to watch the movement and read the steps. Demonstrations blend the start and finish positions; they are photos, not video.</p>
+<div class="row"><label>Search <input id="q" type="search" placeholder="Bench, curl, squat"></label>
+<label>Equipment <select id="eq"></select></label><label>Level <select id="lv"></select></label><span id="count" aria-live="polite"></span></div>
+<div class="drawers" id="drawers"></div>
+<div class="cards" id="cards"></div>
+<div class="row center" id="more"></div>
+<dialog id="dlg"></dialog>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="plan.js"></script>
+<script>
+let muscle='',shown=18;
+const uniq=a=>[...new Set(a)].sort();
+function options(sel,list){sel.append(el('option',{value:''},'Any'),...list.map(v=>el('option',{value:v},cap(v))))}
+options($('eq'),uniq(EX.map(e=>e.equipment)));options($('lv'),uniq(EX.map(e=>e.level)));
+for(const m of ['',...uniq(EX.flatMap(e=>e.muscles))])$('drawers').append(el('button',{'aria-pressed':String(m===''),onclick:ev=>{muscle=m;shown=18;[...$('drawers').children].forEach(c=>c.setAttribute('aria-pressed',c===ev.target));render()}},m?cap(m):'All'));
+function render(){const q=$('q').value.trim().toLowerCase();
+ const list=EX.filter(e=>(!q||e.name.toLowerCase().includes(q))&&(!muscle||e.muscles.includes(muscle))&&(!$('eq').value||e.equipment===$('eq').value)&&(!$('lv').value||e.level===$('lv').value));
+ $('count').textContent=list.length+' exercises';
+ $('cards').replaceChildren(...list.slice(0,shown).map(e=>el('button',{class:'card',onclick:()=>open_(e)},demo(e),el('b',{},e.name),`${e.muscles.join(', ')} / ${e.equipment}`)));
+ if(!list.length)$('cards').append(el('p',{},'No card matches. Clear the search or pick All.'));
+ $('more').replaceChildren(...(list.length>shown?[barbell('Show more',()=>{shown+=18;render()})]:[]))}
+function open_(e){const plan=loadPlan();
+ const day=el('select',{'aria-label':'Day in your split'},...plan.days.map((d,i)=>d.type==='rest'?null:el('option',{value:i},`${dayLabel(plan,i)}: ${TYPES[d.type].name}`)));
+ const note=el('span',{'aria-live':'polite'});
+ $('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),
+  el('div',{class:'row'},day,barbell('Add to my split',()=>{if(day.value===''){note.textContent='Your split has no training days yet.';return}plan.days[+day.value].items.push(newItem(e,plan.goal));note.textContent=savePlan(plan)?'Added.':'This browser would not save it.'}),barbell('Close',()=>$('dlg').close()),note));
+ $('dlg').showModal()}
+$('q').oninput=$('eq').onchange=$('lv').onchange=()=>{shown=18;render()};render();
+</script></body></html>

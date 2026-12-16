@@ -1,0 +1,16 @@
+# Forge Gains website
+Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static host.
+
+| Page | What it does |
+|---|---|
+| index.html | Crest, loadable barbell, links |
+| exercises.html | Searchable library; add a movement to your split |
+| splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
+| nutrition.html | Daily food and water tally, kept in the browser |
+| about.html | What Forge Gains is |
+| join.html | Launch signup (closed until config.js is filled in) |
+
+**Open signups:** run `supabase/waitlist.sql`, then fill in `config.js`. Read addresses in the Supabase dashboard.
+Before opening, turn on your host's bot protection or add a CAPTCHA; the form only has a simple trap field.
+
+`data.js` and `sheets/` are generated from the app's exercise library. Menu nutrition values are approximate.

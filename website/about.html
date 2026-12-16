@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the rules posted on the gym wall. */
+.wall{max-width:760px;margin:24px auto;background:#e9e0cc;color:var(--iron);border:14px solid var(--iron);outline:3px solid var(--brass);padding:clamp(20px,5vw,48px)}
+.wall h1{text-shadow:none;color:var(--oxblood);text-align:center}
+.wall ol{counter-reset:r;list-style:none;padding:0}.wall li{counter-increment:r;display:grid;grid-template-columns:54px 1fr;gap:10px;padding-block:16px;border-top:3px double #0005}
+.wall li::before{content:counter(r);font:2.2rem var(--display);color:var(--oxblood)}
+</style></head><body>
+<main class="wrap"><div class="wall">
+<h1>House rules</h1>
+<p>Forge Gains is a workout and nutrition tracker being built for iPhone. These are the rules it is built around.</p>
+<ol>
+<li><div><h3>Train your way</h3>Push, pull, legs, body-part days or your own mix. No single split is forced on you.</div></li>
+<li><div><h3>Learn the movement first</h3>Exercises come with written steps, and most with photo demonstrations.</div></li>
+<li><div><h3>Your log is yours</h3>In the app, the database lets each account read and change only its own records. You can add two-factor sign-in and delete your account.</div></li>
+<li><div><h3>No hidden doors</h3>Administrators sign in with two factors. They can suspend accounts and cannot read your logs through the app.</div></li>
+<li><div><h3>Everyone can browse</h3>No account is needed to study exercises. Accounts start the year you turn 14, and teens get no calorie targets or weight goals.</div></li>
+</ol>
+<p>The app is still in development, so features can change before release.</p>
+</div></main>
+<script src="common.js"></script></body></html>
