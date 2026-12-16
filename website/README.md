@@ -13,4 +13,5 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 **Open signups:** run `supabase/waitlist.sql`, then fill in `config.js`. Read addresses in the Supabase dashboard.
 Before opening, turn on your host's bot protection or add a CAPTCHA; the form only has a simple trap field.
 
-`data.js` and `sheets/` are generated from the app's exercise library. Menu nutrition values are approximate.
+`data.js` comes from the app's exercise library. `figures.js` draws the animated demonstrations
+(one hand-set pose per exercise) and `sources.js` lists the pages each was checked against. Menu nutrition values are approximate.

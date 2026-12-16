@@ -26,11 +26,8 @@ input[type=number]{width:5.2em}
 label{display:inline-flex;flex-direction:column;gap:3px;font-weight:600;min-width:0}
 :focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-block:14px}.center{justify-content:center;text-align:center}
-.demo{position:relative;aspect-ratio:3/2;background:var(--iron);overflow:hidden}
-.demo i{position:absolute;inset:0;background-size:200% 800%;filter:sepia(.45) contrast(1.05)}
-.demo i+i{animation:blend 2.4s ease-in-out infinite}
-.demo.none{display:grid;place-items:center;color:var(--dim);padding:10px;text-align:center}
-@keyframes blend{0%,30%{opacity:0}50%,80%{opacity:1}100%{opacity:0}}
+.demo{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#efe8d6;border-radius:6px}
+.demo.none{display:grid;place-items:center;color:#4a463c;padding:10px;text-align:center}
 dialog{background:var(--panel);color:var(--chalk);border:3px solid var(--brass);border-radius:6px;width:min(640px,94vw);max-height:90vh;padding:18px}
 dialog::backdrop{background:#000b}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
