@@ -79,13 +79,13 @@ function topUp(plan){const p=plan.profile;if(!['muscle','gain','bodybuild'].incl
   let sets=mine.reduce((s,x)=>s+x.sets,0);
   for(let pass=0;pass<2&&sets<10;pass++)for(const x of mine){if(sets>=10)break;if(x.sets<5&&room(x)){x.sets++;sets++}}}}
 function makeRoutine(p,r){const plan={split:-1,name:`${GOAL_INFO[p.goal].name}: ${r.name}`,mode:'week',equip:p.equip,goal:p.goal,
-  profile:{age:p.age,exp:p.exp,mins:p.mins,rest:p.rest,injuries:p.injuries},block:{weeks:p.weeks,every:p.every},start:today(),days:r.days.map(d=>({...d,items:[]}))};
+  profile:{age:p.age,exp:p.exp,mins:p.mins,count:p.count,rest:p.rest,injuries:p.injuries},block:{weeks:p.weeks,every:p.every},start:today(),days:r.days.map(d=>({...d,items:[]}))};
  plan.days=refill(plan,(p.shuffle||0)+(r.shift||0));topUp(plan);
  if(r.extra)for(const d of plan.days)d.items.filter(x=>x.unit==='reps').slice(0,2).forEach(x=>x.sets=Math.min(5,x.sets+1));
  return plan}
 
 /* ---------- page ---------- */
-const answers={goal:'muscle',split:'auto',days:3,exp:'new',equip:'gym',mins:45,band:'10',under18:'yes',weeks:6,every:2,injuries:[],...store.get('fg.profile',{})};
+const answers={goal:'muscle',split:'auto',days:3,exp:'new',equip:'gym',mins:45,count:0,band:'10',under18:'yes',weeks:6,every:2,injuries:[],...store.get('fg.profile',{})};
 answers.rest??=REST_DEFAULT[answers.goal];
 const ageGroup=(band,under18)=>band==='10'?(under18==='yes'?'teen':'adult'):+band>=60?'older':'adult';
 answers.age=ageGroup(answers.band,answers.under18);
@@ -100,7 +100,9 @@ function goals(){if(teen()&&WEIGHT_GOALS.includes(answers.goal))answers.goal='ge
    if(!answers.ownRest)$('rest').value=String(REST_DEFAULT[k]);stale()}}),el('b',{},g.name),el('span',{},g.short))));
  $('underrow').hidden=$('band').value!=='10';$('teen').hidden=!teen();$('agehint').hidden=!teen();
  for(const o of $('days').options)o.disabled=teen()&&o.value==='6';
- if(teen()&&$('days').value==='6')$('days').value='5'}
+ if(teen()&&$('days').value==='6')$('days').value='5';
+ for(const o of $('count').options)o.disabled=teen()&&+o.value>8;
+ if(teen()&&+$('count').value>8)$('count').value='8'}
 function splits(){$('splits').replaceChildren(...['auto',...CHOICES].map(v=>{const s=v==='auto'?null:SPLITS[v];
  return el('label',{class:'chip'},el('input',{type:'radio',name:'split',value:v,checked:String(v)===String(answers.split),onchange:()=>{answers.split=String(v);
   if(s&&+$('days').value<daysNeeded(v))$('days').value=String(daysNeeded(v));stale()}}),el('span',{},s?s.name:'Suggest one for me'))}))
@@ -110,7 +112,7 @@ function aboutSplit(){const v=answers.split;if(v==='auto'){$('splitnote').textCo
  $('splitnote').textContent=`${SPLITS[+v].about} It needs at least ${need} days a week.`+(cycleOf(+v).length>1&&days%cycleOf(+v).length?' With your number of days, some parts get one more turn than others.':'')}
 function read(){answers.band=$('band').value;answers.under18=$('under18').value;answers.age=ageGroup(answers.band,answers.under18);
  if(answers.split!=='auto'&&+$('days').value<daysNeeded(+answers.split))$('days').value=String(daysNeeded(+answers.split));
- for(const k of['days','mins','rest','weeks','every'])answers[k]=+$(k).value;answers.exp=$('exp').value;answers.equip=$('equip').value;
+ for(const k of['days','mins','count','rest','weeks','every'])answers[k]=+$(k).value;answers.exp=$('exp').value;answers.equip=$('equip').value;
  answers.injuries=[...document.querySelectorAll('#injuries input:checked')].map(i=>i.value)}
 function stale(){aboutSplit();if(!$('results').hidden)build()}
 function build(){read();aboutSplit();store.set('fg.profile',answers);options=routines(answers);picked=Math.min(picked,options.length-1);shownWeek=0;$('results').hidden=false;$('done').replaceChildren();render()}
@@ -138,10 +140,13 @@ function render(){
  $('walk').textContent=c<150?'For general health, aim for at least 150 minutes of moderate activity a week. Brisk walks on other days count.':'';
  $('weektabs').replaceChildren(...Array.from({length:plan.block.weeks+1},(_,w)=>el('button',{type:'button',class:'mini','aria-pressed':String(w===shownWeek),onclick:()=>{shownWeek=w;render()}},w===plan.block.weeks?`Week ${w+1}: phase 2`:w===plan.block.weeks-1?`Week ${w+1}: easier`:`Week ${w+1}`)));
  $('weeknote').textContent=shownWeek?'A look ahead. Make swaps on week 1 and they carry through.':'';
- $('week').replaceChildren(...plan.days.map((_,i)=>sessionDay(plan,i,shownWeek)).map((d,i)=>d.type==='rest'?null:el('section',{class:'day'},el('h3',{},`${WEEKDAYS[i]}: ${TYPES[d.type].name}`),el('p',{class:'est'},`About ${minutesFor(d.items,answers.rest)} minutes`),d.items.some(x=>x.spare)?el('p',{class:'est'},'Few moves fit this day with your equipment and limits, so core work fills the gap. Another split or more equipment would give you more.'):null,
+ $('week').replaceChildren(...plan.days.map((_,i)=>sessionDay(plan,i,shownWeek)).map((d,i)=>d.type==='rest'?null:el('section',{class:'day'},el('h3',{},`${WEEKDAYS[i]}: ${TYPES[d.type].name}`),el('p',{class:'est'},`${lifts(d)?`${lifts(d)} exercise${lifts(d)>1?'s':''}${d.items.length>lifts(d)?' and cardio':''}, about`:'About'} ${minutesFor(d.items,answers.rest)} minutes`),
+  minutesFor(d.items,answers.rest)>answers.mins+5?el('p',{class:'est'},`That is longer than the ${answers.mins} minutes you set. Take an exercise out or shorten your rest.`):null,
+  answers.count&&!d.edited&&d.type!=='cardio'&&lifts(d)<answers.count?el('p',{class:'est'},`Only ${lifts(d)} suit this day for your age, experience, equipment and limits. You can add others yourself.`):null,d.items.some(x=>x.spare)?el('p',{class:'est'},'Few moves fit this day with your equipment and limits, so core work fills the gap. Another split or more equipment would give you more.'):null,
   el('ul',{},...d.items.map((x,n)=>{const e=byId[x.id];return el('li',{},el('b',{},e.name),el('span',{},x.unit==='reps'?`${x.sets} sets of ${x.reps}`:x.unit==='sec'?`${x.sets} holds of ${x.reps} seconds`:`${x.reps} minutes`),
    el('span',{class:'acts'},el('button',{type:'button',class:'mini','aria-label':'Watch '+e.name,onclick:()=>watch(e)},'Watch'),shownWeek?null:el('button',{type:'button',class:'mini','aria-label':'Swap '+e.name,onclick:()=>swap(plan.days[i],n)},'Swap'),
-    shownWeek?null:el('button',{type:'button',class:'mini','aria-label':`I don't like ${e.name}`,onclick:()=>dislike(e)},'Don\'t like it')))})))).filter(Boolean));
+    shownWeek?null:el('button',{type:'button',class:'mini','aria-label':`I don't like ${e.name}`,onclick:()=>dislike(e)},'Don\'t like it'),shownWeek||d.items.length<2?null:el('button',{type:'button',class:'mini','aria-label':'Remove '+e.name+' from this day',onclick:()=>removeOne(plan.days[i],n)},'Remove')))})),
+  shownWeek||d.type==='cardio'||lifts(d)>=12?null:el('button',{type:'button',class:'mini','aria-label':`Add an exercise to ${WEEKDAYS[i]}`,onclick:()=>addOne(plan.days[i])},'Add an exercise'))).filter(Boolean));
  excluded()}
 
 function excluded(){const no=[...avoided()].filter(id=>byId[id]);
@@ -155,12 +160,26 @@ function replaceEverywhere(plan,from,to){for(const d of plan.days)d.items=d.item
 function alternatives(e,day,plan){const no=avoided(),common=Object.values(POOL).flat(),slot=Object.entries(POOL).filter(([,ids])=>ids.includes(e.id)).flatMap(([,ids])=>ids);
  const rank=x=>slot.includes(x.id)?0:common.includes(x.id)?1:Figures.has(x.id)?2:3;
  return EX.filter(x=>x.id!==e.id&&!no.has(x.id)&&!hurts(x,plan.profile)&&usable(x,plan.equip)&&x.category===e.category&&(e.category==='cardio'||x.muscles[0]===e.muscles[0])&&!(plan.profile.age==='teen'&&x.level==='expert')&&!day.items.some(y=>y.id===x.id)).sort((a,b)=>rank(a)-rank(b))}
+/* A searchable list of exercises to choose one from. */
+function pick(title,intro,choices,choose){
+ const q=el('input',{type:'search',placeholder:'Search these','aria-label':'Search these exercises'}),list=el('div',{class:'alts'});
+ const run=()=>{const hits=Search.find(q.value,choices);
+  list.replaceChildren(...hits.slice(0,25).map(x=>el('div',{},el('button',{type:'button',class:'mini pick',onclick:()=>{$('dlg').close();choose(x)}},x.name),el('button',{type:'button',class:'mini','aria-label':'Watch '+x.name,onclick:()=>watch(x)},'Watch'))),el('p',{},hits.length>25?`${hits.length-25} more. Type to narrow the list.`:hits.length?'':'Nothing else matches with your equipment.'))};
+ q.oninput=run;$('dlg').replaceChildren(el('h3',{},title),el('p',{},intro),el('div',{class:'row'},q,barbell('Close',()=>$('dlg').close())),list);run();$('dlg').showModal()}
 function swap(day,n){const plan=options[picked].plan,e=byId[day.items[n].id];
- const q=el('input',{type:'search',placeholder:'Search these','aria-label':'Search alternatives'}),list=el('div',{class:'alts'});
- const choose=x=>{replaceEverywhere(plan,e.id,x);$('dlg').close();note(`Swapped ${e.name} for ${x.name}.`);render()};
- const run=()=>{const hits=Search.find(q.value,alternatives(e,day,plan));
-  list.replaceChildren(...hits.slice(0,25).map(x=>el('div',{},el('button',{type:'button',class:'mini pick',onclick:()=>choose(x)},x.name),el('button',{type:'button',class:'mini','aria-label':'Watch '+x.name,onclick:()=>watch(x)},'Watch'))),el('p',{},hits.length>25?`${hits.length-25} more. Type to narrow the list.`:hits.length?'':'Nothing else matches with your equipment.'))};
- q.oninput=run;$('dlg').replaceChildren(el('h3',{},'Swap '+e.name),el('p',{},'These work the same main muscle.'),el('div',{class:'row'},q,barbell('Close',()=>$('dlg').close())),list);run();$('dlg').showModal()}
+ pick('Swap '+e.name,'These work the same main muscle.',alternatives(e,day,plan),x=>{replaceEverywhere(plan,e.id,x);note(`Swapped ${e.name} for ${x.name}.`);render()})}
+
+const lifts=d=>d.items.filter(x=>x.unit!=='min').length;
+/* Exercises that suit this kind of day, familiar ones first. */
+function fits(day,plan){const no=avoided(),slots=TYPES[day.type].slots.filter(s=>s!=='cardio'),pool=new Set(slots.flatMap(s=>POOL[s]));
+ const muscles=new Set(slots.map(s=>byId[POOL[s][0]].muscles[0]));if(muscles.has('hamstrings'))muscles.add('glutes');
+ // Each muscle's main lift comes first, then its second choice, and so on.
+ const rank=x=>pool.has(x.id)?Math.min(...slots.map(s=>POOL[s].indexOf(x.id)).filter(i=>i>=0)):Figures.has(x.id)?100:101;
+ return EX.filter(x=>(pool.has(x.id)||x.category==='strength'&&muscles.has(x.muscles[0]))&&!no.has(x.id)&&!hurts(x,plan.profile)&&usable(x,plan.equip)&&!(plan.profile.age==='teen'&&x.level==='expert')&&!day.items.some(y=>y.id===x.id)).sort((a,b)=>rank(a)-rank(b))}
+function addOne(day){const plan=options[picked].plan;
+ pick(`Add to ${TYPES[day.type].name.toLowerCase()} day`,'These suit the muscles worked that day.',fits(day,plan),x=>{const at=day.items.findIndex(y=>y.unit==='min');
+  day.items.splice(at<0?day.items.length:at,0,newItem(x,plan.goal,plan.profile));day.edited=true;note(`Added ${x.name}.`);render()})}
+function removeOne(day,n){const[x]=day.items.splice(n,1);day.edited=true;note(`Removed ${byId[x.id].name} from that day.`);render()}
 function dislike(e){const no=[...avoided(),e.id];if(!store.set('fg.avoid',no)){note('This browser would not save that. Use Swap instead.');return}
  // Change only this exercise, so other swaps you made stay.
  let used='';for(const o of options)for(const day of o.plan.days){const n=day.items.findIndex(x=>x.id===e.id);if(n<0)continue;
@@ -173,14 +192,15 @@ function use(){const plan=structuredClone(options[picked].plan),old=store.get('f
  $('done').replaceChildren(el('p',{},`${plan.name} is now your routine.`),el('div',{class:'row'},el('a',{class:'bb',href:'log.html'},el('span',{},'Log today\'s workout')),el('a',{class:'bb',href:'splits.html'},el('span',{},'See the calendar')),el('a',{class:'bb',href:'warmup.html'},el('span',{},'Warm up for today'))));
  $('done').scrollIntoView({block:'nearest'})}
 function ownRoutine(){const old=store.get('fg.current');if(validPlan(old)){const all=store.get('fg.plans',{});all['Before my new plan']=old;store.set('fg.plans',all)}
- read();store.set('fg.profile',answers);const blank=makePlan(SPLITS.length-1,'week',answers.equip,answers.goal,{age:answers.age,exp:answers.exp,mins:answers.mins,rest:answers.rest,injuries:answers.injuries});
+ read();store.set('fg.profile',answers);const blank=makePlan(SPLITS.length-1,'week',answers.equip,answers.goal,{age:answers.age,exp:answers.exp,mins:answers.mins,count:answers.count,rest:answers.rest,injuries:answers.injuries});
  if(savePlan(blank))location.href='splits.html';else note('This browser would not save it.')}
 
 for(let v=30;v<=120;v+=15)$('mins').append(el('option',{value:v},`${v} minutes`));
+for(let v=3;v<=10;v++)$('count').append(el('option',{value:v},`${v} exercises`));
 for(let v=30;v<=300;v+=30)$('rest').append(el('option',{value:v},clock(v)));
 for(const[k,[label]]of Object.entries(INJURIES))$('injuries').append(el('label',{class:'chip'},el('input',{type:'checkbox',value:k,checked:answers.injuries.includes(k),onchange:stale}),el('span',{},label)));
-for(const k of['band','under18','days','exp','equip','mins','rest','weeks','every'])$(k).value=String(answers[k]);
-for(const k of['days','exp','equip','mins','weeks','every'])$(k).onchange=stale;
+for(const k of['band','under18','days','exp','equip','mins','count','rest','weeks','every'])$(k).value=String(answers[k]);
+for(const k of['days','exp','equip','mins','count','weeks','every'])$(k).onchange=stale;
 $('rest').onchange=()=>{answers.ownRest=true;stale()};
 $('band').onchange=$('under18').onchange=()=>{goals();stale()};
 goals();splits();

@@ -79,7 +79,7 @@ function newItem(e,goal,profile){if(e.category==='cardio')return{id:e.id,sets:1,
  return{id:e.id,sets,reps,unit:'reps'}}
 const setsFor=(goal,profile)=>newItem({id:'',name:'',category:'strength'},goal,profile).sets;
 // How many lifts fit: about 40 seconds a set plus the rest, after 5 minutes to warm up.
-function exercisesFor(goal,profile,cardio){if(!profile?.mins)return 0;const per=setsFor(goal,profile)*(40+(profile.rest||REST_DEFAULT[goal]||90))/60;
+function exercisesFor(goal,profile,cardio){if(profile?.count)return profile.count;if(!profile?.mins)return 0;const per=setsFor(goal,profile)*(40+(profile.rest||REST_DEFAULT[goal]||90))/60;
  return Math.min(10,Math.max(3,Math.round((profile.mins-5-cardio)/per)))}
 const minutesFor=(items,rest)=>Math.round(5+items.reduce((s,x)=>s+(x.unit==='min'?x.reps:x.sets*(40+rest)/60),0));
 // Longer sessions repeat slots; shorter ones drop repeats first, so no muscle disappears.
