@@ -6,7 +6,7 @@
 <style>
 /* Clean catalog: one light stage per movement, quiet type around it. */
 .filters{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-block:18px 12px}
-.filters .grow{flex:1;min-width:200px}
+.filters .grow{flex:1;min-width:220px}
 .check{flex-direction:row;align-items:center;gap:8px;min-height:44px}.check input{width:20px;height:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font:600 .95rem var(--body);background:none;color:var(--chalk);border:1.5px solid #e9e0cc55;border-radius:999px;padding:5px 14px;min-height:36px;cursor:pointer}
@@ -21,38 +21,40 @@ ol li{margin-bottom:6px}
 </style></head><body>
 <main class="wrap">
 <h1>Exercise library</h1>
-<p>Pick an exercise to see the movement, the steps and the pages it was checked against.</p>
-<div class="filters"><label class="grow">Search <input id="q" type="search" placeholder="Bench, curl, squat"></label>
+<p>Pick an exercise to see the movement and the steps.</p>
+<div class="filters"><div class="grow"><label>Search <input id="q" type="search" placeholder="Cable, bench, hamstring"></label></div>
 <label>Equipment <select id="eq"></select></label><label>Level <select id="lv"></select></label>
-<label class="check"><input id="all" type="checkbox">Include text-only exercises</label></div>
+<label class="check"><input id="demos" type="checkbox">Only with a demonstration</label></div>
 <div class="chips" id="drawers"></div>
 <p id="count" aria-live="polite"></p>
 <div class="cards" id="cards"></div>
 <div class="row center" id="more"></div>
 <dialog id="dlg"></dialog>
 </main>
-<script src="data.js"></script><script src="figures.js"></script><script src="sources.js"></script><script src="common.js"></script><script src="plan.js"></script>
+<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="sources.js"></script><script src="common.js"></script><script src="search.js"></script><script src="plan.js"></script>
 <script>
 let muscle='',shown=18;
 const uniq=a=>[...new Set(a)].sort();
 function options(sel,list){sel.append(el('option',{value:''},'Any'),...list.map(v=>el('option',{value:v},cap(v))))}
 options($('eq'),uniq(EX.map(e=>e.equipment)));options($('lv'),['beginner','intermediate','expert']);
 // Animated exercises first, the everyday lifts at the front.
-const COMMON=Object.values(POOL).flat(),rank=e=>{const i=COMMON.indexOf(e.id);return Figures.has(e.id)?(i<0?500:i):1000};
+const COMMON=Object.values(POOL).flat(),rank=e=>{const i=COMMON.indexOf(e.id);return !Figures.has(e.id)?1000:i>=0?i:Figures.shared.has(e.id)?600:500};
 const ORDER=[...EX].sort((a,b)=>rank(a)-rank(b));
 for(const m of ['',...uniq(EX.flatMap(e=>e.muscles))])$('drawers').append(el('button',{'aria-pressed':String(m===''),onclick:ev=>{muscle=m;shown=18;[...$('drawers').children].forEach(c=>c.setAttribute('aria-pressed',c===ev.target));render()}},m?cap(m):'All'));
-function render(){const q=$('q').value.trim().toLowerCase();
- const list=ORDER.filter(e=>($('all').checked||Figures.has(e.id))&&(!q||e.name.toLowerCase().includes(q))&&(!muscle||e.muscles.includes(muscle))&&(!$('eq').value||e.equipment===$('eq').value)&&(!$('lv').value||e.level===$('lv').value));
+const pool=()=>ORDER.filter(e=>(!$('demos').checked||Figures.has(e.id))&&(!muscle||e.muscles.includes(muscle))&&(!$('eq').value||e.equipment===$('eq').value)&&(!$('lv').value||e.level===$('lv').value));
+function render(){const list=Search.find($('q').value,pool());
  $('count').textContent=list.length+' exercises';
  $('cards').replaceChildren(...list.slice(0,shown).map(e=>el('button',{class:'card',type:'button',onclick:()=>open_(e)},demo(e),el('b',{},e.name),el('span',{},`${cap(e.muscles.join(', '))}. ${cap(e.level)}.`))));
- if(!list.length)$('cards').append(el('p',{},$('all').checked?'Nothing matches. Clear the search or pick All.':'Nothing animated matches. Tick "Include text-only exercises" to search everything.'));
+ if(!list.length)$('cards').append(el('p',{},'Nothing matches. Clear the search or pick All.'));
  $('more').replaceChildren(...(list.length>shown?[barbell('Show more',()=>{shown+=18;render()})]:[]))}
 function open_(e){const plan=loadPlan();
  const day=el('select',{'aria-label':'Day in your split'},...plan.days.map((d,i)=>d.type==='rest'?null:el('option',{value:i},`${dayLabel(plan,i)}: ${TYPES[d.type].name}`)));
  const note=el('span',{'aria-live':'polite'});
- $('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),
+ $('dlg').replaceChildren(el('h3',{},e.name),demo(e),Figures.shared.has(e.id)?el('p',{class:'sources'},'This drawing shows the movement several exercises share. Follow the steps for grip, stance and equipment.'):null,
+  el('ol',{},...e.steps.map(s=>el('li',{},s))),
   CHECKED[e.id]?el('p',{class:'sources'},'Checked against: ',...CHECKED[e.id].flatMap((k,i)=>[i?', ':null,el('a',{href:SOURCES[k][1],target:'_blank',rel:'noopener'},SOURCES[k][0])])):null,
   el('div',{class:'row'},day,barbell('Add to my split',()=>{if(day.value===''){note.textContent='Your split has no training days yet.';return}plan.days[+day.value].items.push(newItem(e,plan.goal));note.textContent=savePlan(plan)?'Added.':'This browser would not save it.'}),barbell('Close',()=>$('dlg').close()),note));
  $('dlg').showModal()}
-$('q').oninput=$('eq').onchange=$('lv').onchange=$('all').onchange=()=>{shown=18;render()};render();
+$('q').oninput=$('eq').onchange=$('lv').onchange=$('demos').onchange=()=>{shown=18;render()};
+Search.attach($('q'),{list:pool,pick:open_});render();
 </script></body></html>

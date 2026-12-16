@@ -14,4 +14,5 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 Before opening, turn on your host's bot protection or add a CAPTCHA; the form only has a simple trap field.
 
 `data.js` comes from the app's exercise library. `figures.js` draws the animated demonstrations
-(one hand-set pose per exercise) and `sources.js` lists the pages each was checked against. Menu nutrition values are approximate.
+(one hand-set pose per exercise used in plans), `variants.js` assigns other exercises by name to a
+shared movement, `search.js` handles suggestions, and `sources.js` lists the pages checked. Menu nutrition values are approximate.

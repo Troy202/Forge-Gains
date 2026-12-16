@@ -17,7 +17,7 @@ function node(tag,attrs){const n=document.createElementNS(NS,tag);for(const k in
 
 // Blend numbers inside two poses of the same shape.
 function mix(a,b,p){if(typeof a==='number')return a+(b-a)*p;if(Array.isArray(a))return a.map((v,i)=>mix(v,b[i],p));
- if(a&&typeof a==='object'){const o={};for(const k in a)o[k]=k==='b'?a[k]:mix(a[k],b[k],p);return o}return a}
+ if(a&&typeof a==='object'){const o={};for(const k in a)o[k]=k==='b'||b[k]===undefined?a[k]:mix(a[k],b[k],p);return o}return a}
 const ease=c=>(1-Math.cos(2*Math.PI*c))/2; // turns smoothly at both ends, never waits
 
 /* ---------- pose builders ---------- */
@@ -184,6 +184,8 @@ function figure(svg,spec){
   if(k==='cable'){const c=stroke(back,2,C.iron);return P=>set(c,`M${at(0)} ${at(1)}L${P.hand[0]} ${P.hand[1]}`)}
   if(k==='cables'){const c=stroke(back,2,C.iron);return P=>set(c,`M${at(0)[0]} ${at(0)[1]}L${P.hands[0][0]} ${P.hands[0][1]}M${at(1)[0]} ${at(1)[1]}L${P.hands[1][0]} ${P.hands[1][1]}`)}
   if(k==='topcable'){const c=stroke(back,2,C.iron);return P=>set(c,`M180 4L180 ${(P.hands[0][1]+P.hands[1][1])/2}`)}
+  if(k==='ball'){const c=shape(over,'circle',{r:12,fill:C.brass,stroke:C.iron,'stroke-width':3});return P=>{const x=view==='s'?P.hand[0]:(P.hands[0][0]+P.hands[1][0])/2,y=view==='s'?P.hand[1]:(P.hands[0][1]+P.hands[1][1])/2;c.setAttribute('cx',x);c.setAttribute('cy',y)}}
+  if(k==='span'){const c=stroke(over,4,C.brass);return P=>set(c,`M${P.hands[0][0]} ${P.hands[0][1]}L${P.hands[1][0]} ${P.hands[1][1]}`)}
   if(k==='rope'){const c=stroke(over,2.5,C.brass);return(P,t)=>{const[a,b]=P.hands,y=a[1]+125*Math.cos(2*Math.PI*t);set(c,`M${a[0]} ${a[1]}C${a[0]+55} ${y} ${b[0]-55} ${y} ${b[0]} ${b[1]}`)}}
   if(k==='plate'){const c=shape(over,'circle',{r:13,fill:C.iron}),i=shape(over,'circle',{r:4,fill:C.brass});return P=>{const x=(P.hands[0][0]+P.hands[1][0])/2,y=P.hands[0][1];for(const n of[c,i]){n.setAttribute('cx',x);n.setAttribute('cy',y)}}}
   if(k==='hipbar'){const c=shape(over,'circle',{r:17,fill:C.iron}),i=shape(over,'circle',{r:4,fill:C.brass});return P=>{for(const n of[c,i]){n.setAttribute('cx',P.hip[0]+2);n.setAttribute('cy',P.hip[1]-12)}}}
@@ -209,16 +211,16 @@ function figure(svg,spec){
    Object.assign(P,{hip,sh,t:pose.t,hand:a[2],hands:[a2[2],a[2]],dir:pose.a&&Array.isArray(pose.a)?pose.a[1]:90,ankle:l[2],knee:l[1]});
   }else{
    const[hx,hy]=pose.h,len=pose.torso||TORSO,sy=hy-len,mirror=q=>[2*hx-q[0],q[1]];
-   const R=[hx+19,sy+3],L=[hx-19,sy+3];
+   const lean=pose.top||0,cx=hx+lean,R=[cx+19,sy+3+lean*.4],L=[cx-19,sy+3-lean*.4];
    const flip=s=>Array.isArray(s)?[180-s[0],180-s[1]]:{to:mirror(s.to),b:-s.b};
    const ar=limb(pose.a,R,UA,FA),al=limb(pose.a2||flip(pose.a),L,UA,FA);
    let lr,ll;
    if(pose.l){lr=limb(pose.l,[hx+9,hy],TH,SH);ll=limb(pose.l2||flip(pose.l),[hx-9,hy],TH,SH)}
    drawArm(arms[0],al);drawArm(arms[1],ar);
    if(lr){drawLeg(legs[1],lr,60);drawLeg(legs[0],ll,120)}
-   set(torso,`M${hx-23} ${sy+2}Q${hx} ${sy-9} ${hx+23} ${sy+2}L${hx+13} ${hy}L${hx-13} ${hy}Z`);
+   set(torso,`M${cx-23} ${sy+2-lean*.4}Q${cx} ${sy-9} ${cx+23} ${sy+2+lean*.4}L${hx+13} ${hy}L${hx-13} ${hy}Z`);
    set(hips,capsule([hx-7,hy],[hx+7,hy],9,9));
-   const headY=view==='e'?sy-10:sy-18;set(neck,capsule([hx,sy],[hx,headY],5.5,5.5));head.setAttribute('cx',hx);head.setAttribute('cy',headY);
+   const headY=view==='e'?sy-10:sy-18;set(neck,capsule([cx,sy],[cx+lean*.3,headY],5.5,5.5));head.setAttribute('cx',cx+lean*.3);head.setAttribute('cy',headY);
    Object.assign(P,{hip:pose.h,hand:ar[2],hands:[al[2],ar[2]],dir:90});
   }
   moving.forEach(m=>m(P,t));
@@ -229,9 +231,9 @@ function figure(svg,spec){
 const fix=q=>q.a&&q.a.rel?{...q,a:{to:add(q.h,TORSO,q.t).map((v,i)=>v+q.a.rel[i]),b:q.a.b}}:q;
 function sample(spec,c){
  if(spec.fn)return spec.fn(c);
- const k=spec.keys;if(k.length===2)return mix(k[0],k[1],ease(c));
+ const k=spec.keys;if(k.length===2)return mix({foot:0,...k[0]},{foot:0,...k[1]},ease(c));
  const x=c*k.length,i=Math.floor(x)%k.length,u=x-Math.floor(x),s=u*u*(3-2*u);
- return mix(fix(k[i]),fix(k[(i+1)%k.length]),(u+s)/2);
+ return mix({foot:0,...fix(k[i])},{foot:0,...fix(k[(i+1)%k.length])},(u+s)/2);
 }
 
 const live=new Set();let ticking=false;
@@ -240,12 +242,17 @@ function tick(ms){
  if(live.size)requestAnimationFrame(tick);else ticking=false;
 }
 const still=matchMedia('(prefers-reduced-motion: reduce)');
+const byName={};
 window.Figures={
- ids:Object.keys(SPEC),
+ get ids(){return Object.keys(SPEC)},
  has:id=>Object.hasOwn(SPEC,id),
+ kit:{add:(name,spec)=>{byName[name]=spec},M,F,mix,ease,stand,front,body,bridge,crunch,pushup,SPEC,FL},
+ // Attach movements registered by exercise name to their ids. Posed originals keep their own.
+ shared:new Set(), // ids drawn with a movement several exercises have in common
+ link(exercises){const left=new Set(Object.keys(byName));for(const[id,name]of exercises){const s=byName[name.trim()];if(s){left.delete(name.trim());if(!Object.hasOwn(SPEC,id)){SPEC[id]=s;this.shared.add(id)}}}return[...left]},
  // Returns an element that animates while it is on the page. at: fixed point in the cycle, for checks.
  make(id,label,at){
-  const spec=SPEC[id],svg=node('svg',{viewBox:spec.box||(spec.nofloor?'0 0 360 264':'0 0 360 240'),class:'demo',role:'img','aria-label':label});
+  const spec=SPEC[id],svg=node('svg',{viewBox:spec.box||(spec.nofloor?'0 -6 360 270':'0 -20 360 260'),class:'demo',role:'img','aria-label':label});
   const draw=figure(svg,spec),period=spec.period||(spec.fn?2.4:3);
   const paint=s=>{const c=(s/period)%1;const pose=sample(spec,c);draw(pose,c)};
   if(at!=null){draw(sample(spec,at),at);return svg}

@@ -34,11 +34,12 @@ function show(e){$('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},
 function pick(muscle,done,title,skip=[]){
  const q=el('input',{type:'search',placeholder:'Search by name','aria-label':'Search exercises'}),m=el('select',{'aria-label':'Muscle'},el('option',{value:''},'Any muscle'),...[...new Set(EX.flatMap(e=>e.muscles))].sort().map(v=>el('option',{value:v},cap(v)))),list=el('div',{class:'results'});
  m.value=muscle;
- const run=()=>{const s=q.value.trim().toLowerCase();const hits=EX.filter(e=>usable(e,plan.equip)&&!skip.some(x=>x.id===e.id)&&(!s||e.name.toLowerCase().includes(s))&&(!m.value||e.muscles.includes(m.value)));
-  // Familiar lifts first.
-  const common=new Set(Object.values(POOL).flat());hits.sort((a,b)=>common.has(b.id)-common.has(a.id));
+ // Familiar lifts first.
+ const common=new Set(Object.values(POOL).flat());
+ const pool=()=>EX.filter(e=>usable(e,plan.equip)&&!skip.some(x=>x.id===e.id)&&(!m.value||e.muscles.includes(m.value))).sort((a,b)=>common.has(b.id)-common.has(a.id));
+ const run=()=>{const hits=Search.find(q.value,pool());
   list.replaceChildren(...hits.slice(0,30).map(e=>el('button',{class:'mini',onclick:()=>{$('dlg').close();done(e)}},e.name)),el('p',{},hits.length>30?`${hits.length-30} more. Type to narrow the list.`:hits.length?'':'Nothing matches with your equipment.'))};
- q.oninput=m.onchange=run;$('dlg').replaceChildren(el('h3',{},title),el('div',{class:'row'},q,m,barbell('Close',()=>$('dlg').close())),list);run();$('dlg').showModal()}
+ q.oninput=m.onchange=run;$('dlg').replaceChildren(el('h3',{},title),el('div',{class:'row'},q,m,barbell('Close',()=>$('dlg').close())),list);Search.attach(q,{list:pool,pick:e=>{$('dlg').close();done(e)}});run();$('dlg').showModal()}
 function volume(){const sum={};for(const d of plan.days)for(const x of d.items){const e=byId[x.id];if(e.category!=='cardio')for(const m of e.muscles)sum[m]=(sum[m]||0)+x.sets}
  const k=plan.mode==='week'?1:7/plan.days.length;const rows=Object.entries(sum).map(([m,v])=>[m,Math.round(v*k)]).sort((a,b)=>b[1]-a[1]);
  const max=Math.max(1,...rows.map(r=>r[1]));
