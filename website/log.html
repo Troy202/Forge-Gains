@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workout log | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the lifter's ruled logbook. */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;align-items:start}
+.ex{background:var(--chalk);color:var(--iron);border-radius:4px;padding:14px 14px 14px 30px;min-width:0;box-shadow:6px 8px 0 var(--iron);background-image:linear-gradient(90deg,transparent 18px,#9e3b2e88 18px,#9e3b2e88 20px,transparent 20px)}
+.ex p{margin:4px 0}.ex .plan{font-weight:600}.ex .last{font-size:.95rem}.ex .tip{color:var(--oxblood);font-weight:600}
+.ex .row{gap:8px;margin-block:10px 0}
+.ex input[type=number]{width:4.6em;background:#fff9;color:var(--iron);border-color:#9e3b2e99}
+.set{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-block:7px;border-bottom:1px solid #5b7a9955}
+.set b{min-width:3.2em}.set label{flex-direction:row;align-items:center;gap:5px}
+.set .tick{margin-left:auto;min-height:40px}.tick input{width:24px;height:24px;accent-color:var(--oxblood)}
+.set.done{background:#9e3b2e22}
+@media(max-width:480px){.ex{padding-right:10px}.set{gap:6px}.set b{min-width:2.4em}.set label{gap:3px}.ex .set input[type=number]{width:3.2em;padding-inline:4px}.set .tick{font-size:.9rem}}
+.timer{position:sticky;bottom:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--iron);border:2px solid var(--brass);border-radius:10px 10px 0 0;padding:8px 14px;margin-top:20px}
+#restleft{font:2.2rem var(--display);min-width:3.2em;text-align:center;color:var(--chalk)}
+.timer.running #restleft{color:var(--brass)}
+.timer label{flex-direction:row;align-items:center;gap:6px}
+#chart svg{width:100%;max-width:640px;height:auto;display:block}#chart text{fill:var(--dim);font:11px var(--body)}
+details{background:var(--panel);border-radius:8px;padding:10px 14px;margin-block:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<main class="wrap">
+<h1>Workout log</h1>
+<p id="planname"></p>
+<div class="row"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label></div>
+<p id="phase"></p>
+<p>Enter what you did and tick each set when it's done. Ticking a set starts your rest timer.</p>
+<div class="sheet" id="sheet"></div>
+<div class="row" id="finishrow"><b id="progress"></b></div>
+<p id="saved" role="status"></p>
+<div class="timer" id="resttimer" role="group" aria-label="Rest timer">
+ <b id="restleft">1:30</b><span id="restbtns"></span><label>Rest length <select id="rest"></select></label>
+</div>
+<p class="sr" id="restsay" aria-live="assertive"></p>
+<h2>Your progress</h2>
+<p id="nohistory">Finish a workout and your progress shows here.</p>
+<div id="progressbox" hidden><label>Exercise <select id="pick"></select></label><div id="chart"></div></div>
+<h2>Past workouts</h2>
+<div id="history"></div>
+<dialog id="dlg"></dialog>
+</main>
+<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="log.js"></script>
+</body></html>

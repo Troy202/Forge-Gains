@@ -5,12 +5,16 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 |---|---|
 | index.html | Crest, loadable barbell, links |
 | myplan.html | Goal, age, days, experience, equipment and time give three weekly routines; swap or rule out exercises |
+| log.html | Log sets and weights, rest timer (0:30 to 5:00), next-weight suggestions, progress chart |
+| account.html | Backup and restore; email-code sign-in and sync once configured |
 | exercises.html | Searchable library; add a movement to your split |
 | splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
 | warmup.html | Timed warm-up (before) and stretches (after), 1 to 20 minutes, matched to a day in your split |
 | nutrition.html | Daily food and water tally, kept in the browser |
 | about.html | What Forge Gains is |
 | join.html | Launch signup (closed until config.js is filled in) |
+
+**Open sign-in and sync:** run `supabase/schema.sql` then `supabase/web_sync.sql`, enable email one-time codes (include `{{ .Token }}` in the email template) and set up custom SMTP, then fill in `config.js`.
 
 **Open signups:** run `supabase/waitlist.sql`, then fill in `config.js`. Read addresses in the Supabase dashboard.
 Before opening, turn on your host's bot protection or add a CAPTCHA; the form only has a simple trap field.

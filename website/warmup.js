@@ -4,18 +4,15 @@ const AREA={chest:'chest',shoulders:'shoulders',neck:'shoulders',biceps:'arms',t
 const HELPERS={chest:{shoulders:.5,arms:.3},back:{arms:.3,shoulders:.3},shoulders:{arms:.3}};
 const plan=loadPlan(),hasOwnPlan=validPlan(store.get('fg.current'));
 const prefs={mode:'warm',warm:8,stretch:5,low:false,beep:true,...store.get('fg.warmup',{})};
-const clock=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 /* ---------- which day ---------- */
-function todayIndex(){const now=new Date();if(plan.mode==='week')return(now.getDay()+6)%7;
- const[y,m,d]=plan.start.split('-').map(Number);const since=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(y,m-1,d))/864e5);
- return since<0?0:since%plan.days.length}
+const todayIndex=()=>dayIndexOn(plan);
 const mine=el('optgroup',{label:hasOwnPlan?'Your split':'Sample split (build your own on the Split builder page)'},...plan.days.map((d,i)=>el('option',{value:'d'+i},`${dayLabel(plan,i)}: ${TYPES[d.type].name}${i===todayIndex()?' (today)':''}`)));
 const any=el('optgroup',{label:'Any workout'},...Object.entries(TYPES).filter(([k])=>k!=='rest'&&k!=='custom').map(([k,v])=>el('option',{value:'t'+k},v.name)));
 $('day').append(mine,any);
 const asked=new URLSearchParams(location.search).get('day');
 $('day').value=asked!==null&&plan.days[+asked]?'d'+(+asked):'d'+todayIndex();
-function chosen(){const v=$('day').value;if(v[0]==='d'){const d=plan.days[+v.slice(1)];return{type:d.type,items:d.items}}
+function chosen(){const v=$('day').value;if(v[0]==='d')return sessionDay(plan,+v.slice(1));
  const type=v.slice(1);return{type,items:fill(type,plan.equip,plan.goal,0)}}
 
 /* How much each body area matters today, from the planned sets. */
@@ -36,7 +33,10 @@ function picker(w){const covered={};return function pick(pool,count){const out=[
 // Days that hit few areas would repeat themselves, so fall back to everything, best matches first.
 const relevant=(list,w,least=4)=>{const good=list.filter(m=>m.areas.some(a=>(w[a]||0)>=.25));return good.length>=least?good:list};
 
-function usableMoves(phase){const eq=plan.equip;return WARMUPS.filter(m=>m.phase===phase&&!(prefs.low&&m.jump)&&!(m.gym&&eq!=='gym')&&!(m.bar&&eq==='dumbbell'))}
+// Moves to leave out for the areas someone wants to go easy on (set on My plan).
+const SORE={knees:['jacks','jog','rope','knees','heel','lunge','sidelunge','squat','wgs','hipflexor','quad','child'],shoulders:['scappull','scappush','incline','inchworm','slides','sweep','biceps','triceps'],back:['inchworm','hinge','toetouch','cobra','twist','hamstring'],wrists:['inchworm','scappush','incline','catcow','catstretch','birddog','cobra','scappull','wgs']};
+const sore=new Set((plan.profile?.injuries||[]).flatMap(k=>SORE[k]||[]).map(id=>'wu_'+id));
+function usableMoves(phase){const eq=plan.equip;return WARMUPS.filter(m=>!sore.has(m.id)&&m.phase===phase&&!(prefs.low&&m.jump)&&!(m.gym&&eq!=='gym')&&!(m.bar&&eq==='dumbbell'))}
 
 function practiceSteps(day,count){const lifts=day.items.map(x=>byId[x.id]).filter(e=>e.category!=='cardio'&&e.category!=='stretching').slice(0,3);
  if(!lifts.length||!count)return[];

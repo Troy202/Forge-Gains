@@ -14,6 +14,13 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font:1.4rem var(--displa
 .plate:has(input:checked){background:linear-gradient(160deg,#d9b260,#a87f30);border-color:var(--chalk);color:var(--iron)}
 .plate:has(input:checked) span{color:var(--iron)}.plate:has(input:checked)::after{background:var(--iron)}
 .plate:has(input:focus-visible){outline:3px solid var(--chalk);outline-offset:3px}
+.gap{margin-top:28px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex-direction:row;cursor:pointer;position:relative;font-weight:600}.chip input{position:absolute;opacity:0}
+.chip span{border:1.5px solid #e9e0cc55;border-radius:999px;padding:7px 15px}
+.chip:has(input:checked) span{background:var(--chalk);border-color:var(--chalk);color:var(--iron)}
+.chip:has(input:focus-visible) span{outline:3px solid var(--chalk);outline-offset:3px}
+#weektabs .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}.est{margin:4px 0;color:var(--dim)}
+#underrow[hidden]{display:none}
 .ask{display:flex;flex-wrap:wrap;gap:14px;margin-block:20px}
 .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
 .option{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--panel);color:var(--chalk);border:2px solid #e9e0cc33;border-radius:10px;padding:14px;cursor:pointer;font:1rem var(--body);min-width:0}
@@ -41,14 +48,23 @@ a.bb span{justify-content:center}
 <main class="wrap">
 <h1>My plan</h1>
 <p>Tell us what you're after and get three weekly routines to choose from. Change any exercise you don't like, or build your own from scratch.</p>
-<fieldset><legend>What do you want to work on?</legend><div class="plates" id="goals"></div></fieldset>
+<fieldset><legend>What do you want to work on?</legend><div class="plates" id="goals"></div>
+ <p id="agehint">Gain weight and lose weight are for ages 18 and up. Set your age below to see them.</p></fieldset>
+<fieldset class="gap"><legend>Which split do you want?</legend><div class="chips" id="splits"></div><p id="splitnote"></p></fieldset>
+<fieldset class="gap"><legend>About you and your week</legend>
 <div class="ask">
- <label>Age <select id="age"><option value="teen">Under 18</option><option value="adult">18 to 64</option><option value="older">65 or older</option></select></label>
+ <label>Age <select id="band"><option value="10">10 to 19</option><option value="20">20 to 29</option><option value="30">30 to 39</option><option value="40">40 to 49</option><option value="50">50 to 59</option><option value="60">60 to 69</option><option value="70">70 to 80</option></select></label>
+ <label id="underrow">Under 18? <select id="under18"><option value="yes">Yes</option><option value="no">No, 18 or 19</option></select></label>
  <label>Days a week <select id="days"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
  <label>Lifting experience <select id="exp"><option value="new">New to it</option><option value="some">A few months or more</option><option value="experienced">Years of training</option></select></label>
  <label>Equipment <select id="equip"><option value="gym">Full gym</option><option value="dumbbell">Dumbbells</option><option value="body">Bodyweight</option></select></label>
- <label>Time per workout <select id="mins"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="75">75 minutes</option></select></label>
-</div>
+ <label>Time per workout session <select id="mins"></select></label>
+ <label>Rest between sets <select id="rest"></select></label>
+ <label>Change exercises <select id="every"><option value="1">Every week</option><option value="2">Every two weeks</option><option value="0">Keep them the same</option></select></label>
+ <label>Phase length <select id="weeks"><option value="4">4 weeks</option><option value="5">5 weeks</option><option value="6">6 weeks</option><option value="7">7 weeks</option><option value="8">8 weeks</option></select></label>
+</div></fieldset>
+<fieldset class="gap"><legend>Anything to go easy on?</legend><div class="chips" id="injuries"></div>
+<p>This leaves out exercises that commonly bother that area. It can't tell what is safe for your injury, so ask a doctor or physio about pain.</p></fieldset>
 <p id="teen" hidden>Under 18: train with a qualified adult or coach, and ask a parent or doctor before starting. Weight goals aren't offered.</p>
 <div class="row" id="actions"></div>
 <div id="results" hidden>
@@ -60,6 +76,7 @@ a.bb span{justify-content:center}
  <div class="numbers" id="numbers"></div><p id="walk"></p>
  <h2>Your week</h2>
  <p>Swap anything you'd rather not do, or mark it "Don't like it" to keep it out for good. The lengths of workouts are estimates; drop the last exercise if you run long.</p>
+ <div class="row" id="weektabs"></div><p id="weeknote"></p>
  <div class="week" id="week"></div>
  <div id="excluded"></div>
  <div class="row" id="usebar"></div>

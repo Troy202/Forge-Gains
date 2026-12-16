@@ -38,3 +38,5 @@ dialog::backdrop{background:#000b}
 .suggest [role=option]{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:7px 8px;border-radius:4px;cursor:pointer;font-weight:400}
 .suggest [role=option]:hover,.suggest [aria-selected=true]{background:var(--oxblood)}
 .suggest small{color:var(--dim);white-space:nowrap}.suggest [aria-selected=true] small,.suggest [role=option]:hover small{color:var(--chalk)}
+footer p{margin-inline:auto}
+@media(max-width:560px){header.top nav a{padding:4px 8px;font-size:.95rem}}

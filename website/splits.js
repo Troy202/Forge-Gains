@@ -62,7 +62,7 @@ function saved(){const all=store.get('fg.plans',{});
  if(!Object.keys(all).length)$('saved').append(el('span',{},'No saved splits yet. Name this one and save it to compare later.'))}
 $('savebar').append(barbell('Save split',()=>{const n=$('name').value.trim();if(!n){say('Type a name first.');return}const all=store.get('fg.plans',{});all[n]=structuredClone(plan);say(store.set('fg.plans',all)?'Saved '+n+'.':'This browser would not save it.');saved()}));
 function render(){
- $('note').textContent=plan.equip==='body'?'Bodyweight choices for back and shoulders are limited, so some days are shorter. A pull-up bar is needed for several of them.':'';
+ $('note').textContent=plan.block?`This routine ${plan.block.every?'changes some exercises every '+(plan.block.every===1?'week':'two weeks'):'keeps the same exercises'} and eases off every ${plan.block.weeks} weeks. The days below show week 1; the workout log shows the current week.`:plan.equip==='body'?'Bodyweight choices for back and shoulders are limited, so some days are shorter. A pull-up bar is needed for several of them.':'';
  $('presets').replaceChildren(...SPLITS.map((s,i)=>el('button',{class:'preset','aria-pressed':String(i===plan.split),onclick:()=>replacePlan({...makePlan(i,plan.mode,plan.equip,plan.goal,plan.profile),start:plan.start},`${s.name} loaded. Undo brings your last split back.`)},el('b',{},s.name),s.about)));
  $('mode').value=plan.mode;$('equip').value=plan.equip;$('goal').value=plan.goal;$('start').value=plan.start;
  $('days').replaceChildren(...plan.days.map(dayCard));
