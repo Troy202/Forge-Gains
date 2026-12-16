@@ -64,7 +64,7 @@ checked by eye. Have the list reviewed by a qualified trainer, and confirm the p
 selling the app.
 
 ## Website
-Six static pages with no build step: home, exercise library, split builder, fuel counter,
+Six static pages with no build step: home, exercise library, split builder, nutrition,
 house rules and launch signup. Upload the whole `website/` folder to any static host.
 Signups stay closed until you run `supabase/waitlist.sql` and fill in `website/config.js`
 (see `website/README.md`).

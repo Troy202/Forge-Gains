@@ -1,93 +1,102 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fuel counter | Forge Gains</title>
+<title>Nutrition | Forge Gains</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
 /* Topic: a lunch-counter menu and order pad. */
 h1{font-family:Yellowtail,cursive;text-align:center;font-size:clamp(3.4rem,12vw,6.5rem)}
 .intro{text-align:center;margin-inline:auto}
+.tabs{display:flex;justify-content:center;gap:12px;margin-block:8px 24px;flex-wrap:wrap}
 .paper{background:var(--chalk);color:var(--iron);padding:22px;border-radius:4px;box-shadow:8px 10px 0 var(--iron);min-width:0}
 .paper h2{font-family:Yellowtail,cursive;color:var(--oxblood);margin-top:0;font-size:2.4rem}
-.paper input,.paper .mini{background:#fff8;color:var(--iron);border-color:var(--oxblood)}
+.paper input,.paper select,.paper .mini{background:#fff8;color:var(--iron);border-color:var(--oxblood)}
+.paper .mini.go{background:var(--oxblood);color:var(--chalk)}
+.paper .suggest{color:var(--chalk)}.paper .searchbox input{font-size:1.1rem}
+.paper .row{margin-block:10px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px;align-items:start}
-.line{display:flex;gap:8px;align-items:baseline;padding-block:7px;border-bottom:1px dotted #0006}.line .dots{flex:1}.line .dots~span{white-space:nowrap}
-.tot{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin-top:14px;border-block:4px double var(--oxblood);padding-block:8px}
-.tot b{display:block;font:1.8rem var(--display)}
-.habits{background:var(--panel);border-radius:10px;padding:4px 18px 14px;margin-bottom:28px}.habits h2{margin-top:14px}.habits li{margin-block:4px;max-width:70ch}#bwrow[hidden]{display:none}
-.note{color:var(--dim);font-size:.95rem}
-progress{width:min(420px,100%);height:16px;accent-color:var(--brass)}
+.line{display:flex;gap:8px;align-items:baseline;padding-block:7px;border-bottom:1px dotted #0006}.line>span:first-child{min-width:0}.line small{display:block;opacity:.75}.line .dots{flex:1}.line .dots~span{white-space:nowrap}
+.paper h3{margin-top:16px}
+.src{font-size:.9rem;opacity:.8}.preview{font-weight:600;text-transform:none}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin-top:14px}
+.meter{display:flex;flex-direction:column;min-width:0}.meter b{font-size:1.05rem}.meter progress{width:100%;height:10px;accent-color:var(--oxblood)}
+.meter.over b{color:var(--oxblood)}.meter.over b::after{content:", over"}
+#camera{position:relative;margin-block:10px;max-width:460px}#camera video{width:100%;border:3px solid var(--iron);border-radius:8px;display:block;background:#000}
+#camera[hidden]{display:none}#camera i{position:absolute;left:8%;right:8%;top:35%;height:25%;border:3px solid var(--brass);border-radius:6px}
 .glasses{display:flex;flex-wrap:wrap;gap:8px}
 .glass{width:40px;height:56px;border:3px solid var(--chalk);border-top:0;border-radius:0 0 10px 10px;background:none;cursor:pointer;padding:0}
 .glass[aria-pressed=true]{background:linear-gradient(transparent 20%,#6fa8c4 20%)}
+fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}legend{font:1.2rem var(--display);margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-block}.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:block;border:1.5px solid var(--dim);border-radius:22px;padding:7px 14px;cursor:pointer}
+.chip input:checked+span{background:var(--chalk);color:var(--iron);border-color:var(--chalk)}.chip input:focus-visible+span{outline:3px solid var(--chalk);outline-offset:3px}
+#dietform input[type=number]{width:6.5em}#dietform[hidden]{display:none}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e9e0cc33;vertical-align:top}td:nth-child(2){font-weight:600;color:var(--brass)}
+.scroll{overflow-x:auto}
+.vits{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-block:10px}.vits div{display:flex;flex-direction:column}
+summary{cursor:pointer;padding-block:8px}
+.mealday{background:var(--panel);border-radius:8px;padding:6px 16px;margin-block:10px}.mealday summary b{font:1.2rem var(--display);margin-right:12px}
+.mealday h4{margin:14px 0 4px}.mealday ul{list-style:none;padding:0;margin:0 0 6px}.mealday li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #e9e0cc33;padding-block:4px}.mealday li span:last-child{text-align:right;color:var(--dim)}
+.warn{border-left:4px solid var(--brass);padding-left:12px}
+[role=tabpanel][hidden]{display:none}
 </style></head><body>
 <main class="wrap">
-<h1>Fuel counter</h1>
-<p class="intro">Ring up what you ate and drank today. The list stays in this browser and starts fresh each day.</p>
-<section class="habits"><h2>Habits for your goal</h2>
-<div class="row"><label>Goal <select id="goal"></select></label><label id="bwrow">Body weight, lb (optional) <input id="bw" type="number" min="60" max="600" inputmode="numeric"></label></div>
-<ul id="habits"></ul>
-<div id="protein" aria-live="polite"></div>
-<p class="note" id="who"></p>
-</section>
+<h1>Nutrition</h1>
+<p class="intro">Log what you eat and drink, scan a barcode, and build a diet plan around your goal.</p>
+<div class="tabs" role="tablist" aria-label="Nutrition">
+ <button class="bb" type="button" role="tab" id="tab-today" aria-controls="today" aria-pressed="true"><span>Today's food</span></button>
+ <button class="bb" type="button" role="tab" id="tab-diet" aria-controls="diet" aria-pressed="false"><span>My diet plan</span></button>
+</div>
+
+<section id="today" role="tabpanel" aria-labelledby="tab-today">
 <div class="two">
- <section class="paper"><h2>House menu</h2><p>Tap to add. Values are approximate for the serving shown.</p><div id="menu"></div></section>
- <section class="paper"><h2>Today's ticket</h2><div id="ticket"></div><div class="tot" id="totals" aria-live="polite"></div>
-  <h3 style="margin-top:20px">Something else</h3>
-  <form id="own" class="row"><label>Food <input name="n" required maxlength="60"></label><label>Calories <input name="c" type="number" min="0" max="5000" required></label><label>Protein g <input name="p" type="number" min="0" max="500" step="0.1"></label><label>Carbs g <input name="cb" type="number" min="0" max="800" step="0.1"></label><label>Fat g <input name="f" type="number" min="0" max="400" step="0.1"></label><button class="mini">Add to ticket</button></form>
- </section>
+ <div class="paper">
+  <h2>Add food or drink</h2>
+  <label style="display:flex">Search <input id="q" type="search" placeholder="Try alfredo, latte, cola" maxlength="60"></label>
+  <div id="pick"></div>
+  <h3>Scan a barcode</h3>
+  <div class="row"><button type="button" class="mini go" id="scanbtn">Scan with camera</button><label class="mini" style="cursor:pointer">Use a photo<input id="photo" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+  <div id="camera" hidden><video id="video" muted playsinline></video><i></i><button type="button" class="mini" id="camclose">Close camera</button></div>
+  <form id="codeform" class="row"><label>Or type the number <input id="code" inputmode="numeric" maxlength="20" autocomplete="off"></label><button class="mini">Look it up</button></form>
+  <p id="scanmsg" role="status"></p><div id="scanned"></div>
+  <p class="src">Looking up a barcode sends only the number to <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>, a free public product database (ODbL). Pictures stay on your device.</p>
+  <details><summary>Not listed? Add it yourself</summary>
+   <form id="own" class="row"><label>Name <input name="n" required maxlength="60"></label><label>Calories <input name="kcal" type="number" min="0" max="5000" required></label><label>Protein g <input name="p" type="number" min="0" max="500" step="0.1"></label><label>Carbs g <input name="c" type="number" min="0" max="800" step="0.1"></label><label>Fat g <input name="f" type="number" min="0" max="400" step="0.1"></label><label>Sugar g <input name="sugar" type="number" min="0" max="800" step="0.1"></label><label>Sodium mg <input name="na" type="number" min="0" max="20000"></label><label>Caffeine mg <input name="caf" type="number" min="0" max="2000"></label><button class="mini">Add to today</button></form>
+  </details>
+ </div>
+ <div class="paper"><h2>Today's ticket</h2><p id="note" role="status"></p><div id="ticket"></div>
+  <div class="meters" id="totals"></div><div class="meters" id="watch"></div>
+  <details><summary>Vitamins and minerals</summary><div class="meters" id="micro"></div><p class="src" id="gaps"></p></details>
+ </div>
 </div>
 <h2>Water</h2><p>Each glass is 8 oz. <b id="oz"></b></p><div class="glasses" id="glasses"></div>
-<h2>What the numbers mean</h2>
-<p><b>Protein</b> supplies the building material muscles use to repair. <b>Carbohydrates</b> are the main fuel for hard training. <b>Fat</b> supports hormones and helps absorb some vitamins. Needs differ by age, size, activity and health, so it sets no calorie targets. A doctor or registered dietitian can.</p>
-<p>Protein guidance for adults who train comes from the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153" target="_blank" rel="noopener">International Society of Sports Nutrition</a>. It is for healthy people; with kidney disease, pregnancy or another condition, ask your doctor first.</p>
-</main>
-<script src="common.js"></script>
-<script>
-const MENU=[['Egg, 1 large',72,6.3,.4,4.8],['Oats, 40 g dry',150,5,27,3],['Greek yogurt, plain nonfat, 170 g',100,17,6,.7],['Banana, medium',105,1.3,27,.4],['Chicken breast, cooked, 100 g',165,31,0,3.6],['White rice, cooked, 1 cup',205,4.3,45,.4],['Broccoli, cooked, 1 cup',55,3.7,11,.6],['Whole milk, 1 cup',149,8,12,8],['Peanut butter, 2 tbsp',190,7,7,16]];
-const key=()=>'fg.food.'+new Date().toDateString();
-let day=store.get(key(),{items:[],glasses:0});
-function add(a){day.items.push(a);render()}
-for(const m of MENU)$('menu').append(el('div',{class:'line'},el('span',{},m[0]),el('span',{class:'dots'}),el('span',{},m[1]+' cal'),el('button',{class:'mini','aria-label':'Add '+m[0],onclick:()=>add(m)},'Add')));
-$('own').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);add([f.get('n'),+f.get('c'),+f.get('p'),+f.get('cb'),+f.get('f')]);ev.target.reset()};
-function render(){store.set(key(),day);
- $('ticket').replaceChildren(...day.items.map((m,i)=>el('div',{class:'line'},el('span',{},m[0]),el('span',{class:'dots'}),el('span',{},m[1]+' cal'),el('button',{class:'mini','aria-label':'Remove '+m[0],onclick:()=>{day.items.splice(i,1);render()}},'Remove'))));
- if(!day.items.length)$('ticket').append(el('p',{},'Nothing rung up yet. Add from the menu or type your own.'));
- const sum=i=>Math.round(day.items.reduce((a,m)=>a+m[i],0));
- $('totals').replaceChildren(...[['Calories',1,''],['Protein',2,' g'],['Carbs',3,' g'],['Fat',4,' g']].map(([t,i,u])=>el('div',{},el('b',{},sum(i)+u),t)));
- $('oz').textContent=day.glasses*8+' oz today';
- $('glasses').replaceChildren(...[...Array(Math.max(8,Math.min(20,day.glasses+1)))].map((_,i)=>el('button',{class:'glass','aria-pressed':String(i<day.glasses),'aria-label':`Set ${i+1} glasses`,onclick:()=>{day.glasses=day.glasses===i+1?i:i+1;render()}})))}
-render();
+<p class="src">Food values come from the USDA's FoodData Central survey foods (2019 to 2020). Restaurant and packaged recipes vary, so read them as close estimates. The list stays in this browser and starts fresh each day.</p>
+</section>
 
-/* Habits that suit each goal. No calorie numbers; no food amounts for under 18. */
-const HABITS={
- muscle:['Have a source of protein at each meal and spread it over the day.','Eat enough to train well. Skipping meals works against muscle.','Eat carbohydrates around hard sessions.','Sleep 7 to 9 hours.'],
- strength:['Don\'t train hard on an empty tank: eat a meal or snack in the hours before.','Protein at each meal.','Drink through the day and during long sessions.','Sleep 7 to 9 hours.'],
- bodybuild:['Spread protein across 3 or 4 meals.','Keep carbohydrates up on high-volume days.','Eat fruit and vegetables daily; variety matters as much as totals.','Sleep 7 to 9 hours.'],
- gain:['Add one extra meal or snack a day and give it a few weeks.','Include foods that pack energy, such as nuts, oats, dairy and olive oil.','Protein at each meal.','Weigh in no more than weekly; daily numbers jump around.'],
- lose:['Fill half your plate with vegetables and fruit.','Keep protein at every meal to help hold on to muscle.','Swap sugary drinks for water.','Don\'t skip meals or cut out whole food groups. Slow changes last.'],
- tone:['Protein at each meal.','Vegetables and fruit daily.','Water as your main drink.','Regular meals beat strict rules.'],
- general:['Build meals from vegetables, a protein, a whole grain and some healthy fat.','Water as your main drink.','Fruit and vegetables every day.'],
- endurance:['Carbohydrates are your fuel: include them before longer sessions.','Drink before, during and after cardio, more in heat.','Protein at each meal to recover.']};
-const NAMES={muscle:'Build muscle',strength:'Get stronger',bodybuild:'Bodybuilder style',gain:'Gain weight',lose:'Lose weight',tone:'Get toned',general:'General fitness',endurance:'Stamina and endurance'};
-const TEEN=['Eat regular meals and snacks. A growing body needs fuel.','Include a protein, a carbohydrate and fruit or vegetables at meals.','Water or milk as your main drinks.','Don\'t diet, skip meals or take supplements unless a doctor says so.','Sleep 8 to 10 hours.'];
-const profile=store.get('fg.profile',null),age=store.get('fg.current',null)?.profile?.age||(profile?(profile.band==='10'&&profile.under18!=='no'?'teen':'adult'):null);
-const teen=age==='teen';
-for(const[k,v]of Object.entries(NAMES))if(!(teen&&(k==='lose'||k==='gain')))$('goal').append(el('option',{value:k},v));
-$('goal').value=profile?.goal||store.get('fg.current',null)?.goal||'general';if(!$('goal').value)$('goal').value='general';
-$('bw').value=store.get('fg.bodyweight','')||'';
-function habits(){const g=$('goal').value,adult=age==='adult'||age==='older';
- $('habits').replaceChildren(...(teen?TEEN:HABITS[g]).map(t=>el('li',{},t)));
- // Protein ranges are only shown to adults who have said their age.
- $('bwrow').hidden=!adult||g==='general';
- $('who').textContent=age?teen?'Ask a parent, doctor or dietitian if you have questions about food.':'':'Set your age on the My plan page to see protein guidance.';
- const lb=+$('bw').value;
- if(!adult||g==='general'||!(lb>=60&&lb<=600)){$('protein').replaceChildren();return}
- const kg=lb*0.4536,low=Math.round(kg*1.4/5)*5,high=Math.round(kg*2/5)*5,had=Math.round(day.items.reduce((a,m)=>a+m[2],0));
- $('protein').replaceChildren(el('p',{},`Protein: about ${low} to ${high} g a day, spread over 3 or 4 meals. On today's ticket: ${had} g.`),el('progress',{max:low,value:Math.min(had,low),'aria-label':'Protein so far'}))}
-$('goal').onchange=habits;
-$('bw').oninput=()=>{store.set('fg.bodyweight',$('bw').value);habits()};
-// Keep the protein bar in step with the ticket.
-new MutationObserver(habits).observe($('totals'),{childList:true});
-habits();
-</script></body></html>
+<section id="diet" role="tabpanel" aria-labelledby="tab-diet" hidden>
+<form id="dietform" novalidate>
+ <h2>About you</h2>
+ <p>These details stay on this device. They are not part of backups or sign-in.</p>
+ <div class="row"><label>Birth year <input id="born" type="number" min="1900" max="2100" inputmode="numeric"></label>
+  <label>Sex (used in the energy formula) <select id="sex"><option value="female">Female</option><option value="male">Male</option></select></label>
+  <label>Height, feet <input id="feet" type="number" min="3" max="8" inputmode="numeric"></label><label>Inches <input id="inches" type="number" min="0" max="11" inputmode="numeric"></label></div>
+ <div class="row"><label>Current weight, lb <input id="weight" type="number" min="60" max="700" inputmode="decimal"></label><label>Goal weight, lb <input id="goalwt" type="number" min="60" max="700" inputmode="decimal"></label><label>How fast <select id="pace"></select></label></div>
+ <div class="row"><label>Daily activity, workouts included <select id="activity"></select></label><label>Strength days a week <input id="train" type="number" min="0" max="7" inputmode="numeric"></label></div>
+ <div class="row"><label>Meals a day <select id="meals"><option value="3">3 meals</option><option value="4">3 meals and a snack</option><option value="5">3 meals and 2 snacks</option></select></label><label>Eating style <select id="style"></select></label></div>
+ <fieldset><legend>Anything you can't eat?</legend><div class="chips" id="avoid"></div><p class="src">Meal ideas skip these, but always check labels for hidden ingredients and cross-contact.</p></fieldset>
+ <fieldset><legend>Do any of these apply?</legend><div class="chips" id="health"></div></fieldset>
+ <div class="row"><button class="bb"><span>Build my diet plan</span></button><button type="button" class="mini" id="forget">Erase my details</button></div>
+</form>
+<p id="formmsg" role="status"></p>
+<div id="plan"></div>
+<p class="src">Calories use the Mifflin-St Jeor estimate, which can be off by a few hundred. Limits follow the <a href="https://www.realfood.gov/documents/DGA.pdf" target="_blank" rel="noopener">Dietary Guidelines for Americans, 2025 to 2030</a>, with vitamin and mineral targets from the National Academies. This is general information, not medical advice.</p>
+</section>
+</main>
+<script src="foods.js"></script><script src="common.js"></script><script src="search.js"></script><script src="nutrition.js"></script><script src="scan.js"></script><script src="diet.js"></script>
+<script>
+function tab(which){for(const t of['today','diet']){$(t).hidden=t!==which;$('tab-'+t).setAttribute('aria-pressed',String(t===which));$('tab-'+t).setAttribute('aria-selected',String(t===which))}}
+$('tab-today').onclick=()=>{tab('today');history.replaceState(null,'','#today')};
+$('tab-diet').onclick=()=>{tab('diet');history.replaceState(null,'','#diet')};
+initLog();initScan();initDiet();tab(location.hash==='#diet'?'diet':'today');
+</script>
+</body></html>

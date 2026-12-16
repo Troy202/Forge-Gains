@@ -14,7 +14,8 @@ const MOVES=['row','fly','curl','press','raise','extension','push down','pull do
 function phrases(q,list){const t=words(q);if(!t.length)return[];const base=find(q,list);
  return MOVES.filter(m=>!words(m).every(x=>t.includes(x))).map(m=>({text:`${q.trim().toLowerCase()} ${m}`,n:base.filter(e=>words(m).every(x=>info(e).name.includes(x))).length})).filter(p=>p.n>0&&p.n<base.length).sort((a,b)=>b.n-a.n).slice(0,6)}
 let serial=0;
-function attach(input,{list,pick}){
+// Food search passes its own find, phrases and labels; exercises use the defaults.
+function attach(input,{list,pick,find:match=find,phrases:related=phrases,small=e=>e.muscles[0],head:title='Exercises',none='No exercise matches that.',more:rest='in the results below'}){
  const id='suggest'+(++serial),host=input.closest('label')||input,box=el('div',{class:'searchbox'}),menu=el('div',{class:'suggest',id,role:'listbox','aria-label':'Related searches',hidden:true});
  host.replaceWith(box);box.append(host,menu);
  for(const[k,v]of Object.entries({role:'combobox','aria-autocomplete':'list','aria-controls':id,'aria-expanded':'false',autocomplete:'off'}))input.setAttribute(k,v);
@@ -23,13 +24,13 @@ function attach(input,{list,pick}){
  const mark=n=>{active=n;options.forEach((o,i)=>o.setAttribute('aria-selected',String(i===n)));if(n>=0){input.setAttribute('aria-activedescendant',options[n].id);options[n].scrollIntoView({block:'nearest'})}};
  function open(){
   const q=input.value.trim();if(!q){close();return}
-  const all=list(),found=find(q,all),more=phrases(q,all);options=[];menu.replaceChildren();active=-1;
+  const all=list(),found=match(q,all),more=related(q,all);options=[];menu.replaceChildren();active=-1;
   const option=(cls,run,...kids)=>{const o=el('div',{class:cls,role:'option',id:`${id}-${options.length}`,'aria-selected':'false'},...kids);o.onmousedown=ev=>ev.preventDefault();o.onclick=run;options.push(o);menu.append(o)};
   const head=t=>menu.append(el('p',{role:'presentation'},t));
   if(more.length){head('Related searches');for(const p of more)option('phrase',()=>{input.value=p.text;input.dispatchEvent(new Event('input'));input.focus()},el('span',{},p.text),el('small',{},String(p.n)))}
-  if(found.length){head('Exercises');for(const e of found.slice(0,12))option('name',()=>{close();pick(e)},el('span',{},e.name),el('small',{},e.muscles[0]));
-   if(found.length>12)menu.append(el('p',{role:'presentation'},`${found.length-12} more in the results below`))}
-  if(!options.length)head('No exercise matches that.');
+  if(found.length){head(typeof title==='function'?title(q):title);for(const e of found.slice(0,12))option('name',()=>{close();pick(e)},el('span',{},e.name),el('small',{},small(e)));
+   if(found.length>12)menu.append(el('p',{role:'presentation'},`${found.length-12} more ${rest}`))}
+  if(!options.length)head(none);
   menu.hidden=false;input.setAttribute('aria-expanded','true')}
  input.addEventListener('input',open);input.addEventListener('focus',open);input.addEventListener('blur',close);
  input.addEventListener('keydown',ev=>{
@@ -37,5 +38,5 @@ function attach(input,{list,pick}){
   else if(ev.key==='Enter'){ev.preventDefault();if(!menu.hidden&&active>=0)options[active].click();else close()}
   else if(ev.key==='Escape'&&!menu.hidden){ev.preventDefault();ev.stopPropagation();close()}});
 }
-window.Search={find,phrases,attach};
+window.Search={find,phrases,attach,words};
 })();
