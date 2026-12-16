@@ -1,2 +1,67 @@
-# Forge-Gains
-Workout App
+# Forge Gains
+
+iOS workout and nutrition tracker (SwiftUI, iOS 17+) with a Supabase backend.
+
+## You need
+- A Mac with a current Xcode (16.3 or newer)
+- A free Supabase project (supabase.com)
+- An Apple Developer account ($99/year) only when you want TestFlight or the App Store
+
+## Setup
+1. **Database:** Supabase > SQL Editor > paste `supabase/schema.sql` > Run.
+2. **Keys:** Project Settings > API. Put the URL and the anon (publishable) key in `ForgeGains/Core/Config.swift`.
+   Never put the service_role / secret key in the app.
+3. **Auth settings** (Authentication):
+   - Email provider on, **Confirm email** on
+   - Minimum password length 12; require upper, lower and digits
+   - Email templates: in **Confirm signup** and **Reset password**, include the code `{{ .Token }}`
+     (the app asks for a code, not a link). Email OTP length 6 or more.
+   - MFA: TOTP enabled
+   - Keep rate limits on
+4. **Email sending:** the built-in Supabase mailer is for testing only and is heavily limited.
+   Add your own SMTP provider under Authentication before anyone else signs up.
+5. **Run:** open `ForgeGains.xcodeproj`, wait for the Supabase package to download, change the bundle
+   identifier from `com.example.forgegains`, choose your team under Signing, press Run.
+
+## Make yourself the administrator
+1. Create your account in the app.
+2. Run `supabase/make_admin.sql` with your email.
+3. In the app: Profile > Turn on two-factor sign-in. Then Profile > Manage accounts.
+
+There is no hidden password or secret entrance. Admin rights need your account **and** your 2FA code,
+are enforced by the database, and account listing and suspensions are written to `audit_log`.
+The admin can see account emails and suspend accounts, not read anyone's food or workout logs.
+Your Supabase dashboard login can see everything, so protect it with 2FA too.
+
+## Security status
+Built in: row level security on every table, 2FA enforced server-side for users who enable it,
+suspension lockout, in-app account deletion, session stored in the iOS Keychain (library default).
+`supabase/test_security.sql` attacks these rules on a scratch Postgres database (all checks passed).
+Before a public launch: a privacy policy page, CAPTCHA on sign-up, custom SMTP, and an outside review.
+No app can be promised unhackable.
+
+## Not yet verified
+The Swift code was syntax-checked but **not compiled or run** (no Mac or Swift compiler was available).
+Expect to fix a few errors on the first build. Paste them to Claude.
+
+## Ages
+- Anyone can browse exercises and demonstrations without an account. Nothing is collected.
+- Accounts start in the year a person turns 14. US law (COPPA) requires verifiable parental consent to collect
+  data from children under 13, and that flow is not built. The sign-up age question is self-reported.
+- Through the year they turn 18, users get no weight goal or calorie targets, and gentler sets and reps.
+- Only the birth year is stored, so these rules round toward caution.
+- Get legal advice on privacy rules for minors before launch.
+
+## Demonstration videos
+The bundled library has start and finish photos, which the app blends smoothly. It is not real video.
+To use video, add `<exercise id>.mp4` files to `ForgeGains/Resources/Videos/`; the app plays them automatically.
+Ids are in `exercises.json`. Check the license of any video you add.
+
+## Exercise library
+897 movements. 887 come from free-exercise-db (public domain) with start and finish photos that loop as
+the demonstration; 10 more were written by hand and have steps but no photos yet. Only a sample was
+checked by eye. Have the list reviewed by a qualified trainer, and confirm the photo licensing, before
+selling the app.
+
+## Website
+`website/index.html` is one self-contained file. Upload it to any static host.
