@@ -9,7 +9,7 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | account.html | Backup and restore; email-code sign-in and sync once configured |
 | exercises.html | Searchable library; add a movement to your split |
 | splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
-| warmup.html | Timed warm-up (before) and stretches (after), 1 to 20 minutes, matched to a day in your split |
+| warmup.html | Timed stretches, then warm-up, both before lifting, 1 to 20 minutes each, matched to a day in your split |
 | nutrition.html | Daily food and water tally, kept in the browser |
 | about.html | What Forge Gains is |
 | join.html | Launch signup (closed until config.js is filled in) |

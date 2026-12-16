@@ -3,7 +3,8 @@ const PHASES={raise:'Raise your heart rate',mobility:'Loosen the joints',activat
 const AREA={chest:'chest',shoulders:'shoulders',neck:'shoulders',biceps:'arms',triceps:'arms',forearms:'arms',lats:'back','middle back':'back','lower back':'back',traps:'back',quadriceps:'legs',hamstrings:'legs',glutes:'legs',calves:'legs',adductors:'legs',abductors:'legs',abdominals:'core'};
 const HELPERS={chest:{shoulders:.5,arms:.3},back:{arms:.3,shoulders:.3},shoulders:{arms:.3}};
 const plan=loadPlan(),hasOwnPlan=validPlan(store.get('fg.current'));
-const prefs={mode:'warm',warm:8,stretch:5,low:false,beep:true,...store.get('fg.warmup',{})};
+// Stretches come first, then the warm-up, so the page always opens on the stretches.
+const prefs={warm:8,stretch:5,low:false,beep:true,...store.get('fg.warmup',{}),mode:'stretch'};
 
 /* ---------- which day ---------- */
 const todayIndex=()=>dayIndexOn(plan);
@@ -104,7 +105,8 @@ function play(){if(elapsed()>=total){banked=0;shown=-1;$('done').textContent=''}
  began=Date.now();running=true;awake(true);beep(true);$('done').textContent='';$('say').textContent=`${steps[at(elapsed())[0]].name}. ${steps[at(elapsed())[0]].cue}`;buttons();loop()}
 function pause(){banked=elapsed();running=false;cancelAnimationFrame(frame);awake(false);buttons()}
 function finish(){banked=total;running=false;cancelAnimationFrame(frame);awake(false);beep(true);setTimeout(()=>beep(true),260);
- $('done').textContent=prefs.mode==='warm'?'Warm-up done. Go lift.':'Stretches done. Good session.';$('say').textContent=$('done').textContent;buttons()}
+ $('done').textContent=prefs.mode==='warm'?'Warm-up done. Go lift.':'Stretches done. Warm-up next.';$('say').textContent=$('done').textContent;
+ if(prefs.mode==='stretch')$('done').append(el('br'),barbell('Start the warm-up',()=>{prefs.mode='warm';rebuild();play()}));buttons()}
 function jump(i){banked=startOf(Math.max(0,Math.min(steps.length-1,i)));if(running)began=Date.now();shown=-1;$('done').textContent='';paint();buttons()}
 
 /* ---------- building the page ---------- */
