@@ -3,25 +3,25 @@ const say=t=>{$('status').textContent=t;$('hint').textContent=t};
 function commit(){savePlan(plan);render()}
 function replacePlan(next,msg){undo=structuredClone(plan);plan=next;offset=0;commit();say(msg)}
 for(const[k,v]of Object.entries(EQUIP))$('equip').append(el('option',{value:k},v));
-for(const[k,v]of Object.entries(GOALS))$('goal').append(el('option',{value:k},`${v[0]} (${v[1]} x ${v[2]})`));
-$('mode').onchange=()=>replacePlan({...makePlan(plan.split,$('mode').value,plan.equip,plan.goal),start:plan.start},'Schedule changed. Undo brings your old days back.');
-$('equip').onchange=()=>replacePlan({...plan,equip:$('equip').value,days:buildDays(plan.days.map(d=>d.type),$('equip').value,plan.goal)},'Exercises refilled for your equipment. Undo brings the old ones back.');
-$('goal').onchange=()=>{plan.goal=$('goal').value;plan.days.forEach(d=>d.items=d.items.map(i=>newItem(byId[i.id],plan.goal)));commit()};
+for(const[k,v]of Object.entries(GOALS))if(!(plan.profile?.age==='teen'&&WEIGHT_GOALS.includes(k)))$('goal').append(el('option',{value:k},`${v[0]} (${v[1]} x ${v[2]})`));
+$('mode').onchange=()=>replacePlan(plan.split<0?{...plan,mode:$('mode').value}:{...makePlan(plan.split,$('mode').value,plan.equip,plan.goal,plan.profile),start:plan.start},'Schedule changed. Undo brings your old days back.');
+$('equip').onchange=()=>replacePlan({...plan,equip:$('equip').value,days:refill({...plan,equip:$('equip').value})},'Exercises refilled for your equipment. Undo brings the old ones back.');
+$('goal').onchange=()=>{plan.goal=$('goal').value;plan.days.forEach(d=>d.items=d.items.map(i=>byId[i.id].category==='cardio'?i:newItem(byId[i.id],plan.goal,plan.profile)));commit()};
 $('start').onchange=()=>{if($('start').value){plan.start=$('start').value;offset=0;commit()}};
 $('tools').append(
- barbell('Shuffle exercises',()=>{const n=1+Math.floor(Math.random()*6);replacePlan({...plan,days:plan.days.map((d,i)=>d.type==='custom'?d:{type:d.type,items:fill(d.type,plan.equip,plan.goal,n+i)})},'Shuffled. Undo brings the old exercises back.')}),
+ barbell('Shuffle exercises',()=>{const n=1+Math.floor(Math.random()*6);replacePlan({...plan,days:refill(plan,n)},'Shuffled. Undo brings the old exercises back.')}),
  barbell('Undo',()=>{if(!undo){say('Nothing to undo yet.');return}[plan,undo]=[undo,plan];commit();say('Restored.')}),
  barbell('Copy as text',async()=>{const t=asText();try{await navigator.clipboard.writeText(t);say('Copied.')}catch{$('text').hidden=false;$('text').value=t;$('text').select();say('Select the text below and copy it.')}}));
-const asText=()=>`Forge Gains: ${SPLITS[plan.split].name}\n`+plan.days.map((d,i)=>`\n${dayLabel(plan,i)}: ${TYPES[d.type].name}\n`+d.items.map(x=>`  ${byId[x.id].name}  ${x.sets} x ${x.reps} ${x.unit}\n`).join('')).join('');
+const asText=()=>`Forge Gains: ${splitName(plan)}\n`+plan.days.map((d,i)=>`\n${dayLabel(plan,i)}: ${TYPES[d.type].name}\n`+d.items.map(x=>`  ${byId[x.id].name}  ${x.sets} x ${x.reps} ${x.unit}\n`).join('')).join('');
 function move(i,step){const j=i+step;[plan.days[i],plan.days[j]]=[plan.days[j],plan.days[i]];commit()}
 function dayCard(d,i){
- const type=el('select',{'aria-label':`Type of ${dayLabel(plan,i)}`,onchange:ev=>{undo=structuredClone(plan);const t=ev.target.value;plan.days[i]={type:t,items:fill(t,plan.equip,plan.goal,plan.days.filter((x,k)=>k<i&&x.type===t).length)};commit()}},...Object.entries(TYPES).map(([k,v])=>el('option',{value:k},v.name)));
+ const type=el('select',{'aria-label':`Type of ${dayLabel(plan,i)}`,onchange:ev=>{undo=structuredClone(plan);const t=ev.target.value;plan.days[i]={type:t,items:dayItems({type:t},plan,plan.days.filter((x,k)=>k<i&&x.type===t).length)};commit()}},...Object.entries(TYPES).map(([k,v])=>el('option',{value:k},v.name)));
  type.value=d.type;
  const items=d.items.map((x,n)=>{const e=byId[x.id];
   const num=(key,max,label)=>el('input',{type:'number',min:1,max,value:x[key],'aria-label':`${label} for ${e.name}`,onchange:ev=>{x[key]=Math.min(max,Math.max(1,Math.round(+ev.target.value)||1));commit()}});
   return el('div',{class:'item'},el('span',{},e.name),el('button',{class:'mini','aria-label':'Remove '+e.name,onclick:()=>{d.items.splice(n,1);commit()}},'Remove'),
    el('span',{},num('sets',20,'Sets'),'x',num('reps',200,x.unit==='reps'?'Reps':'Time'),x.unit),
-   el('span',{},el('button',{class:'mini',onclick:()=>pick(e.muscles[0],c=>{d.items[n]=newItem(c,plan.goal);commit()},'Swap '+e.name,d.items)},'Swap'),el('button',{class:'mini',onclick:()=>show(e)},'Watch')))});
+   el('span',{},el('button',{class:'mini',onclick:()=>pick(e.muscles[0],c=>{d.items[n]=newItem(c,plan.goal,plan.profile);commit()},'Swap '+e.name,d.items)},'Swap'),el('button',{class:'mini',onclick:()=>show(e)},'Watch')))});
  const rolling=plan.mode==='rolling';
  return el('div',{class:'daycard'+(d.type==='rest'?' rest':'')},
   el('header',{},el('b',{},dayLabel(plan,i)),
@@ -29,7 +29,7 @@ function dayCard(d,i){
    el('button',{class:'mini',disabled:i===plan.days.length-1,'aria-label':`Move ${dayLabel(plan,i)} later`,onclick:()=>move(i,1)},'Later'),
    rolling?el('button',{class:'mini',disabled:plan.days.length===1,onclick:()=>{undo=structuredClone(plan);plan.days.splice(i,1);commit()}},'Delete day'):null),
   type,...items,
-  d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal));commit()},'Add to '+dayLabel(plan,i),d.items)},'Add exercise'),' ',el('a',{class:'mini warm',href:'warmup.html?day='+i},'Warm up and stretch')):null)}
+  d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal,plan.profile));commit()},'Add to '+dayLabel(plan,i),d.items)},'Add exercise'),' ',el('a',{class:'mini warm',href:'warmup.html?day='+i},'Warm up and stretch')):null)}
 function show(e){$('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),barbell('Close',()=>$('dlg').close()));$('dlg').showModal()}
 function pick(muscle,done,title,skip=[]){
  const q=el('input',{type:'search',placeholder:'Search by name','aria-label':'Search exercises'}),m=el('select',{'aria-label':'Muscle'},el('option',{value:''},'Any muscle'),...[...new Set(EX.flatMap(e=>e.muscles))].sort().map(v=>el('option',{value:v},cap(v)))),list=el('div',{class:'results'});
@@ -63,7 +63,7 @@ function saved(){const all=store.get('fg.plans',{});
 $('savebar').append(barbell('Save split',()=>{const n=$('name').value.trim();if(!n){say('Type a name first.');return}const all=store.get('fg.plans',{});all[n]=structuredClone(plan);say(store.set('fg.plans',all)?'Saved '+n+'.':'This browser would not save it.');saved()}));
 function render(){
  $('note').textContent=plan.equip==='body'?'Bodyweight choices for back and shoulders are limited, so some days are shorter. A pull-up bar is needed for several of them.':'';
- $('presets').replaceChildren(...SPLITS.map((s,i)=>el('button',{class:'preset','aria-pressed':String(i===plan.split),onclick:()=>replacePlan({...makePlan(i,plan.mode,plan.equip,plan.goal),start:plan.start},`${s.name} loaded. Undo brings your last split back.`)},el('b',{},s.name),s.about)));
+ $('presets').replaceChildren(...SPLITS.map((s,i)=>el('button',{class:'preset','aria-pressed':String(i===plan.split),onclick:()=>replacePlan({...makePlan(i,plan.mode,plan.equip,plan.goal,plan.profile),start:plan.start},`${s.name} loaded. Undo brings your last split back.`)},el('b',{},s.name),s.about)));
  $('mode').value=plan.mode;$('equip').value=plan.equip;$('goal').value=plan.goal;$('start').value=plan.start;
  $('days').replaceChildren(...plan.days.map(dayCard));
  if(plan.mode==='rolling'&&plan.days.length<14)$('days').append(el('div',{class:'daycard rest'},barbell('Add a day',()=>{plan.days.push({type:'rest',items:[]});commit()})));

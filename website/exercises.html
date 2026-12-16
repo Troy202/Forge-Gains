@@ -53,7 +53,7 @@ function open_(e){const plan=loadPlan();
  $('dlg').replaceChildren(el('h3',{},e.name),demo(e),Figures.shared.has(e.id)?el('p',{class:'sources'},'This drawing shows the movement several exercises share. Follow the steps for grip, stance and equipment.'):null,
   el('ol',{},...e.steps.map(s=>el('li',{},s))),
   CHECKED[e.id]?el('p',{class:'sources'},'Checked against: ',...CHECKED[e.id].flatMap((k,i)=>[i?', ':null,el('a',{href:SOURCES[k][1],target:'_blank',rel:'noopener'},SOURCES[k][0])])):null,
-  el('div',{class:'row'},day,barbell('Add to my split',()=>{if(day.value===''){note.textContent='Your split has no training days yet.';return}plan.days[+day.value].items.push(newItem(e,plan.goal));note.textContent=savePlan(plan)?'Added.':'This browser would not save it.'}),barbell('Close',()=>$('dlg').close()),note));
+  el('div',{class:'row'},day,barbell('Add to my split',()=>{if(day.value===''){note.textContent='Your split has no training days yet.';return}plan.days[+day.value].items.push(newItem(e,plan.goal,plan.profile));note.textContent=savePlan(plan)?'Added.':'This browser would not save it.'}),barbell('Close',()=>$('dlg').close()),note));
  $('dlg').showModal()}
 $('q').oninput=$('eq').onchange=$('lv').onchange=$('demos').onchange=()=>{shown=18;render()};
 Search.attach($('q'),{list:pool,pick:open_});render();
