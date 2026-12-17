@@ -12,8 +12,8 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | nutrition.html | Food and fast food search, photo and barcode logging, daily totals, quick re-logging, past days, body weight trend, diet planner (meals per day, fasting, foods to leave out, your own meals) |
 | community.html | Members upload, browse, use and report workout plans |
 | warmup.html | Timed stretches, then warm-up, both before lifting, 1 to 20 minutes each, matched to a day in your split |
-| run.html | Run timer with optional GPS distance, race your own record, levels, badges, pace chart (`run.js`) |
-| pr.html | Records on the primary barbell lifts, with history and dates (`pr.js`) |
+| run.html | Run timer with optional GPS distance, race your own record, levels, badges, pace chart (`run.js`), leaderboard of posted times (`runboard.js`) |
+| pr.html | Records for lifts, bodyweight reps and running, with history and dates (`pr.js`) |
 | board.html | Public PR board: podium, cheers, reports, adults only (`board.js`) |
 | privacy.html | Draft privacy and health data notice, needs legal review |
 | about.html | What Forge Gainz is |

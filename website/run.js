@@ -53,7 +53,8 @@ function startGps(){last=null;if(!$('gps').checked)return;
 function stopGps(){if(watch!=null)navigator.geolocation?.clearWatch(watch);watch=null}
 async function awake(on){try{if(on)lock=await navigator.wakeLock?.request('screen');else{await lock?.release();lock=null}}catch{}}
 /* Your best pace at the chosen distance, so you can race it. */
-function ghost(){const m=+$('target').value;if(!m)return null;const r=records(runs()).find(x=>x.m===m)?.record;return r?{m,s:r.s}:null}
+let rival=null;
+function ghost(){const m=+$('target').value;if(!m)return null;if(rival?.m===m)return rival;const r=records(runs()).find(x=>x.m===m)?.record;return r?{m,s:r.s}:null}
 function paint(){const s=secs(),m=live?.m||0,g=ghost(),goal=+$('target').value;
  $('time').textContent=time(s);$('dist').textContent=dist(m);$('pace').textContent=pace(m,s);$('gpsnote').textContent=live?gpsNote:'';
  $('go').firstChild.textContent=!live?'Start run':live.since?'Pause':'Resume';$('finish').hidden=!live;$('toss').hidden=!live;
@@ -61,7 +62,8 @@ function paint(){const s=secs(),m=live?.m||0,g=ghost(),goal=+$('target').value;
  $('track').hidden=!goal;
  if(goal){const you=Math.min(1,m/goal),them=g?Math.min(1,s/g.s):0;$('you').style.left=you*100+'%';$('ghost').style.left=them*100+'%';$('ghost').hidden=!g;
   const ahead=g&&m>20?g.s*(Math.min(m,goal)/goal)-s:0;
-  $('race').textContent=!g?'No record at this distance yet. This run sets the one to beat.':m<=20?`Your record: ${time(g.s)}.`:Math.abs(ahead)<1?'Level with your record.':ahead>0?`${time(ahead)} ahead of your record.`:`${time(-ahead)} behind your record.`}
+  const whose=g?.name?`${g.name}'s time`:'your record';
+  $('race').textContent=!g?'No record at this distance yet. This run sets the one to beat.':m<=20?`Racing ${whose}: ${time(g.s)}.`:Math.abs(ahead)<1?`Level with ${whose}.`:ahead>0?`${time(ahead)} ahead of ${whose}.`:`${time(-ahead)} behind ${whose}.`}
  else $('race').textContent=''}
 function run(){clearInterval(tick);tick=setInterval(paint,250);startGps();awake(true)}
 $('go').onclick=()=>{$('done').replaceChildren();$('finishbox').hidden=true;
@@ -102,7 +104,7 @@ function chart(list){const last=[...list].sort((a,b)=>a.date.localeCompare(b.dat
  for(const v of[lo,hi])svg.append(node('text',{x:4,y:y(v)+4},pace(size(),v).split(' ')[0]));
  svg.append(node('polyline',{points:p.map((v,i)=>`${x(i)},${y(v)}`).join(' '),fill:'none',stroke:'#c49a45','stroke-width':3}));
  p.forEach((v,i)=>svg.append(node('circle',{cx:x(i),cy:y(v),r:4,fill:'#e9e0cc'})));$('chart').replaceChildren(svg)}
-function render(){const list=runs(),g=game(list),week=thisWeek(list),goal=+store.get('fg.rungoal',3),streak=weekStreak(list.map(r=>r.date));
+function render(){window.dispatchEvent(new Event('runs-changed'));const list=runs(),g=game(list),week=thisWeek(list),goal=+store.get('fg.rungoal',3),streak=weekStreak(list.map(r=>r.date));
  $('rank').textContent=`Level ${g.level+1}: ${g.name}`;$('xp').textContent=g.to?`${g.xp} points. ${g.to-g.xp} to level ${g.level+2}.`:`${g.xp} points. Top level.`;
  $('xpbar').max=g.to?g.to-g.from:1;$('xpbar').value=g.to?g.xp-g.from:1;
  $('weekgoal').value=String(goal);$('weekdots').replaceChildren(...Array.from({length:Math.max(goal,week.length)},(_,i)=>el('i',{class:i<week.length?'on':''})));
@@ -116,7 +118,8 @@ function render(){const list=runs(),g=game(list),week=thisWeek(list),goal=+store
 $('unit').value=unit;$('unit').onchange=()=>{unit=$('unit').value;store.set('fg.rununit',unit);$('munit').textContent=$('finalunit').textContent=unit;render();paint()};
 $('munit').textContent=unit;$('mdate').value=$('mdate').max=isoDay();
 $('target').append(el('option',{value:0},'Just run'),...TARGETS.map(([n,m])=>el('option',{value:m},`Race my ${n}`)));
-$('target').onchange=paint;
+$('target').onchange=()=>{rival=null;paint()};
+window.Runs.race=r=>{rival=r;$('target').value=String(r.m);paint()};
 $('weekgoal').append(...[1,2,3,4,5].map(n=>el('option',{value:n},n)));
 $('weekgoal').onchange=()=>{store.set('fg.rungoal',+$('weekgoal').value);render()};
 if(live?.since){$('gps').checked=true;run()}

@@ -9,7 +9,7 @@ const okPlan=p=>isObject(p)&&typeof p.equip==='string'&&Array.isArray(p.days)&&p
 const okSession=s=>isObject(s)&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&typeof s.day==='string'&&Array.isArray(s.ex)&&s.ex.every(x=>isObject(x)&&typeof x.id==='string'&&Array.isArray(x.sets));
 const CHECK={'fg.current':okPlan,'fg.plans':v=>isObject(v)&&Object.values(v).every(okPlan),'fg.profile':isObject,'fg.avoid':v=>Array.isArray(v)&&v.every(x=>typeof x==='string'),
  'fg.shared':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.title==='string'&&isObject(x.plan)),'fg.log':v=>Array.isArray(v)&&v.every(okSession),'fg.unit':v=>v==='lb'||v==='kg','fg.rest':v=>v>=30&&v<=300,
- 'fg.prs':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.lift==='string'&&x.w>0),'fg.runs':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&x.m>0&&x.s>0),'fg.board':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.author==='string'),'fg.nick':v=>typeof v==='string'&&v.length<=24,'fg.rununit':v=>v==='mi'||v==='km','fg.rungoal':v=>v>=1&&v<=5,'fg.warmup':isObject};
+ 'fg.prs':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.lift==='string'&&x.w>=0),'fg.runs':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&x.m>0&&x.s>0),'fg.board':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.author==='string'),'fg.nick':v=>typeof v==='string'&&v.length<=24,'fg.rununit':v=>v==='mi'||v==='km','fg.rungoal':v=>v>=1&&v<=5,'fg.warmup':isObject};
 /* Replace what's here with a saved copy. Workouts from both are kept. */
 function restore(data){if(!isObject(data))return 0;let n=0;
  for(const k of KEYS){if(!(k in data)||!CHECK[k](data[k]))continue;let v=data[k];

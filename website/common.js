@@ -25,19 +25,43 @@ document.body.append(el('div',{class:'wrap'},el('footer',{},el('p',{},el('a',{hr
 const EX=(window.EXERCISES||[]).map(r=>({id:r[0],name:r[1],muscles:r[2],equipment:r[3],level:r[4],category:r[5],steps:r[6]}));
 const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
 /* The main barbell lifts. Everything else you lift with is secondary work. */
+// Everything that can have a record. Weights are in pounds, running times in seconds.
+// min and max are the believable range; goals are the clubs to aim for.
+const PLATES=[95,135,185,225,275,315,365,405,455,495,545,585,635];
 const LIFTS=[
- {key:'squat',name:'Back squat',ids:['Barbell_Squat','Barbell_Full_Squat'],max:1100},
- {key:'bench',name:'Bench press',ids:['Barbell_Bench_Press_-_Medium_Grip','Bench_Press_-_Powerlifting'],max:800},
- {key:'deadlift',name:'Deadlift',ids:['Barbell_Deadlift','Sumo_Deadlift'],max:1100},
- {key:'ohp',name:'Overhead press',ids:['Standing_Military_Press'],max:500},
- {key:'row',name:'Barbell row',ids:['Bent_Over_Barbell_Row'],max:600},
- {key:'front',name:'Front squat',ids:['Front_Barbell_Squat','Front_Squat_Clean_Grip'],max:900},
- {key:'incline',name:'Incline bench press',ids:['Barbell_Incline_Bench_Press_-_Medium_Grip'],max:700},
- {key:'clean',name:'Power clean',ids:['Power_Clean'],max:600},
- {key:'cleanjerk',name:'Clean and jerk',ids:['Clean_and_Jerk'],max:600},
- {key:'snatch',name:'Snatch',ids:['Snatch'],max:500}];
+ {key:'squat',name:'Back squat',ids:['Barbell_Squat','Barbell_Full_Squat'],min:45,max:1100,group:'primary',goals:PLATES},
+ {key:'bench',name:'Bench press',ids:['Barbell_Bench_Press_-_Medium_Grip','Bench_Press_-_Powerlifting'],min:45,max:800,group:'primary',goals:PLATES},
+ {key:'deadlift',name:'Deadlift',ids:['Barbell_Deadlift','Sumo_Deadlift'],min:45,max:1100,group:'primary',goals:PLATES},
+ {key:'ohp',name:'Overhead press',ids:['Standing_Military_Press'],min:45,max:500,group:'primary',goals:PLATES},
+ {key:'row',name:'Barbell row',ids:['Bent_Over_Barbell_Row'],min:45,max:600,group:'primary',goals:PLATES},
+ {key:'front',name:'Front squat',ids:['Front_Barbell_Squat','Front_Squat_Clean_Grip'],min:45,max:900,group:'primary',goals:PLATES},
+ {key:'incline',name:'Incline bench press',ids:['Barbell_Incline_Bench_Press_-_Medium_Grip'],min:45,max:700,group:'primary',goals:PLATES},
+ {key:'clean',name:'Power clean',ids:['Power_Clean'],min:45,max:600,group:'primary',goals:PLATES},
+ {key:'cleanjerk',name:'Clean and jerk',ids:['Clean_and_Jerk'],min:45,max:600,group:'primary',goals:PLATES},
+ {key:'snatch',name:'Snatch',ids:['Snatch'],min:45,max:500,group:'primary',goals:PLATES},
+ {key:'legpress',name:'Leg press',ids:['Leg_Press','Narrow_Stance_Leg_Press'],min:45,max:2000,group:'more',goals:[180,270,360,450,540,630,720,810,900,1000,1200]},
+ {key:'hack',name:'Hack squat',ids:['Hack_Squat','Barbell_Hack_Squat'],min:45,max:1200,group:'more',goals:PLATES},
+ {key:'hipthrust',name:'Hip thrust',ids:['Barbell_Hip_Thrust'],min:45,max:1200,group:'more',goals:PLATES},
+ {key:'rdl',name:'Romanian deadlift',ids:['Romanian_Deadlift'],min:45,max:900,group:'more',goals:PLATES},
+ {key:'trapbar',name:'Trap bar deadlift',ids:['Trap_Bar_Deadlift'],min:45,max:1100,group:'more',goals:PLATES},
+ {key:'pushpress',name:'Push press',ids:['Push_Press'],min:45,max:600,group:'more',goals:PLATES},
+ {key:'dbbench',name:'Dumbbell bench press (each hand)',ids:['Dumbbell_Bench_Press'],min:5,max:250,group:'more',goals:[25,40,50,60,70,80,90,100]},
+ {key:'curl',name:'Barbell curl',ids:['Barbell_Curl'],min:10,max:350,group:'more',goals:[45,65,95,115,135,155]},
+ {key:'pulldown',name:'Lat pulldown',ids:['Wide-Grip_Lat_Pulldown','Close-Grip_Front_Lat_Pulldown'],min:10,max:500,group:'more',goals:[70,100,140,180,225]},
+ {key:'pullups',name:'Pull-ups',ids:['Pullups'],min:1,max:100,group:'reps',goals:[1,5,10,15,20,30]},
+ {key:'chinups',name:'Chin-ups',ids:['Chin-Up'],min:1,max:100,group:'reps',goals:[1,5,10,15,20,30]},
+ {key:'pushups',name:'Push-ups',ids:['Pushups'],min:1,max:300,group:'reps',goals:[10,20,30,50,75,100]},
+ {key:'dips',name:'Dips',ids:['Dips_-_Triceps_Version','Dips_-_Chest_Version'],min:1,max:150,group:'reps',goals:[5,10,20,30,50]}];
+const RUNS=[
+ {key:'mile',name:'1 mile',m:1609.344,min:222,max:3600,group:'run',goals:[720,600,480,420,360]},
+ {key:'5k',name:'5K',m:5000,min:750,max:10800,group:'run',goals:[2400,1800,1500,1200]},
+ {key:'10k',name:'10K',m:10000,min:1560,max:21600,group:'run',goals:[4800,3600,3000,2400]},
+ {key:'half',name:'Half marathon',m:21097.5,min:3390,max:36000,group:'run',goals:[10800,9000,7200,6300]}];
+const EVENTS=[...LIFTS,...RUNS],eventOf=key=>EVENTS.find(e=>e.key===key);
+const GROUPS=[['primary','Primary lifts'],['more','More lifts'],['reps','Bodyweight reps'],['run','Running']];
+const runTime=s=>{s=Math.floor(s);const h=Math.floor(s/3600);return(h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
 const liftOf=id=>LIFTS.find(l=>l.ids.includes(id));
-const tierOf=e=>!e?'':liftOf(e.id)?'Primary':['strength','powerlifting','olympic weightlifting','strongman'].includes(e.category)?'Secondary':'';
+const tierOf=e=>!e?'':liftOf(e.id)?.group==='primary'?'Primary':['strength','powerlifting','olympic weightlifting','strongman'].includes(e.category)?'Secondary':'';
 const tierTag=e=>{const t=tierOf(e);return t?el('span',{class:'tier '+t.toLowerCase()},t):null};
 // Under 18 through the year someone turns 18, going by whatever they have told us.
 function isMinor(){const born=+store.get('fg.birthyear',0),p=store.get('fg.profile',null);if(born)return new Date().getFullYear()-born<=18;

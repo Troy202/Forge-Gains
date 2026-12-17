@@ -16,20 +16,21 @@
 .plaque svg{width:100%;height:auto}.plaque details{text-align:left}.plaque summary{cursor:pointer;font-weight:600;min-height:32px}
 .plaque li{margin-block:6px}.plaque li button{margin-left:8px}.plaque a.mini{margin-inline:auto;text-decoration:none;display:inline-flex;align-items:center}
 .plaque .row{justify-content:center}
+label[hidden]{display:none}.group{font-size:1.5rem;margin-top:26px}.open{display:flex;flex-wrap:wrap;gap:8px}.open-label{margin-block:10px 6px}
 #add{background:var(--panel);border-radius:10px;padding:4px 16px}
 </style></head><body>
 <main class="wrap">
 <h1>Personal records</h1>
-<p>Your best on each primary lift, and every record you broke on the way there. Sets you tick off in the <a href="log.html">workout log</a> count automatically.</p>
+<p>Your best lifts, reps and running times, and every record you broke on the way there. Sets you tick off in the <a href="log.html">workout log</a> and runs on the <a href="run.html">Run page</a> count automatically.</p>
 <p id="teennote" hidden>Under 18: build records with good reps and a coach or qualified adult watching. Don't test one-rep maxes. Your records stay private.</p>
 <div class="stats" id="stats"></div>
 <form id="add" novalidate>
- <div class="row"><label>Lift <select id="lift"></select></label><label><span>Weight (<span id="unitname">lb</span>)</span> <input id="weight" type="number" min="1" step="0.5" inputmode="decimal"></label><label>Reps <input id="reps" type="number" min="1" max="100" value="1" inputmode="numeric"></label><label>Date <input id="date" type="date"></label><label>Show in <select id="unit"><option value="lb">Pounds</option><option value="kg">Kilograms</option></select></label><button class="bb"><span>Add lift</span></button></div>
+ <div class="row"><label>Event <select id="lift"></select></label><label data-for="lift"><span>Weight (<span id="unitname">lb</span>)</span> <input id="weight" type="number" min="1" step="0.5" inputmode="decimal"></label><label data-for="lift reps">Reps <input id="reps" type="number" min="1" max="500" value="1" inputmode="numeric"></label><label data-for="run">Hours <input id="hr" type="number" min="0" max="10" inputmode="numeric"></label><label data-for="run">Minutes <input id="min" type="number" min="0" max="600" inputmode="numeric"></label><label data-for="run">Seconds <input id="sec" type="number" min="0" max="59" inputmode="numeric"></label><label>Date <input id="date" type="date"></label><label data-for="lift">Show in <select id="unit"><option value="lb">Pounds</option><option value="kg">Kilograms</option></select></label><button class="bb"><span>Add record</span></button></div>
  <p id="addmsg" role="status"></p>
 </form>
 <h2>The wall</h2>
-<div class="wall-grid" id="wall"></div>
+<div id="wall"></div>
 <p>Lifting heavy has real risks. Warm up, use safeties or a spotter on squats and bench, and end the set when form breaks.</p>
 </main>
-<script src="data.js"></script><script src="common.js"></script><script src="pr.js"></script>
+<script src="data.js"></script><script src="common.js"></script><script src="run.js"></script><script src="pr.js"></script>
 </body></html>

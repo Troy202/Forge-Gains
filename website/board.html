@@ -10,7 +10,7 @@
 .marquee::before,.marquee::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe9a8 45%,transparent 50%) 0 0/26px 10px repeat-x;animation:bulbs 1s steps(2) infinite}
 @keyframes bulbs{to{background-position:26px 0}}
 .marquee h1{margin:6px 0;color:#ffe9a8;text-shadow:0 0 18px #c49a45,4px 4px 0 var(--iron)}.marquee p{margin:4px auto}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:18px}#tabs .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}
+#groups,#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}#groups .mini[aria-pressed=true]{background:var(--oxblood)}#tabs .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}
 #title{text-align:center}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;max-width:640px;margin:20px auto}
 .step{text-align:center;min-width:0;overflow-wrap:anywhere}.who b{display:block;font:1.2rem var(--display);font-weight:400}.who span{display:block}
@@ -28,26 +28,28 @@
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 #goals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}.goal{border:2px dashed #e9e0cc77;border-radius:999px;padding:4px 14px;font-weight:600}.goal.got{border-style:solid;border-color:var(--brass);background:var(--brass);color:var(--iron)}
 #post{background:var(--panel);border-radius:10px;padding:4px 16px 12px}#post[hidden]{display:none}
+label[hidden]{display:none}
 .check{flex-direction:row;align-items:center;gap:8px}
 </style></head><body>
 <main class="wrap">
 <div class="marquee"><h1>The PR board</h1><p>Friendly competition. Cheer each other on and chase your own numbers.</p></div>
 <p id="state" role="status"></p>
-<div id="tabs" role="group" aria-label="Lift"></div>
+<div id="groups" role="group" aria-label="Kind of record"></div>
+<div id="tabs" role="group" aria-label="Event"></div>
 <h2 id="title"></h2>
 <div class="row center"><label>Division <select id="division"><option value="">Everyone</option><option value="open">Open</option><option value="men">Men</option><option value="women">Women</option></select></label></div>
 <div class="podium" id="podium"></div>
-<div id="goals" aria-label="Plate clubs"></div>
+<div id="goals" aria-label="Clubs"></div>
 <ol id="chart"></ol>
 <p id="listmsg" role="status"></p>
-<p>Lifts are reported by members and are not verified. Report one that doesn't look believable.</p>
-<h2>Post your lift</h2>
+<p>Results are reported by members and are not verified. Report one that doesn't look believable.</p>
+<h2>Post your record</h2>
 <p id="teennote" hidden>The board is for adults. Your records are still kept privately on the <a href="pr.html">PR page</a>.</p>
 <form id="post" novalidate>
- <div class="row"><label>Lift <select id="lift"></select></label><label>Weight (lb) <input id="weight" type="number" min="45" step="0.5" inputmode="decimal"></label><label>Reps <input id="reps" type="number" min="1" max="30" value="1" inputmode="numeric"></label><label>Date <input id="date" type="date"></label></div>
+ <div class="row"><label>Event <select id="lift"></select></label><label data-for="lift">Weight (lb) <input id="weight" type="number" min="5" step="0.5" inputmode="decimal"></label><label data-for="lift reps">Reps <input id="reps" type="number" min="1" max="300" value="1" inputmode="numeric"></label><label data-for="run">Hours <input id="hr" type="number" min="0" max="10" inputmode="numeric"></label><label data-for="run">Minutes <input id="min" type="number" min="0" max="600" inputmode="numeric"></label><label data-for="run">Seconds <input id="sec" type="number" min="0" max="59" inputmode="numeric"></label><label>Date <input id="date" type="date"></label></div>
  <div class="row"><label>Show my name as <input id="author" maxlength="24" placeholder="A nickname, not your full name"></label><label>Division <select id="mydivision"><option value="open">Open</option><option value="men">Men</option><option value="women">Women</option></select></label><label>Birth year <input id="born" type="number" min="1900" max="2100" inputmode="numeric"></label></div>
- <p><label class="check"><input id="agree" type="checkbox"> This is a real lift of mine, done with good form</label></p>
- <p>Your nickname, the lift, the date and the division are public. Your birth year is not shown.</p>
+ <p><label class="check"><input id="agree" type="checkbox"> This is a real result of mine, done fair and with good form</label></p>
+ <p>Your nickname, the result, the date and the division are public. Your birth year is not shown.</p>
  <button class="bb"><span>Post to the board</span></button>
  <p id="postmsg" role="status"></p>
 </form>

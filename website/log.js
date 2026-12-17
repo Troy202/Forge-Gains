@@ -71,7 +71,7 @@ function finish(){if(!draft.ex.some(x=>x.sets.some(t=>t.done))){$('saved').textC
  const had=LIFTS.map(l=>PR.best(l.key));
  if(!store.set('fg.log',next)){$('saved').textContent='This browser would not save the workout.';return}
  log=next;stopRest();history();streak();
- const fresh=LIFTS.filter((l,i)=>{const now=PR.best(l.key);return now&&had[i]&&(now.w>had[i].w+.01||Math.abs(now.w-had[i].w)<.01&&now.reps>had[i].reps)});
+ const fresh=LIFTS.filter((l,i)=>{const now=PR.best(l.key);return now&&had[i]&&PR.beats(now,had[i])});
  $('saved').replaceChildren('Workout saved. ',...(fresh.length?[el('b',{},`New record: ${fresh.map(l=>l.name.toLowerCase()).join(', ')}! `),el('a',{href:'pr.html'},'See your wall')]:[]));
  if(fresh.length)celebrate()}
 function streak(){const n=weekStreak(log.map(s=>s.date));$('streak').textContent=n?`${n} week${n>1?'s':''} in a row. ${n>=4?'That is a real habit.':'Keep it going.'}`:''}
