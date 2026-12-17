@@ -32,29 +32,99 @@ $('backup').append(
  barbell('Restore pasted text',()=>load($('paste').value)));
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>2e6){say('backupmsg','That file is too big to be a backup.');return}load(await f.text());$('file').value=''};
 
-/* ---------- sign-in ---------- */
-let pending=null;
+/* ---------- sign-up, sign-in and passwords ---------- */
+let pending=null,status=null,factors=[],state='';
 window.onSignedOut=()=>show();
-function show(step){const state=step||(session?(needsSecond()?'two':'in'):'email');
- for(const s of['email','code','two','in'])$('step-'+s).hidden=!ready||s!==state;
- $('off').hidden=ready;if(state==='in'&&session){say('who',`Signed in as ${session.email}.`);$('year-again').value=store.get('fg.birthyear','')}}
+const STEPS=['signin','create','code','forgot','two','newpass','in'];
+function show(step){state=step||(session?(needsSecond()?'two':'in'):'signin');
+ for(const s of STEPS)$('step-'+s).hidden=!ready||s!==state;
+ $('off').hidden=ready;say('accountmsg','');if(state==='in'&&ready&&session)enter()}
+const note=t=>say('accountmsg',t);
 const oldEnough=y=>Number.isInteger(y)&&y>=1900&&new Date().getFullYear()-y>=14;
+const address=id=>$(id).value.trim().toLowerCase();
+const PROBLEMS={invalid_credentials:'That email and password do not match.',otp_expired:'That code is wrong or has expired.',weak_password:'Choose a longer or less common password.',same_password:'Choose a password you have not used before.',otp_disabled:'There is no account for that email.',signup_disabled:'New accounts are closed right now.',current_password_required:'Enter your current password.',current_password_mismatch:'Your current password is not right.'};
+const explain=e=>e.status===429?'Too many tries. Wait a minute, then try again.':PROBLEMS[e.code]||'That did not work. Check what you typed and your connection, then try again.';
 /* Every form: stop the page reloading, block double sends, report failures plainly. */
-function form(id,msg,run){$(id).onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button');b.disabled=true;say(msg,'Working.');
- try{await run()}catch(e){say(msg,e.status===429?'Too many tries. Wait a minute, then try again.':'That did not work. Check what you typed and your connection, then try again.')}finally{b.disabled=false}}}
+function form(id,msg,run){$(id).onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button.bb');b.disabled=true;say(msg,'Working.');
+ try{await run()}catch(e){say(msg,explain(e))}finally{b.disabled=false}}}
 
-form('step-email','accountmsg',async()=>{const email=$('email').value.trim().toLowerCase(),year=+$('year').value;
- if(!oldEnough(year)){say('accountmsg','Accounts start from the year you turn 14. You can still use every page without one.');return}
- await api('/auth/v1/otp',{method:'POST',body:{email,create_user:true}});pending={email,year};say('accountmsg','We sent a code to your email.');show('code')});
-form('step-code','accountmsg',async()=>{if(!pending){show('email');return}
- const s=await api('/auth/v1/verify',{method:'POST',body:{type:'email',email:pending.email,token:$('code').value.trim()}});
- store.set('fg.birthyear',pending.year);keep(s);$('code').value='';
- if(session.mfa.length){say('accountmsg','Now enter the code from your authenticator app.');show('two')}else{say('accountmsg','Signed in.');show()}});
-form('step-two','accountmsg',async()=>{await secondStep(session.mfa[0],$('totp').value.trim());$('totp').value='';say('accountmsg','Signed in.');show()});
+// What happens once an email code or password has been accepted.
+async function arrived(){
+ if(needsSecond()){show('two');note('Now enter the code from your authenticator app.');return}
+ if(pending?.type==='recovery'){show('newpass');return}
+ pending=null;show('in');note('Signed in.')}
+async function sendCode(type,email){
+ if(type==='signup')await api('/auth/v1/resend',{method:'POST',body:{type:'signup',email}});
+ else if(type==='recovery')await api('/auth/v1/recover',{method:'POST',body:{email}});
+ else await api('/auth/v1/otp',{method:'POST',body:{email,create_user:false}})}
+function askCode(type,email,extra={}){pending={type,email,...extra};show('code');
+ $('codehint').textContent=type==='signup'?`We sent a code to ${email} to confirm it is yours. Already have an account? Sign in instead.`:`If ${email} has an account, we sent it a code.`}
+
+form('step-create','accountmsg',async()=>{const email=address('new-email'),password=$('new-password').value,year=+$('year').value;
+ if(!/^\S+@\S+\.\S+$/.test(email)){note('Check your email address.');return}
+ if(!oldEnough(year)){note('Accounts start from the year you turn 14. You can still use every page without one.');return}
+ const problem=await passwordProblem(password,email);if(problem){note(problem);return}
+ const s=await api('/auth/v1/signup',{method:'POST',body:{email,password}});$('new-password').value='';store.set('fg.birthyear',year);
+ if(s?.access_token){keep(s);await arrived()}else askCode('signup',email)});
+
+form('step-signin','accountmsg',async()=>{const email=address('email'),password=$('password').value;if(!email||!password){note('Enter your email and password.');return}
+ pending=null;
+ try{keep(await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}}))}
+ catch(e){if(e.code!=='email_not_confirmed')throw e;await sendCode('signup',email);askCode('signup',email);return}
+ $('password').value='';await arrived()});
+
+$('codelink').onclick=async()=>{const email=address('email');if(!email){note('Type your email first.');return}
+ try{await sendCode('email',email);askCode('email',email)}catch(e){note(explain(e))}};
+
+form('step-code','accountmsg',async()=>{if(!pending){show('signin');return}
+ keep(await api('/auth/v1/verify',{method:'POST',body:{type:pending.type,email:pending.email,token:$('code').value.trim()}}));$('code').value='';await arrived()});
+$('resend').onclick=async()=>{if(!pending)return;try{await sendCode(pending.type,pending.email);note('Sent. Check your inbox and spam folder.')}catch(e){note(explain(e))}};
+
+form('step-forgot','accountmsg',async()=>{const email=address('forgot-email');if(!email){note('Enter your email.');return}await sendCode('recovery',email);askCode('recovery',email)});
+
+form('step-two','accountmsg',async()=>{await secondStep(session.mfa[0],$('totp').value.trim());$('totp').value='';await arrived()});
 async function secondStep(factor,code){const t=await token();
  const c=await api(`/auth/v1/factors/${encodeURIComponent(factor)}/challenge`,{method:'POST',token:t});
  const s=await api(`/auth/v1/factors/${encodeURIComponent(factor)}/verify`,{method:'POST',token:t,body:{challenge_id:c.id,code}});
  keep({...s,user:s.user||{email:session.email,id:session.id,factors:[{id:factor,status:'verified'}]}})}
+
+async function setPassword(password,current){await api('/auth/v1/user',{method:'PUT',token:await token(),body:{password,...(current?{current_password:current}:{})}})}
+form('step-newpass','accountmsg',async()=>{const password=$('set-password').value,problem=await passwordProblem(password,session?.email);if(problem){note(problem);return}
+ await setPassword(password);$('set-password').value='';pending=null;show('in');note('Your new password is saved.')});
+form('changepass','passmsg',async()=>{const current=$('current-password').value,password=$('changed-password').value;
+ if(!current){say('passmsg','Enter your current password.');return}
+ if(password===current){say('passmsg','Choose a password you have not used before.');return}
+ const problem=await passwordProblem(password,session.email);if(problem){say('passmsg',problem);return}
+ // Check the current password before changing anything, without keeping the session it makes.
+ await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:session.email,password:current}});
+ await setPassword(password,current);$('current-password').value=$('changed-password').value='';say('passmsg','Password changed.')});
+
+/* ---------- signed in ---------- */
+async function enter(){$('who').textContent=`Signed in as ${session.email}.`;$('year-again').value=store.get('fg.birthyear','');
+ $('adminlink').hidden=true;$('suspended').hidden=true;
+ try{status=await api('/rest/v1/rpc/my_status',{method:'POST',token:await token(),body:{}});
+  if(!session||state!=='in')return;
+  // A new password goes through an emailed code, which works with every password setting on the server.
+  if(status?.must_change){show('forgot');$('forgot-email').value=session.email;note('An administrator asked you to choose a new password before you carry on. We will email you a code.');return}
+  $('suspended').hidden=!status?.suspended;$('adminlink').hidden=!status?.admin;
+  await twoStep()}catch{if(session)say('syncmsg','Some account details could not be loaded. Check your connection.')}}
+async function twoStep(){const user=await api('/auth/v1/user',{token:await token()});factors=user?.factors||[];
+ const on=factors.filter(f=>f.status==='verified');session.mfa=on.map(f=>f.id);store.set('fg.session',session);
+ $('twostate').textContent=on.length?'Two-step sign-in is on.':status?.admin?'Two-step sign-in is off. Turn it on to use the admin tools.':'Two-step sign-in is off. It is optional, and adds a code from your phone when you sign in.';
+ $('enroll').replaceChildren();
+ $('twobtns').replaceChildren(on.length?el('button',{type:'button',class:'mini',onclick:turnOff},'Turn off two-step sign-in'):barbell('Turn on two-step sign-in',enroll))}
+function enroll(){return guarded(async()=>{
+ // A setup someone started and left unfinished would block a new one.
+ for(const f of factors.filter(f=>f.status!=='verified'))await api('/auth/v1/factors/'+encodeURIComponent(f.id),{method:'DELETE',token:await token()});
+ const f=await api('/auth/v1/factors',{method:'POST',token:await token(),body:{factor_type:'totp',friendly_name:'Website '+Date.now()}});factors=[{id:f.id,status:'unverified'}];
+ const svg=f.totp.qr_code,src=svg.startsWith('data:')?svg:'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+ const code=el('input',{inputmode:'numeric',autocomplete:'one-time-code',maxlength:6,'aria-label':'Six-digit code'});
+ $('enroll').replaceChildren(el('ol',{},el('li',{},'Install an authenticator app, such as Microsoft Authenticator or Google Authenticator.'),el('li',{},'In the app, add an account and scan this code, or type in the key.'),el('li',{},'Enter the six digits the app shows.')),
+  el('img',{src,alt:'QR code for your authenticator app',width:180,height:180}),el('p',{class:'key'},f.totp.secret),el('p',{},'Keep the key somewhere safe. It gets you back in if you lose your phone.'),
+  el('div',{class:'row'},code,barbell('Turn it on',()=>guarded(async()=>{await secondStep(f.id,code.value.trim());await twoStep();say('syncmsg','Two-step sign-in is on.')}))));say('syncmsg','')})}
+async function turnOff(){if(!await ask('Turn off two-step sign-in? Your account will be easier to break into.','Turn it off'))return;
+ return guarded(async()=>{for(const f of factors)await api('/auth/v1/factors/'+encodeURIComponent(f.id),{method:'DELETE',token:await token()});
+  keep(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh}}));await twoStep();say('syncmsg','Two-step sign-in is off.')})}
 
 /* ---------- sync ---------- */
 const row=()=>`/rest/v1/web_data?user_id=eq.${encodeURIComponent(session.id)}`;
@@ -68,14 +138,13 @@ function pull(){return guarded(async()=>{const rows=await api(row()+'&select=dat
  if(!rows?.length){say('syncmsg','Nothing saved in your account yet.');return}
  if(!await ask('Replace the routine and settings on this device with your account\'s copy? Logged workouts from both are kept.','Replace them')){say('syncmsg','Left as it was.');return}
  restore(rows[0].data);summary();say('syncmsg',`Loaded the copy saved ${new Date(rows[0].updated_at).toLocaleString('en-US')}.`)})}
-function signOut(){return guarded(async()=>{try{await api('/auth/v1/logout',{method:'POST',token:await token()})}catch{}keep(null);say('syncmsg','');say('accountmsg','Signed out. What is on this device stays here.');show()})}
-async function remove(){if(!await ask('Delete your account and everything saved in it? This cannot be undone.','Delete my account'))return;
- return guarded(async()=>{await api('/rest/v1/rpc/delete_my_account',{method:'POST',token:await token(),body:{}});keep(null);say('syncmsg','');say('accountmsg','Your account is deleted.');show()})}
-function enroll(){return guarded(async()=>{const f=await api('/auth/v1/factors',{method:'POST',token:await token(),body:{factor_type:'totp',friendly_name:'Website '+Date.now()}});
- const svg=f.totp.qr_code,src=svg.startsWith('data:')?svg:'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
- const code=el('input',{inputmode:'numeric',autocomplete:'one-time-code',maxlength:6,'aria-label':'Six-digit code'});
- $('enroll').replaceChildren(el('p',{},'Scan this with an authenticator app, or type in the key, then enter the code it shows.'),el('img',{src,alt:'QR code for your authenticator app',width:180,height:180}),el('p',{class:'key'},f.totp.secret),
-  el('div',{class:'row'},code,barbell('Turn on',()=>guarded(async()=>{await secondStep(f.id,code.value.trim());$('enroll').replaceChildren();say('syncmsg','Two-step sign-in is on.')}))));say('syncmsg','')})}
+function signOut(everywhere){return guarded(async()=>{try{await api('/auth/v1/logout?scope='+(everywhere?'global':'local'),{method:'POST',token:await token()})}catch(e){if(everywhere)throw e}
+ keep(null);pending=null;say('syncmsg','');show();note(everywhere?'Signed out on every device.':'Signed out. What is on this device stays here.')})}
+async function remove(){if(status?.owner){say('syncmsg','The owner account cannot be deleted here.');return}
+ if(!await ask('Delete your account and everything saved in it? This cannot be undone.','Delete my account'))return;
+ return guarded(async()=>{await api('/rest/v1/rpc/delete_my_account',{method:'POST',token:await token(),body:{}});keep(null);say('syncmsg','');show();note('Your account is deleted.')})}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{pending=null;show(b.dataset.go)};
+for(const b of document.querySelectorAll('[data-peek]'))b.onclick=()=>{const i=$(b.dataset.peek),hidden=i.type==='password';i.type=hidden?'text':'password';b.textContent=hidden?'Hide':'Show'};
 $('syncbtns').append(barbell('Save to my account',push),barbell('Load from my account',pull));
-$('safety').append(barbell('Turn on two-step sign-in',enroll),barbell('Sign out',signOut),el('button',{type:'button',class:'mini',onclick:remove},'Delete my account'));
+$('safety').append(barbell('Sign out',()=>signOut(false)),el('button',{type:'button',class:'mini',onclick:()=>signOut(true)},'Sign out everywhere'),el('button',{type:'button',class:'mini',onclick:remove},'Delete my account'));
 show();summary();

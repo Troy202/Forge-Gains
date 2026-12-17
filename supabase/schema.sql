@@ -1,13 +1,19 @@
 -- Forge Gainz database. Run once in the Supabase SQL Editor.
 -- Every table has Row Level Security: a signed-in user can only touch their own rows.
 
-create table public.admins (user_id uuid primary key references auth.users on delete cascade);
+-- Admins help run the site. The one owner also decides who is an admin.
+create table public.admins (user_id uuid primary key references auth.users on delete cascade, owner boolean not null default false);
+create unique index one_owner on public.admins (owner) where owner;
 create table public.suspended_users (user_id uuid primary key references auth.users on delete cascade);
 create table public.audit_log (
   id bigint generated always as identity primary key,
-  actor uuid not null, action text not null, target uuid,
+  actor uuid not null, action text not null, target uuid, target_email text,
   at timestamptz not null default now()
 );
+
+-- Accounts an admin has told to choose a new password. They see nothing until they do.
+create table public.password_resets (user_id uuid primary key references auth.users on delete cascade);
+create table public.blocked_emails (email text primary key, at timestamptz not null default now());
 
 create table public.profiles (
   user_id uuid primary key default auth.uid() references auth.users on delete cascade,
@@ -93,6 +99,7 @@ create function public.access_ok() returns boolean
 language sql stable security definer set search_path = '' as $$
   select auth.uid() is not null
     and not exists (select 1 from public.suspended_users s where s.user_id = auth.uid())
+    and not exists (select 1 from public.password_resets p where p.user_id = auth.uid())
     and ( coalesce(auth.jwt()->>'aal','aal1') = 'aal2'
           or not exists (select 1 from auth.mfa_factors f
                          where f.user_id = auth.uid() and f.status = 'verified') )
@@ -110,7 +117,7 @@ begin
     execute format('create policy gate on public.%I as restrictive for all to authenticated using (public.access_ok()) with check (public.access_ok())', t);
   end loop;
   -- No policies and no grants: the app can never read or write these directly.
-  foreach t in array array['admins','suspended_users','audit_log']
+  foreach t in array array['admins','suspended_users','audit_log','password_resets','blocked_emails']
   loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
@@ -126,51 +133,178 @@ language sql stable security definer set search_path = '' as $$
      and public.access_ok()
 $$;
 
+create function public.is_owner() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.is_admin() and exists (select 1 from public.admins a where a.user_id = auth.uid() and a.owner)
+$$;
+
+-- Used to hide the public posts of suspended members.
+create function public.is_suspended(who uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.suspended_users s where s.user_id = who)
+$$;
+
 create function public.my_status() returns json
 language sql stable security definer set search_path = '' as $$
   select json_build_object(
     'admin', exists (select 1 from public.admins a where a.user_id = auth.uid()),
-    'suspended', exists (select 1 from public.suspended_users s where s.user_id = auth.uid()))
+    'owner', exists (select 1 from public.admins a where a.user_id = auth.uid() and a.owner),
+    'suspended', exists (select 1 from public.suspended_users s where s.user_id = auth.uid()),
+    'must_change', exists (select 1 from public.password_resets p where p.user_id = auth.uid()))
 $$;
 
-create function public.admin_list_users()
-returns table (id uuid, email text, created_at timestamptz, last_sign_in_at timestamptz, suspended boolean)
+create function public.admin_list_users(search text default '')
+returns table (id uuid, email text, created_at timestamptz, last_sign_in_at timestamptz, suspended boolean,
+  role text, two_step boolean, must_change boolean)
 language plpgsql security definer set search_path = '' as $$
 begin
   if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
   insert into public.audit_log (actor, action) values (auth.uid(), 'list_users');
   return query select u.id, u.email::text, u.created_at, u.last_sign_in_at,
-    exists (select 1 from public.suspended_users s where s.user_id = u.id)
-    from auth.users u order by u.created_at desc limit 500;
+    public.is_suspended(u.id),
+    coalesce((select case when a.owner then 'owner' else 'admin' end from public.admins a where a.user_id = u.id), 'member'),
+    exists (select 1 from auth.mfa_factors f where f.user_id = u.id and f.status = 'verified'),
+    exists (select 1 from public.password_resets p where p.user_id = u.id)
+    from auth.users u
+    where coalesce(search, '') = '' or position(lower(search) in lower(u.email)) > 0
+    order by u.created_at desc limit 500;
+end $$;
+
+-- Every admin action goes through this check, and is written to the activity log.
+-- Nobody acts on themselves or on the owner, and only the owner acts on another admin.
+create function public.admin_act(target uuid, what text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  if target = auth.uid() then raise exception 'you cannot do that to your own account'; end if;
+  if not exists (select 1 from auth.users u where u.id = target) then raise exception 'no such account'; end if;
+  if exists (select 1 from public.admins a where a.user_id = target and a.owner) then raise exception 'the owner cannot be changed'; end if;
+  if not public.is_owner() and exists (select 1 from public.admins a where a.user_id = target) then
+    raise exception 'only the owner can act on an administrator';
+  end if;
+  insert into public.audit_log (actor, action, target, target_email)
+    select auth.uid(), what, u.id, u.email from auth.users u where u.id = target;
 end $$;
 
 create function public.admin_set_suspended(target uuid, suspend boolean) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
-  if exists (select 1 from public.admins a where a.user_id = target) then
-    raise exception 'administrators cannot be suspended';
-  end if;
+  perform public.admin_act(target, case when suspend then 'suspend' else 'restore' end);
   if suspend then
     insert into public.suspended_users values (target) on conflict do nothing;
+    delete from auth.sessions x where x.user_id = target;
   else
     delete from public.suspended_users s where s.user_id = target;
   end if;
-  insert into public.audit_log (actor, action, target)
-    values (auth.uid(), case when suspend then 'suspend' else 'restore' end, target);
 end $$;
+
+create function public.admin_set_role(target uuid, make_admin boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_owner() then raise exception 'only the owner can change roles' using errcode = '42501'; end if;
+  perform public.admin_act(target, case when make_admin then 'make_admin' else 'remove_admin' end);
+  if make_admin then
+    if public.is_suspended(target) then raise exception 'restore the account first'; end if;
+    insert into public.admins (user_id) values (target) on conflict do nothing;
+  else
+    delete from public.admins a where a.user_id = target;
+  end if;
+end $$;
+
+-- Deletes the account and everything it saved or posted. With block, the address cannot sign up again.
+create function public.admin_remove_user(target uuid, block boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.admin_act(target, case when block then 'remove_and_block' else 'remove' end);
+  if block then
+    insert into public.blocked_emails (email) select lower(u.email) from auth.users u where u.id = target and u.email is not null
+      on conflict do nothing;
+  end if;
+  delete from auth.users u where u.id = target;
+end $$;
+
+create function public.admin_require_password_change(target uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.admin_act(target, 'require_new_password');
+  insert into public.password_resets values (target) on conflict do nothing;
+  delete from auth.sessions x where x.user_id = target;
+end $$;
+
+-- For someone who lost their authenticator. Confirm who is asking before you use it.
+create function public.admin_reset_two_step(target uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform public.admin_act(target, 'reset_two_step');
+  delete from auth.mfa_factors f where f.user_id = target;
+  delete from auth.sessions x where x.user_id = target;
+end $$;
+
+create function public.admin_blocked_emails() returns setof text
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  return query select b.email from public.blocked_emails b order by b.at desc limit 500;
+end $$;
+create function public.admin_unblock_email(address text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  delete from public.blocked_emails b where b.email = lower(address);
+  insert into public.audit_log (actor, action, target_email) values (auth.uid(), 'unblock', lower(address));
+end $$;
+
+create function public.admin_activity() returns table (at timestamptz, actor_email text, action text, target_email text)
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'not authorized' using errcode = '42501'; end if;
+  return query select l.at, coalesce((select u.email::text from auth.users u where u.id = l.actor), 'removed account'), l.action, l.target_email
+    from public.audit_log l where l.action <> 'list_users' order by l.id desc limit 100;
+end $$;
+
+create function public.refuse_blocked_email() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.blocked_emails b where b.email = lower(new.email)) then raise exception 'this address cannot sign up'; end if;
+  return new;
+end $$;
+create trigger refuse_blocked_email before insert or update of email on auth.users
+  for each row execute function public.refuse_blocked_email();
+
+-- A changed password lifts the requirement. Nothing else does.
+create function public.password_was_changed() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.encrypted_password is distinct from old.encrypted_password then
+    delete from public.password_resets p where p.user_id = new.id;
+  end if;
+  return new;
+end $$;
+create trigger password_was_changed after update of encrypted_password on auth.users
+  for each row execute function public.password_was_changed();
 
 -- In-app account deletion (required by the App Store).
 create function public.delete_my_account() returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
+  if exists (select 1 from public.admins a where a.user_id = auth.uid() and a.owner) then
+    raise exception 'the owner account cannot be deleted here';
+  end if;
   delete from auth.users u where u.id = auth.uid();
 end $$;
 
-revoke execute on function public.access_ok(), public.is_admin(), public.my_status(),
-  public.admin_list_users(), public.admin_set_suspended(uuid, boolean), public.delete_my_account()
-  from public, anon;
-grant execute on function public.access_ok(), public.is_admin(), public.my_status(),
-  public.admin_list_users(), public.admin_set_suspended(uuid, boolean), public.delete_my_account()
-  to authenticated;
+do $$
+declare f text;
+begin
+  foreach f in array array['access_ok()','is_admin()','is_owner()','is_suspended(uuid)','my_status()','admin_list_users(text)','admin_act(uuid,text)',
+    'admin_set_suspended(uuid,boolean)','admin_set_role(uuid,boolean)','admin_remove_user(uuid,boolean)','admin_require_password_change(uuid)',
+    'admin_reset_two_step(uuid)','admin_blocked_emails()','admin_unblock_email(text)','admin_activity()','delete_my_account()',
+    'refuse_blocked_email()','password_was_changed()']
+  loop
+    execute format('revoke execute on function public.%s from public, anon, authenticated', f);
+    -- admin_act and the two triggers are only ever run by the database itself.
+    if f not in ('admin_act(uuid,text)','refuse_blocked_email()','password_was_changed()') then
+      execute format('grant execute on function public.%s to authenticated', f);
+    end if;
+  end loop;
+end $$;
+grant execute on function public.is_suspended(uuid) to anon;

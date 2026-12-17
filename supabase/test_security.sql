@@ -2,7 +2,9 @@
 \set ON_ERROR_STOP on
 create role anon nologin; create role authenticated nologin;
 create schema auth;
-create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz);
+create table auth.users (id uuid primary key, email text, created_at timestamptz default now(), last_sign_in_at timestamptz,
+  encrypted_password text, email_confirmed_at timestamptz default now());
+create table auth.sessions (user_id uuid references auth.users on delete cascade);
 create table auth.mfa_factors (user_id uuid, status text);
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('test.jwt', true),''),'{}')::jsonb $$;
 create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;

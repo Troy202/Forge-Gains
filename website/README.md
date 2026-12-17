@@ -6,7 +6,8 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | index.html | Crest, loadable barbell, links |
 | myplan.html | Goal, age, days, experience, equipment and time give three weekly routines; swap or rule out exercises |
 | log.html | Log sets and weights, rest timer (0:30 to 5:00), next-weight suggestions, progress chart |
-| account.html | Backup and restore; email-code sign-in and sync once configured |
+| account.html | Backup and restore; sign-up, password or email-code sign-in, optional two-step, sync |
+| admin.html | Owner and admin tools: roles, suspend, remove, block, require new password, activity log |
 | exercises.html | Searchable library; add a movement to your split |
 | splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
 | nutrition.html | Food and fast food search, photo and barcode logging, daily totals, quick re-logging, past days, body weight trend, diet planner (meals per day, fasting, foods to leave out, your own meals) |
@@ -19,7 +20,7 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | about.html | What Forge Gainz is |
 | join.html | Launch signup (closed until config.js is filled in) |
 
-**Open sign-in and sync:** run `supabase/schema.sql` then `supabase/web_sync.sql`, enable email one-time codes (include `{{ .Token }}` in the email template) and set up custom SMTP, then fill in `config.js`.
+**Open accounts, sync and the admin tools:** follow `supabase/SETUP.md`.
 
 **Open signups:** run `supabase/waitlist.sql`, then fill in `config.js`. Read addresses in the Supabase dashboard.
 Before opening, turn on your host's bot protection or add a CAPTCHA; the form only has a simple trap field.

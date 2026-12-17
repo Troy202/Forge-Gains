@@ -25,7 +25,7 @@ iOS workout and nutrition tracker (SwiftUI, iOS 17+) with a Supabase backend.
 
 ## Make yourself the administrator
 1. Create your account in the app.
-2. Run `supabase/make_admin.sql` with your email.
+2. Turn on two-step sign-in, then run `supabase/make_admin.sql` with your email (see `supabase/SETUP.md`).
 3. In the app: Profile > Turn on two-factor sign-in. Then Profile > Manage accounts.
 
 There is no hidden password or secret entrance. Admin rights need your account **and** your 2FA code,

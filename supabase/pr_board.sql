@@ -65,7 +65,7 @@ revoke all on public.board_entries, public.board_cheers, public.board_reports fr
 grant select (id, author, lift, score, reps, division, lifted_on, cheers) on public.board_entries to anon, authenticated;
 grant delete on public.board_entries to authenticated;
 grant insert (entry_id) on public.board_cheers, public.board_reports to authenticated;
-create policy read_visible on public.board_entries for select to anon, authenticated using (not hidden);
+create policy read_visible on public.board_entries for select to anon, authenticated using (not hidden and not public.is_suspended(user_id));
 -- A hidden entry cannot be deleted and posted again to clear its reports.
 create policy delete_own on public.board_entries for delete to authenticated using (user_id = auth.uid() and not hidden and public.access_ok());
 create policy cheer_own on public.board_cheers for insert to authenticated with check (user_id = auth.uid() and public.access_ok());

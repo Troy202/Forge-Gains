@@ -4,7 +4,7 @@ let session=store.get('fg.session',null);
 async function api(path,{method='GET',body,token,headers={}}={}){
  const r=await fetch(C.supabaseUrl+path,{method,headers:{apikey:C.anonKey,Authorization:'Bearer '+(token||C.anonKey),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
  const text=await r.text();let json=null;try{json=text?JSON.parse(text):null}catch{}
- if(!r.ok)throw Object.assign(new Error(json?.msg||json?.message||'Request failed'),{status:r.status});return json}
+ if(!r.ok)throw Object.assign(new Error(json?.msg||json?.message||'Request failed'),{status:r.status,code:json?.error_code});return json}
 const keep=s=>{session=s&&{access:s.access_token,refresh:s.refresh_token,expires:Date.now()+(s.expires_in-60)*1000,email:s.user?.email,id:s.user?.id,mfa:(s.user?.factors||[]).filter(f=>f.status==='verified').map(f=>f.id)};
  if(session)store.set('fg.session',session);else try{localStorage.removeItem('fg.session')}catch{}};
 async function token(){if(!session)throw new Error('signed out');
@@ -14,3 +14,22 @@ async function token(){if(!session)throw new Error('signed out');
 function needsSecond(){try{return!!session.mfa.length&&JSON.parse(atob(session.access.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aal!=='aal2'}catch{return false}}
 // Signed in, including the second step for accounts that have one.
 const signedIn=()=>ready&&!!session&&!needsSecond();
+
+/* ---------- passwords ---------- */
+// Follows NIST SP 800-63B-4: long, no symbol or capital rules, no forced changes on a timer,
+// and nothing that is common or has turned up in a data breach. The server must also be set to
+// the same minimum length (Supabase dashboard), since a browser check alone can be skipped.
+const PASSWORD_MIN=15;
+const COMMON=['123456789012345','1234567890123456','111111111111111','qwertyuiopasdfg','qwertyuiopasdfgh','passwordpassword','password12345678','passwordpassword1','iloveyouiloveyou','abcdefghijklmno','abcdefghijklmnop','letmeinletmeinletmein','forgegainzforgegainz','forgegainspassword','forgegainzpassword','correcthorsebatterystaple'];
+// Sends only the first five characters of a scrambled copy (SHA-1), never the password.
+async function breached(password){try{const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(password)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const r=await fetch('https://api.pwnedpasswords.com/range/'+hash.slice(0,5),{headers:{'Add-Padding':'true'},referrerPolicy:'no-referrer'});if(!r.ok)return false;
+  return(await r.text()).split('\n').some(line=>{const[tail,count]=line.trim().split(':');return tail===hash.slice(5)&&+count>0})}
+ catch{return false}}
+async function passwordProblem(password,email=''){
+ if([...password].length<PASSWORD_MIN)return`Use at least ${PASSWORD_MIN} characters. A few unrelated words work well.`;
+ if(new TextEncoder().encode(password).length>72)return'Keep it to 72 characters or fewer.';
+ const low=password.toLowerCase();
+ if(/^(.)\1*$/u.test(password)||COMMON.includes(low)||email&&(low===email.toLowerCase()||low===email.split('@')[0].toLowerCase()))return'That is too easy to guess. Choose something else.';
+ if(await breached(password))return'That password has appeared in a data breach. Choose a different one.';
+ return''}

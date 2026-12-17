@@ -49,7 +49,7 @@ grant insert (birth_year, author, title, about, plan) on public.shared_plans to 
 grant delete on public.shared_plans to authenticated;
 grant insert (plan_id) on public.plan_reports to authenticated;
 
-create policy read_visible on public.shared_plans for select to anon, authenticated using (not hidden);
+create policy read_visible on public.shared_plans for select to anon, authenticated using (not hidden and not public.is_suspended(user_id));
 create policy post_own on public.shared_plans for insert to authenticated with check (user_id = auth.uid());
 create policy delete_own on public.shared_plans for delete to authenticated using (user_id = auth.uid());
 create policy gate_insert on public.shared_plans as restrictive for insert to authenticated with check (public.access_ok());

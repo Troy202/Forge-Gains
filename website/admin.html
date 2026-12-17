@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<meta name="robots" content="noindex">
+<title>Admin | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the front desk. */
+#users,#blocked,#activity{list-style:none;padding:0}
+#users{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px}
+#users li{background:var(--panel);border-radius:8px;border-left:6px solid var(--brass);padding:12px 14px;min-width:0;overflow-wrap:anywhere}#users p{margin:6px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{border:1.5px solid var(--chalk);border-radius:999px;padding:1px 10px;font-size:.9rem;font-weight:600}.tag.gold{background:var(--brass);border-color:var(--brass);color:var(--iron)}.tag.red{background:var(--oxblood);border-color:var(--oxblood)}
+#blocked li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:6px;overflow-wrap:anywhere}#activity li{padding-block:5px;border-bottom:1px dotted #e9e0cc55;overflow-wrap:anywhere}
+#search{width:min(360px,100%)}[hidden]{display:none!important}
+</style></head><body>
+<main class="wrap">
+<h1>Admin</h1>
+<p id="locked" hidden></p>
+<div id="tools" hidden>
+ <p id="role"></p>
+ <div class="row"><label>Find by email <input id="search" type="search" maxlength="254" autocomplete="off"></label><button type="button" class="mini" id="refresh">Refresh</button></div>
+ <p id="msg" role="status"></p><p id="count"></p>
+ <ul id="users"></ul>
+ <h2>Blocked emails</h2><ul id="blocked"></ul>
+ <h2>Activity</h2><ul id="activity"></ul>
+</div>
+</main>
+<script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="admin.js"></script>
+</body></html>
