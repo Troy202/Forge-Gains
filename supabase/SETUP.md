@@ -6,11 +6,13 @@ The site works without this. These steps turn on sign-up, sync, the public board
 2. In the SQL Editor, run these in order: `schema.sql`, `web_sync.sql`, `waitlist.sql`, `community.sql`, `photo_limit.sql`, `pr_board.sql`.
 3. Authentication settings for the Email provider:
    - Confirm email: on
-   - Minimum password length: 15, with no required character types
-   - Require current password when changing it: on
-   - Secure password change (re-sign-in after 24 hours): off, because the site does not send that extra code
-   - Leaked password protection: on, if your plan has it (Pro and above)
-4. Multi-factor: leave TOTP (authenticator app) enabled.
+   - Minimum password length: 8
+   - Required characters: "Letters and digits". The site also asks for a special character. The dashboard has no
+     choice for exactly letters, digits and symbols, so that last part is checked in the browser only.
+   - Require current password when changing it: off
+   - Secure password change (re-sign-in after 24 hours): off
+   - Leaked password protection: on (needs the Pro plan or above)
+4. Multi-factor: leave TOTP (authenticator app) enabled. It shows a QR code that any authenticator app can scan.
 5. Email templates "Confirm signup", "Magic Link" and "Reset Password": show the code with `{{ .Token }}`.
 6. Set up custom SMTP. The built-in email sender only reaches your own project team and allows very few messages.
 7. Put the project URL and the **anon (publishable)** key in `website/config.js`. Never the service_role or secret key.
@@ -46,9 +48,11 @@ then sign in and turn two-step on again.
 
 ## Password rules
 
-Follows NIST SP 800-63B-4: at least 15 characters, no capital or symbol rules, no expiry on a timer, and common or
-breached passwords are refused. The breach and common-password checks run in the browser. Supabase enforces the
-length on the server, and the breach check too if leaked password protection is on.
+At least 8 characters with a letter, a number and a special character. No expiry on a timer, and common or breached
+passwords are refused. Supabase enforces the length, letters and digits, and the breach check if leaked password
+protection is on. The special character and the site's own breach and common-password checks run in the browser.
+
+NIST SP 800-63B-4 asks for 15 characters when a password is the only sign-in step, so encourage two-step sign-in.
 
 ## Not done yet
 

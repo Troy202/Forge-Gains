@@ -42,7 +42,7 @@ function show(step){state=step||(session?(needsSecond()?'two':'in'):'signin');
 const note=t=>say('accountmsg',t);
 const oldEnough=y=>Number.isInteger(y)&&y>=1900&&new Date().getFullYear()-y>=14;
 const address=id=>$(id).value.trim().toLowerCase();
-const PROBLEMS={invalid_credentials:'That email and password do not match.',otp_expired:'That code is wrong or has expired.',weak_password:'Choose a longer or less common password.',same_password:'Choose a password you have not used before.',otp_disabled:'There is no account for that email.',signup_disabled:'New accounts are closed right now.',current_password_required:'Enter your current password.',current_password_mismatch:'Your current password is not right.'};
+const PROBLEMS={invalid_credentials:'That email and password do not match.',otp_expired:'That code is wrong or has expired.',weak_password:'Choose a longer or less common password.',same_password:'Choose a password you have not used before.',otp_disabled:'There is no account for that email.',signup_disabled:'New accounts are closed right now.'};
 const explain=e=>e.status===429?'Too many tries. Wait a minute, then try again.':PROBLEMS[e.code]||'That did not work. Check what you typed and your connection, then try again.';
 /* Every form: stop the page reloading, block double sends, report failures plainly. */
 function form(id,msg,run){$(id).onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button.bb');b.disabled=true;say(msg,'Working.');
@@ -88,16 +88,11 @@ async function secondStep(factor,code){const t=await token();
  const s=await api(`/auth/v1/factors/${encodeURIComponent(factor)}/verify`,{method:'POST',token:t,body:{challenge_id:c.id,code}});
  keep({...s,user:s.user||{email:session.email,id:session.id,factors:[{id:factor,status:'verified'}]}})}
 
-async function setPassword(password,current){await api('/auth/v1/user',{method:'PUT',token:await token(),body:{password,...(current?{current_password:current}:{})}})}
+async function setPassword(password){await api('/auth/v1/user',{method:'PUT',token:await token(),body:{password}})}
 form('step-newpass','accountmsg',async()=>{const password=$('set-password').value,problem=await passwordProblem(password,session?.email);if(problem){note(problem);return}
  await setPassword(password);$('set-password').value='';pending=null;show('in');note('Your new password is saved.')});
-form('changepass','passmsg',async()=>{const current=$('current-password').value,password=$('changed-password').value;
- if(!current){say('passmsg','Enter your current password.');return}
- if(password===current){say('passmsg','Choose a password you have not used before.');return}
- const problem=await passwordProblem(password,session.email);if(problem){say('passmsg',problem);return}
- // Check the current password before changing anything, without keeping the session it makes.
- await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:session.email,password:current}});
- await setPassword(password,current);$('current-password').value=$('changed-password').value='';say('passmsg','Password changed.')});
+form('changepass','passmsg',async()=>{const password=$('changed-password').value,problem=await passwordProblem(password,session.email);if(problem){say('passmsg',problem);return}
+ await setPassword(password);$('changed-password').value='';say('passmsg','Password changed.')});
 
 /* ---------- signed in ---------- */
 async function enter(){$('who').textContent=`Signed in as ${session.email}.`;$('year-again').value=store.get('fg.birthyear','');
@@ -116,11 +111,12 @@ async function twoStep(){const user=await api('/auth/v1/user',{token:await token
 function enroll(){return guarded(async()=>{
  // A setup someone started and left unfinished would block a new one.
  for(const f of factors.filter(f=>f.status!=='verified'))await api('/auth/v1/factors/'+encodeURIComponent(f.id),{method:'DELETE',token:await token()});
- const f=await api('/auth/v1/factors',{method:'POST',token:await token(),body:{factor_type:'totp',friendly_name:'Website '+Date.now()}});factors=[{id:f.id,status:'unverified'}];
+ const f=await api('/auth/v1/factors',{method:'POST',token:await token(),body:{factor_type:'totp',friendly_name:'Website '+Date.now(),issuer:'Forge Gainz'}});factors=[{id:f.id,status:'unverified'}];
+ const uri=String(f.totp.uri||'').startsWith('otpauth://')?f.totp.uri:'';
  const svg=f.totp.qr_code,src=svg.startsWith('data:')?svg:'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
  const code=el('input',{inputmode:'numeric',autocomplete:'one-time-code',maxlength:6,'aria-label':'Six-digit code'});
- $('enroll').replaceChildren(el('ol',{},el('li',{},'Install an authenticator app, such as Microsoft Authenticator or Google Authenticator.'),el('li',{},'In the app, add an account and scan this code, or type in the key.'),el('li',{},'Enter the six digits the app shows.')),
-  el('img',{src,alt:'QR code for your authenticator app',width:180,height:180}),el('p',{class:'key'},f.totp.secret),el('p',{},'Keep the key somewhere safe. It gets you back in if you lose your phone.'),
+ $('enroll').replaceChildren(el('ol',{},el('li',{},'Open any authenticator app, such as Google Authenticator, Microsoft Authenticator, Authy, 1Password, Duo or Apple Passwords.'),el('li',{},'Add an account and scan the QR code. Or type in the key below it.'),el('li',{},'Enter the six digits the app shows.')),
+  el('img',{src,alt:'QR code for your authenticator app',width:180,height:180}),el('p',{class:'key'},f.totp.secret),uri?el('p',{},el('a',{href:uri},'Setting up on this phone? Open my authenticator app')):'',el('p',{},'Keep the key somewhere safe. It gets you back in if you lose your phone.'),
   el('div',{class:'row'},code,barbell('Turn it on',()=>guarded(async()=>{await secondStep(f.id,code.value.trim());await twoStep();say('syncmsg','Two-step sign-in is on.')}))));say('syncmsg','')})}
 async function turnOff(){if(!await ask('Turn off two-step sign-in? Your account will be easier to break into.','Turn it off'))return;
  return guarded(async()=>{for(const f of factors)await api('/auth/v1/factors/'+encodeURIComponent(f.id),{method:'DELETE',token:await token()});
