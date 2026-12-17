@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<title>Run | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: a cinder running track and a stopwatch. */
+.clock{background:var(--iron);border:8px solid var(--oxblood);outline:3px solid var(--brass);border-radius:120px;text-align:center;padding:22px 16px;max-width:620px;margin:10px auto}
+#time{display:block;font:clamp(3.4rem,17vw,6.4rem)/1.05 var(--display);color:var(--brass);font-variant-numeric:tabular-nums}
+.pair{display:flex;justify-content:center;gap:34px;flex-wrap:wrap}.pair b{display:block;font:1.7rem var(--display)}
+.center p{margin-inline:auto}
+#track{position:relative;height:58px;max-width:620px;margin:16px auto;border-radius:30px;background:repeating-linear-gradient(var(--oxblood) 0 27px,var(--chalk) 27px 31px,var(--oxblood) 31px 58px);border:3px solid var(--chalk)}
+#track[hidden]{display:none}.lane{position:absolute;left:24px;right:30px;height:27px}.lane.me{top:0}.lane.old{bottom:0}
+.lane i{position:absolute;top:3px;width:21px;height:21px;margin-left:-10px;border-radius:50%;background:var(--brass);border:3px solid var(--iron);transition:left .3s linear}
+.lane.old i{background:var(--chalk);opacity:.75}.lane i[hidden]{display:none}
+#finishbox,#manual{background:var(--panel);border-radius:10px;padding:4px 16px}#finishbox{max-width:620px;margin-inline:auto}#finishbox[hidden]{display:none}
+.cheer{text-align:center;border:3px dashed var(--brass);border-radius:12px;padding:10px;max-width:620px;margin:14px auto}.cheer b{font:2rem var(--display);color:var(--brass);font-weight:400}.cheer p{margin:4px auto}
+.check{flex-direction:row;align-items:center;gap:8px;min-height:40px}.check input{width:20px;height:20px;accent-color:var(--brass)}
+.levels{background:var(--panel);border-radius:10px;padding:14px 18px}.levels h3{color:var(--brass);font-size:1.6rem}progress{width:100%;height:16px;accent-color:var(--brass)}
+#weekdots{display:flex;gap:8px;margin-block:8px}#weekdots i{width:30px;height:30px;border-radius:50%;border:3px solid var(--chalk)}#weekdots i.on{background:var(--brass);border-color:var(--brass)}
+.records{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.records div{background:var(--chalk);color:var(--iron);border-radius:6px;padding:10px;text-align:center;display:flex;flex-direction:column}.records div:not(.got){opacity:.55}.records b{font:2rem var(--display)}
+#badges{display:flex;flex-wrap:wrap;gap:8px}.badge{border:2px dashed #e9e0cc66;border-radius:999px;padding:6px 16px;opacity:.55;font-weight:600}.badge.got{opacity:1;border-style:solid;border-color:var(--brass);background:var(--brass);color:var(--iron)}
+#chart svg{width:100%;max-width:640px;height:auto}#chart text{fill:var(--dim);font:11px var(--body)}
+#history{list-style:none;padding:0}#history li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px dotted #e9e0cc55;padding-block:8px}
+[hidden]{display:none!important}
+</style></head><body>
+<main class="wrap">
+<h1>Run</h1>
+<p>Time your run, track the distance and race your own records.</p>
+<div class="row center"><label>Distance in <select id="unit"><option value="mi">Miles</option><option value="km">Kilometers</option></select></label><label>Race <select id="target"></select></label><label class="check"><input id="gps" type="checkbox" checked> Track with GPS</label></div>
+<div class="clock"><span id="time" role="timer">0:00</span><div class="pair"><div><b id="dist">0.00 mi</b>distance</div><div><b id="pace">--</b>average pace</div></div></div>
+<div id="track" hidden aria-hidden="true"><div class="lane me"><i id="you"></i></div><div class="lane old"><i id="ghost"></i></div></div>
+<p id="race" style="text-align:center;margin-inline:auto" aria-live="polite"></p>
+<div class="row center"><button type="button" class="bb" id="go"><span>Start run</span></button><button type="button" class="bb" id="finish" hidden><span>Finish</span></button><button type="button" class="mini" id="toss" hidden>Throw away</button></div>
+<p id="gpsnote" role="status" style="text-align:center;margin-inline:auto"></p>
+<form id="finishbox" novalidate hidden><div class="row"><label>How far did you go? (<span id="finalunit">mi</span>) <input id="finaldist" type="number" min="0" step="0.01" inputmode="decimal"></label><button class="bb"><span>Save run</span></button></div><p id="finishmsg" role="alert"></p></form>
+<div id="done" aria-live="polite"></div>
+<p>GPS needs the hosted site, location permission and this page open with the screen on. Only your time and distance are saved, never your route. Watch the road, not the screen.</p>
+<h2>Your runner level</h2>
+<div class="levels"><h3 id="rank"></h3><progress id="xpbar" max="1" value="0" aria-label="Progress to the next level"></progress><p id="xp"></p>
+ <div class="row"><label>Runs I'm aiming for each week <select id="weekgoal"></select></label></div><div id="weekdots" aria-hidden="true"></div><p id="weektext"></p>
+ <p>100 points a mile, 50 for each day you run (up to 4 a week) and 250 for beating a record. Rest days are part of training.</p></div>
+<h2>Records</h2><div class="records" id="records"></div>
+<h2>Badges</h2><div id="badges"></div>
+<div id="chartbox" hidden><h2>Pace, last 20 runs</h2><p>Higher on the chart is faster.</p><div id="chart"></div></div>
+<h2>Add a past run</h2>
+<form id="manual" novalidate><div class="row"><label>Date <input id="mdate" type="date"></label><label><span>Distance (<span id="munit">mi</span>)</span> <input id="mdist" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Hours <input id="mh" type="number" min="0" max="48" inputmode="numeric"></label><label>Minutes <input id="mm" type="number" min="0" max="59" inputmode="numeric"></label><label>Seconds <input id="ms" type="number" min="0" max="59" inputmode="numeric"></label><button class="bb"><span>Add run</span></button></div><p id="manualmsg" role="status"></p></form>
+<h2>Run history</h2><ul id="history"></ul>
+</main>
+<script src="common.js"></script><script src="run.js"></script>
+</body></html>

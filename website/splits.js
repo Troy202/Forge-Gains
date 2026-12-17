@@ -19,7 +19,7 @@ function dayCard(d,i){
  type.value=d.type;
  const items=d.items.map((x,n)=>{const e=byId[x.id];
   const num=(key,max,label)=>el('input',{type:'number',min:1,max,value:x[key],'aria-label':`${label} for ${e.name}`,onchange:ev=>{x[key]=Math.min(max,Math.max(1,Math.round(+ev.target.value)||1));commit()}});
-  return el('div',{class:'item'},el('span',{},e.name),el('button',{class:'mini','aria-label':'Remove '+e.name,onclick:()=>{d.items.splice(n,1);commit()}},'Remove'),
+  return el('div',{class:'item'},el('span',{},e.name,tierTag(e)),el('button',{class:'mini','aria-label':'Remove '+e.name,onclick:()=>{d.items.splice(n,1);commit()}},'Remove'),
    el('span',{},num('sets',20,'Sets'),'x',num('reps',200,x.unit==='reps'?'Reps':'Time'),x.unit),
    el('span',{},el('button',{class:'mini',onclick:()=>pick(e.muscles[0],c=>{d.items[n]=newItem(c,plan.goal,plan.profile);commit()},'Swap '+e.name,d.items)},'Swap'),el('button',{class:'mini',onclick:()=>show(e)},'Watch')))});
  const rolling=plan.mode==='rolling';
@@ -30,7 +30,7 @@ function dayCard(d,i){
    rolling?el('button',{class:'mini',disabled:plan.days.length===1,onclick:()=>{undo=structuredClone(plan);plan.days.splice(i,1);commit()}},'Delete day'):null),
   type,...items,
   d.type!=='rest'?el('p',{},el('button',{class:'mini',onclick:()=>pick('',c=>{d.items.push(newItem(c,plan.goal,plan.profile));commit()},'Add to '+dayLabel(plan,i),d.items)},'Add exercise'),' ',el('a',{class:'mini warm',href:'warmup.html?day='+i},'Warm up and stretch')):null)}
-function show(e){$('dlg').replaceChildren(el('h3',{},e.name),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),barbell('Close',()=>$('dlg').close()));$('dlg').showModal()}
+function show(e){$('dlg').replaceChildren(el('h3',{},e.name),el('p',{},tierTag(e)),demo(e),el('ol',{},...e.steps.map(s=>el('li',{},s))),barbell('Close',()=>$('dlg').close()));$('dlg').showModal()}
 function pick(muscle,done,title,skip=[]){
  const q=el('input',{type:'search',placeholder:'Search by name','aria-label':'Search exercises'}),m=el('select',{'aria-label':'Muscle'},el('option',{value:''},'Any muscle'),...[...new Set(EX.flatMap(e=>e.muscles))].sort().map(v=>el('option',{value:v},cap(v)))),list=el('div',{class:'results'});
  m.value=muscle;

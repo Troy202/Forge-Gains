@@ -18,19 +18,23 @@ function targetsFor(a){
  const bmr=10*kg+6.25*m*100-5*age+(a.sex==='male'?5:-161),burn=bmr*ACTIVITY[a.activity][1];
  const diff=a.goal-a.weight,direction=Math.abs(diff)<=2?'keep':diff<0?'lose':'gain',notes=[];
  let kcal=burn;
- if(direction==='lose'){const cut=Math.min(PACE[a.pace][1],burn*.25),floor=a.sex==='male'?1500:1200;kcal=Math.max(floor,burn-cut);
-  if(cut<PACE[a.pace][1])notes.push('The pace was slowed so the cut is no more than a quarter of what you burn.');
+ const keep=direction==='lose'&&!!a.keepMuscle;
+ if(direction==='lose'){const cut=Math.min(PACE[a.pace][1],burn*(keep?.2:.25)),floor=a.sex==='male'?1500:1200;kcal=Math.max(floor,burn-cut);
+  if(cut<PACE[a.pace][1])notes.push(`The pace was slowed so the cut is no more than a ${keep?'fifth':'quarter'} of what you burn.`);
   if(burn-cut<floor)notes.push(`Calories are held at ${floor}. Going lower makes it hard to get enough nutrients without a clinician watching.`)}
  if(direction==='gain'){kcal=burn+Math.min(PACE[a.pace][1],500);if(PACE[a.pace][1]>500)notes.push('Gaining faster than a pound a week mostly adds fat, so the surplus is capped there.')}
+ // A nudge accepted from the weight trend.
+ const adjust=Math.max(-300,Math.min(300,+a.adjust||0));if(adjust&&direction!=='keep'){kcal+=adjust;notes.push(`Adjusted by ${adjust>0?'+':''}${adjust} calories from your weight trend.`)}
  kcal=Math.round(Math.max(kcal,a.sex==='male'?1500:1200)/10)*10;
  const daily=Math.abs(kcal-burn),weeks=direction==='keep'||daily<100||direction==='lose'&&kcal>=burn?null:Math.round(Math.abs(diff)/(daily*7/3500));
  if(direction==='lose'&&weeks===null)notes.push('There is very little room to cut safely. More activity will move things more than eating less.');
  // Protein: 1.2 to 1.6 g per kg. At higher body weights it is based on a healthy-range weight.
  const basis=bmi>=30?Math.min(kg,Math.max(goalKg,25*m*m)):kg;
- const perKg=direction!=='keep'?1.6:a.train>=2?1.4:1.2;
+ const perKg=keep?2:direction!=='keep'?1.6:a.train>=2?1.4:1.2;
  const protein=Math.round(Math.min(perKg*basis,kcal*.35/4)/5)*5;
  let fatShare=.28,carbs=(kcal-protein*4-kcal*fatShare)/4;if(carbs<130){fatShare=.22;carbs=Math.max(130,(kcal-protein*4-kcal*fatShare)/4)}
  const carbsG=Math.round(carbs/5)*5,fat=Math.round((kcal-protein*4-carbsG*4)/9);
+ if(keep)notes.push('Protein is set higher to help hold on to muscle. Lift at least 2 days a week, and losing about 0.5 to 1 percent of your weight a week is plenty.');
  if(age>=65)notes.push('Past 65, keep protein at every meal and ask your doctor about vitamin D and B12.');
  if(bmi<18.5)notes.push('Your current weight is below the healthy range. Please check in with a doctor.');
  return{kcal,p:protein,c:carbsG,f:fat,fiber:Math.round(kcal*14/1000),sat:Math.round(kcal*.1/9),na:2300,caf:400,cups:a.sex==='male'?13:9,
@@ -289,11 +293,14 @@ function initDiet(){
  $('all').onchange=()=>{if($('all').value)for(const x of document.querySelectorAll('#week select'))x.value=$('all').value};
  select('window',WINDOWS,a.window||'none');$('first').value=a.first||'12:00';
  left={skip:new Set(a.skip||[]),allergic:new Set(a.allergic||[])};picker();
+ $('keepmuscle').checked=!!a.keepMuscle;
  const fill={born:a.born||store.get('fg.birthyear',''),feet:a.feet,inches:a.inches,weight:a.weight||store.get('fg.bodyweight',''),goalwt:a.goal,train:a.train??profile.days??3};
  for(const[id,v]of Object.entries(fill))$(id).value=v??'';
  $('foodq').oninput=picker;$('foodq').onkeydown=ev=>{if(ev.key==='Enter')ev.preventDefault()};
  for(const b of $('why').children)b.onclick=()=>{why=b.dataset.why;picker()};
- $('dietform').onsubmit=ev=>{ev.preventDefault();const next=read(),missing=problems(next),before=saved();
+ $('dietform').onsubmit=ev=>{ev.preventDefault();const next=read(),missing=problems(next),before=saved();next.keepMuscle=$('keepmuscle').checked;
+  // A weight-trend nudge carries over only while the goal and pace stay the same.
+  if(before&&before.goal===next.goal&&before.pace===next.pace){next.adjust=before.adjust;next.adjustedOn=before.adjustedOn}
   // A day whose meals changed gets a fresh plan.
   if(before){const was=codesOf(before),now=codesOf(next);for(const key of Object.keys(next.own)){const d=+key.split(':')[0];if(was[d]!==now[d])delete next.own[key]}}
   if(isTeen(next)){if(next.born){store.set('fg.birthyear',next.born);try{localStorage.removeItem('fg.diet')}catch{}}apply(null);return}
@@ -302,5 +309,5 @@ function initDiet(){
  $('forget').onclick=()=>{try{localStorage.removeItem('fg.diet')}catch{}$('dietform').reset();left={skip:new Set(),allergic:new Set()};picker();apply(null);$('formmsg').textContent='Your details and plan are erased from this device.'};
  apply(saved())}
 window.initDiet=initDiet;
-window.Diet={targetsFor,schedule,week,totalsOf,micros,times,MEAL_LIST,FOODS,STYLE,AVOID,allowed,blocked};
+window.Diet={apply,targetsFor,schedule,week,totalsOf,micros,times,MEAL_LIST,FOODS,STYLE,AVOID,allowed,blocked};
 })();

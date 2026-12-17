@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<title>Personal records | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: brass plaques on the trophy wall. */
+.stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin-block:16px}.stats b{display:block;font:2.4rem var(--display);color:var(--brass)}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:20px;align-items:start}
+.plaque{background:linear-gradient(160deg,#e3c275,#a87f30 70%,#c49a45);color:var(--iron);border-radius:8px;border:4px solid #6b4a2b;outline:2px solid var(--brass);padding:14px 18px;box-shadow:8px 10px 0 var(--iron);min-width:0;text-align:center}
+.plaque.empty{background:var(--panel);color:var(--chalk);border-style:dashed}
+.plaque h3{font-size:1.4rem}.plaque p{margin:6px auto}.plaque .big{font:3.2rem/1.1 var(--display)}
+.plaque .est{font-size:.95rem}.plaque .gain{font-weight:600}
+.club{display:inline-block;background:var(--oxblood);color:var(--chalk);border-radius:999px;padding:3px 14px;font:1rem var(--display)}
+.plaque svg{width:100%;height:auto}.plaque details{text-align:left}.plaque summary{cursor:pointer;font-weight:600;min-height:32px}
+.plaque li{margin-block:6px}.plaque li button{margin-left:8px}.plaque a.mini{margin-inline:auto;text-decoration:none;display:inline-flex;align-items:center}
+.plaque .row{justify-content:center}
+#add{background:var(--panel);border-radius:10px;padding:4px 16px}
+</style></head><body>
+<main class="wrap">
+<h1>Personal records</h1>
+<p>Your best on each primary lift, and every record you broke on the way there. Sets you tick off in the <a href="log.html">workout log</a> count automatically.</p>
+<p id="teennote" hidden>Under 18: build records with good reps and a coach or qualified adult watching. Don't test one-rep maxes. Your records stay private.</p>
+<div class="stats" id="stats"></div>
+<form id="add" novalidate>
+ <div class="row"><label>Lift <select id="lift"></select></label><label><span>Weight (<span id="unitname">lb</span>)</span> <input id="weight" type="number" min="1" step="0.5" inputmode="decimal"></label><label>Reps <input id="reps" type="number" min="1" max="100" value="1" inputmode="numeric"></label><label>Date <input id="date" type="date"></label><label>Show in <select id="unit"><option value="lb">Pounds</option><option value="kg">Kilograms</option></select></label><button class="bb"><span>Add lift</span></button></div>
+ <p id="addmsg" role="status"></p>
+</form>
+<h2>The wall</h2>
+<div class="wall-grid" id="wall"></div>
+<p>Lifting heavy has real risks. Warm up, use safeties or a spotter on squats and bench, and end the set when form breaks.</p>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="pr.js"></script>
+</body></html>

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
 <title>Exercise library | Forge Gainz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -24,7 +25,9 @@ ol li{margin-bottom:6px}
 <p>Pick an exercise to see the movement and the steps.</p>
 <div class="filters"><div class="grow"><label>Search <input id="q" type="search" placeholder="Cable, bench, hamstring"></label></div>
 <label>Equipment <select id="eq"></select></label><label>Level <select id="lv"></select></label>
+<label>Lift type <select id="tier"><option value="">Any</option><option>Primary</option><option>Secondary</option></select></label>
 <label class="check"><input id="demos" type="checkbox">Only with a demonstration</label></div>
+<p><span class="tier primary">Primary</span> marks the main barbell lifts you build a workout around. <span class="tier">Secondary</span> is the supporting work. Stretches, cardio and jumps are not labeled.</p>
 <div class="chips" id="drawers"></div>
 <p id="count" aria-live="polite"></p>
 <div class="cards" id="cards"></div>
@@ -41,20 +44,20 @@ options($('eq'),uniq(EX.map(e=>e.equipment)));options($('lv'),['beginner','inter
 const COMMON=Object.values(POOL).flat(),rank=e=>{const i=COMMON.indexOf(e.id);return !Figures.has(e.id)?1000:i>=0?i:Figures.shared.has(e.id)?600:500};
 const ORDER=[...EX].sort((a,b)=>rank(a)-rank(b));
 for(const m of ['',...uniq(EX.flatMap(e=>e.muscles))])$('drawers').append(el('button',{'aria-pressed':String(m===''),onclick:ev=>{muscle=m;shown=18;[...$('drawers').children].forEach(c=>c.setAttribute('aria-pressed',c===ev.target));render()}},m?cap(m):'All'));
-const pool=()=>ORDER.filter(e=>(!$('demos').checked||Figures.has(e.id))&&(!muscle||e.muscles.includes(muscle))&&(!$('eq').value||e.equipment===$('eq').value)&&(!$('lv').value||e.level===$('lv').value));
+const pool=()=>ORDER.filter(e=>(!$('demos').checked||Figures.has(e.id))&&(!muscle||e.muscles.includes(muscle))&&(!$('eq').value||e.equipment===$('eq').value)&&(!$('lv').value||e.level===$('lv').value)&&(!$('tier').value||tierOf(e)===$('tier').value));
 function render(){const list=Search.find($('q').value,pool());
  $('count').textContent=list.length+' exercises';
- $('cards').replaceChildren(...list.slice(0,shown).map(e=>el('button',{class:'card',type:'button',onclick:()=>open_(e)},demo(e),el('b',{},e.name),el('span',{},`${cap(e.muscles.join(', '))}. ${cap(e.level)}.`))));
+ $('cards').replaceChildren(...list.slice(0,shown).map(e=>el('button',{class:'card',type:'button',onclick:()=>open_(e)},demo(e),el('b',{},e.name),tierTag(e),el('span',{},`${cap(e.muscles.join(', '))}. ${cap(e.level)}.`))));
  if(!list.length)$('cards').append(el('p',{},'Nothing matches. Clear the search or pick All.'));
  $('more').replaceChildren(...(list.length>shown?[barbell('Show more',()=>{shown+=18;render()})]:[]))}
 function open_(e){const plan=loadPlan();
  const day=el('select',{'aria-label':'Day in your split'},...plan.days.map((d,i)=>d.type==='rest'?null:el('option',{value:i},`${dayLabel(plan,i)}: ${TYPES[d.type].name}`)));
  const note=el('span',{'aria-live':'polite'});
- $('dlg').replaceChildren(el('h3',{},e.name),demo(e),Figures.shared.has(e.id)?el('p',{class:'sources'},'This drawing shows the movement several exercises share. Follow the steps for grip, stance and equipment.'):null,
+ $('dlg').replaceChildren(el('h3',{},e.name),el('p',{},tierTag(e)),demo(e),Figures.shared.has(e.id)?el('p',{class:'sources'},'This drawing shows the movement several exercises share. Follow the steps for grip, stance and equipment.'):null,
   el('ol',{},...e.steps.map(s=>el('li',{},s))),
   CHECKED[e.id]?el('p',{class:'sources'},'Checked against: ',...CHECKED[e.id].flatMap((k,i)=>[i?', ':null,el('a',{href:SOURCES[k][1],target:'_blank',rel:'noopener'},SOURCES[k][0])])):null,
   el('div',{class:'row'},day,barbell('Add to my split',()=>{if(day.value===''){note.textContent='Your split has no training days yet.';return}plan.days[+day.value].items.push(newItem(e,plan.goal,plan.profile));note.textContent=savePlan(plan)?'Added.':'This browser would not save it.'}),barbell('Close',()=>$('dlg').close()),note));
  $('dlg').showModal()}
-$('q').oninput=$('eq').onchange=$('lv').onchange=$('demos').onchange=()=>{shown=18;render()};
+$('q').oninput=$('eq').onchange=$('lv').onchange=$('tier').onchange=$('demos').onchange=()=>{shown=18;render()};
 Search.attach($('q'),{list:pool,pick:open_});render();
 </script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#2b2d2f">
+<title>Privacy | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main class="wrap" style="max-width:760px">
+<h1>Privacy and health data</h1>
+<p><b>Draft.</b> This describes how the site works today. It needs a legal review, a business name and a contact address before the public uses it.</p>
+<h2>What stays on your device</h2>
+<p>Body weight, height, age details, diet plan, food history, anything you say about health or allergies, and your run location. Run routes are never saved at all: only time and distance. Clearing this site's data in your browser erases them.</p>
+<h2>What is saved to your account, only if you choose to</h2>
+<p>If you sign in and save: your routine, splits, workout log, lift records and runs. We use them only to move them between your devices.</p>
+<h2>What is public</h2>
+<p>Plans you upload to Community, and lifts you post to the PR board, with the nickname, date and division you choose. Your email address and birth year are not shown.</p>
+<h2>What is sent to others</h2>
+<ul><li>A food photo goes to an AI service (Claude, by Anthropic) to name what is in it. This site does not keep the picture.</li><li>A barcode number goes to Open Food Facts.</li><li>Accounts, public posts and the launch list are stored with Supabase.</li><li>Fonts load from Google, which sees your network address.</li></ul>
+<p>Nothing is sold, and nothing is used for advertising. This site has no trackers.</p>
+<h2>Your choices</h2>
+<p>You can use most of the site without an account, delete any public post, and delete your account and everything saved in it on the Account page. To ask what is held about you or to have it removed, contact <b id="contact">the address shown here once the site opens</b>.</p>
+<h2>Children</h2>
+<p>Accounts start from the year a person turns 14. The PR board is for adults.</p>
+</main>
+<script src="config.js"></script><script src="common.js"></script><script>if(window.FORGE_CONFIG?.contactEmail)$('contact').textContent=window.FORGE_CONFIG.contactEmail;</script>
+</body></html>

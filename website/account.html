@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
 <title>Account | Forge Gainz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -18,7 +19,7 @@ textarea{width:100%;font:13px var(--body);background:var(--iron);color:var(--cha
 </style></head><body>
 <main class="wrap">
 <h1>Your locker</h1>
-<p>Your routine and workout log are kept in this browser. Back them up, or sign in to carry them to your phone.</p>
+<p>Your routine, workout log, records and runs are kept in this browser. Back them up, or sign in to carry them to your phone.</p>
 <p id="have"></p>
 <div class="lockers">
  <section class="locker"><h2>Sign in and sync</h2>
@@ -30,7 +31,7 @@ textarea{width:100%;font:13px var(--body);background:var(--iron);color:var(--cha
   <p id="accountmsg" role="status"></p>
  </section>
  <section class="locker"><h2>Backup</h2>
-  <p>Saves your routine, splits and workout log. Your body weight and food list stay only on this device.</p>
+  <p>Saves your routine, splits, workout log, lift records and runs. Your body weight and food history stay only on this device.</p>
   <div class="row" id="backup"></div>
   <p><label>Restore from a file <input id="file" type="file" accept="application/json,.json"></label></p>
   <p><label for="paste">Or paste backup text here</label><textarea id="paste" rows="4" spellcheck="false"></textarea></p>

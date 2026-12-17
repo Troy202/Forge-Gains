@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
 <title>Nutrition | Forge Gainz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -45,6 +46,10 @@ summary{cursor:pointer;padding-block:8px}
 .found{border-bottom:2px dotted #0006;padding-block:8px}.found input{width:5.5em}.found select{max-width:100%}.found label{min-width:0}
 .warn{border-left:4px solid var(--brass);padding-left:12px}
 [role=tabpanel][hidden]{display:none}
+.quick{display:flex;gap:6px;margin-block:5px}.quick .add{flex:1;text-align:left;min-width:0}.quick .star{font-size:1.2rem;min-width:40px}
+.weighbox{background:var(--panel);border-radius:10px;padding:4px 16px 12px;margin-bottom:20px}.weighbox[hidden]{display:none}.weighbox h2{margin-top:10px}
+#weighchart svg{width:100%;max-width:640px;height:auto}#weighchart text{fill:var(--dim);font:11px var(--body)}
+.check{flex-direction:row;align-items:center;gap:8px}
 </style></head><body>
 <main class="wrap">
 <h1>Nutrition</h1>
@@ -79,11 +84,29 @@ summary{cursor:pointer;padding-block:8px}
   <details><summary>Vitamins and minerals</summary><div class="meters" id="micro"></div><p class="src" id="gaps"></p></details>
  </div>
 </div>
+<div class="two">
+ <div class="paper"><h2>Quick add</h2>
+  <p><button type="button" class="mini go" id="yesterday" hidden>Copy yesterday's food</button></p>
+  <p id="noquick">Food you log shows up here, so you can add it again in one tap.</p>
+  <h3 id="favhead" hidden>Favorites</h3><div id="favs"></div>
+  <h3 id="recenthead" hidden>Recent</h3><div id="recent"></div>
+ </div>
+ <div class="paper" id="pastbox" hidden><h2>Past days</h2>
+  <label>Day <select id="pastday"></select></label><p id="pastsum"></p><ul id="pastlist"></ul>
+  <button type="button" class="mini" id="copyday">Add this day to today</button>
+ </div>
+</div>
 <h2>Water</h2><p>Each glass is 8 oz. <b id="oz"></b></p><div class="glasses" id="glasses"></div>
-<p class="src">Food values come from the USDA's FoodData Central survey foods (2019 to 2020). Fast food figures come from the NYC Health Department's <a href="https://data.cityofnewyork.us/Health/DOHMH-MenuStat-Historical-/qgc5-ecnb" target="_blank" rel="noopener">MenuStat</a> (2013), the openintro fast food set (2018), a Kaggle menu set (2021) and <a href="https://github.com/dailyappslab/fast-food-protein-us" target="_blank" rel="noopener">dailyappslab</a> (2026, CC BY 4.0). Each item shows its year. Restaurant and packaged recipes vary, so read them as close estimates. The list stays in this browser and starts fresh each day.</p>
+<p class="src">Food values come from the USDA's FoodData Central survey foods (2019 to 2020). Fast food figures come from the NYC Health Department's <a href="https://data.cityofnewyork.us/Health/DOHMH-MenuStat-Historical-/qgc5-ecnb" target="_blank" rel="noopener">MenuStat</a> (2013), the openintro fast food set (2018), a Kaggle menu set (2021) and <a href="https://github.com/dailyappslab/fast-food-protein-us" target="_blank" rel="noopener">dailyappslab</a> (2026, CC BY 4.0). Each item shows its year. Restaurant and packaged recipes vary, so read them as close estimates. Your food list stays in this browser. Each day starts a fresh ticket, and past days are kept above.</p>
 </section>
 
 <section id="diet" role="tabpanel" aria-labelledby="tab-diet" hidden>
+<section id="weighbox" class="weighbox">
+ <h2>Body weight</h2>
+ <form id="weigh" novalidate><div class="row"><label>Weight, lb <input id="wlb" type="number" min="60" max="700" step="0.1" inputmode="decimal"></label><label>Date <input id="wdate" type="date"></label><button class="mini">Save weigh-in</button></div></form>
+ <p id="weighmsg" role="status"></p><p id="weighsum"></p><div id="weighchart"></div><div id="weighadvice"></div>
+ <details><summary>Recent weigh-ins</summary><ul id="weighlist"></ul></details>
+</section>
 <form id="dietform" novalidate>
  <h2>About you</h2>
  <p>These details stay on this device. They are not part of backups or sign-in.</p>
@@ -92,6 +115,7 @@ summary{cursor:pointer;padding-block:8px}
   <label>Height, feet <input id="feet" type="number" min="3" max="8" inputmode="numeric"></label><label>Inches <input id="inches" type="number" min="0" max="11" inputmode="numeric"></label></div>
  <div class="row"><label>Current weight, lb <input id="weight" type="number" min="60" max="700" inputmode="decimal"></label><label>Goal weight, lb <input id="goalwt" type="number" min="60" max="700" inputmode="decimal"></label><label>How fast <select id="pace"></select></label></div>
  <div class="row"><label>Daily activity, workouts included <select id="activity"></select></label><label>Strength days a week <input id="train" type="number" min="0" max="7" inputmode="numeric"></label></div>
+ <p><label class="check"><input id="keepmuscle" type="checkbox"> Protect muscle while losing weight</label><span class="src">Adds protein and keeps the cut moderate. Lift at least 2 days a week. If you take weight-loss medicine, check the plan with your prescriber.</span></p>
  <fieldset><legend>When do you eat?</legend>
   <div class="row"><label>Set every day to <select id="all"></select></label></div>
   <div class="weekgrid" id="week"></div>
@@ -112,11 +136,11 @@ summary{cursor:pointer;padding-block:8px}
 <p class="src">Calories use the Mifflin-St Jeor estimate, which can be off by a few hundred. Limits follow the <a href="https://www.realfood.gov/documents/DGA.pdf" target="_blank" rel="noopener">Dietary Guidelines for Americans, 2025 to 2030</a>, with vitamin and mineral targets from the National Academies. This is general information, not medical advice.</p>
 </section>
 </main>
-<script src="foods.js"></script><script src="menus.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="search.js"></script><script src="nutrition.js"></script><script src="scan.js"></script><script src="photo.js"></script><script src="diet.js"></script>
+<script src="foods.js"></script><script src="menus.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="search.js"></script><script src="nutrition.js"></script><script src="scan.js"></script><script src="photo.js"></script><script src="diet.js"></script><script src="history.js"></script><script src="weight.js"></script>
 <script>
 function tab(which){for(const t of['today','diet']){$(t).hidden=t!==which;$('tab-'+t).setAttribute('aria-pressed',String(t===which));$('tab-'+t).setAttribute('aria-selected',String(t===which))}}
 $('tab-today').onclick=()=>{tab('today');history.replaceState(null,'','#today')};
 $('tab-diet').onclick=()=>{tab('diet');history.replaceState(null,'','#diet')};
-initLog();initScan();initPhoto();initDiet();tab(location.hash==='#diet'?'diet':'today');
+initLog();initScan();initPhoto();initHistory();initWeight();initDiet();tab(location.hash==='#diet'?'diet':'today');
 </script>
 </body></html>

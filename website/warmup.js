@@ -1,10 +1,10 @@
 // Warm-up and stretches page: builds a timed routine from a day in your split and plays it.
-const PHASES={raise:'Raise your heart rate',mobility:'Loosen the joints',activate:'Wake up the muscles',practice:'Practice sets for today\'s lifts',stretch:'Stretches'};
+const PHASES={flow:'Mobility flow',core:'Core',raise:'Raise your heart rate',mobility:'Loosen the joints',activate:'Wake up the muscles',practice:'Practice sets for today\'s lifts',stretch:'Stretches'};
 const AREA={chest:'chest',shoulders:'shoulders',neck:'shoulders',biceps:'arms',triceps:'arms',forearms:'arms',lats:'back','middle back':'back','lower back':'back',traps:'back',quadriceps:'legs',hamstrings:'legs',glutes:'legs',calves:'legs',adductors:'legs',abductors:'legs',abdominals:'core'};
 const HELPERS={chest:{shoulders:.5,arms:.3},back:{arms:.3,shoulders:.3},shoulders:{arms:.3}};
 const plan=loadPlan(),hasOwnPlan=validPlan(store.get('fg.current'));
 // Stretches come first, then the warm-up, so the page always opens on the stretches.
-const prefs={warm:8,stretch:5,low:false,beep:true,...store.get('fg.warmup',{}),mode:'stretch'};
+const prefs={warm:8,stretch:5,mobility:10,core:8,low:false,beep:true,...store.get('fg.warmup',{}),mode:'stretch'};
 
 /* ---------- which day ---------- */
 const todayIndex=()=>dayIndexOn(plan);
@@ -69,6 +69,17 @@ function buildStretch(day,total){const w=weights(day),pick=picker(w),pool=releva
  for(let i=0;spare>0&&steps.length;i++,spare--)steps[i%steps.length].secs++;
  return steps}
 
+/* Short stand-alone sessions for rest days or after training. */
+function buildMobility(day,total){const w={chest:1,shoulders:1,back:1,legs:1,core:1,arms:.5},pick=picker(w),moves=pick(usableMoves('mobility'),8),holds=pick(usableMoves('stretch'),8);
+ const order=moves.flatMap((m,i)=>[m,holds[i]]).filter(Boolean),n=Math.max(2,Math.min(order.length,Math.round(total/50))),steps=order.slice(0,n).map(m=>({...step(m),phase:'flow'}));
+ const each=Math.floor(total/steps.length);steps.forEach((s,i)=>s.secs=each+(i<total-each*steps.length?1:0));return steps}
+const CORE=['wu_deadbug','Plank','wu_birddog','Crunches','Side_Bridge','Reverse_Crunch','Russian_Twist','Air_Bike'];
+function buildCore(day,total){const list=CORE.map(id=>{if(id.startsWith('wu_')){const m=usableMoves('activate').find(x=>x.id===id);return m&&{...step(m),phase:'core'}}
+   const e=byId[id];return e&&!hurts(e,plan.profile)&&{phase:'core',name:e.name,cue:'Steady and controlled. Rest if your form slips.',lift:e,core:true}}).filter(Boolean);
+ if(shuffle)list.sort((a,b)=>jitter(a.name)-jitter(b.name));
+ const n=Math.max(2,Math.round(total/45)),steps=Array.from({length:n},(_,i)=>({...list[i%list.length]})),each=Math.floor(total/n);steps.forEach((s,i)=>s.secs=each+(i<total-each*n?1:0));return steps}
+const BUILD={warm:buildWarm,stretch:buildStretch,mobility:buildMobility,core:buildCore};
+
 /* ---------- player ---------- */
 let steps=[],total=0,banked=0,began=0,running=false,shown=-1,halved=false,frame=0,audio=null,lock=null;
 const elapsed=()=>Math.min(total,banked+(running?(Date.now()-began)/1000:0));
@@ -81,7 +92,7 @@ function showStep(i){const s=steps[i];shown=i;
  const art=s.lift?demo(s.lift):Figures.make(s.id,s.name+' demonstration');
  $('art').replaceChildren(art);
  $('phase').textContent=`${PHASES[s.phase]}. Move ${i+1} of ${steps.length}.`;
- $('move').textContent=s.lift?'Practice: '+s.name:s.name;$('cue').textContent=s.cue;
+ $('move').textContent=s.lift&&!s.core?'Practice: '+s.name:s.name;$('cue').textContent=s.cue;
  $('how').hidden=!s.lift;if(s.lift)$('howlist').replaceChildren(...s.lift.steps.map(t=>el('li',{},t)));
  $('next').textContent=steps[i+1]?`Next: ${steps[i+1].name}`:'This is the last one.';
  $('switch').textContent='';
@@ -105,19 +116,20 @@ function play(){if(elapsed()>=total){banked=0;shown=-1;$('done').textContent=''}
  began=Date.now();running=true;awake(true);beep(true);$('done').textContent='';$('say').textContent=`${steps[at(elapsed())[0]].name}. ${steps[at(elapsed())[0]].cue}`;buttons();loop()}
 function pause(){banked=elapsed();running=false;cancelAnimationFrame(frame);awake(false);buttons()}
 function finish(){banked=total;running=false;cancelAnimationFrame(frame);awake(false);beep(true);setTimeout(()=>beep(true),260);
- $('done').textContent=prefs.mode==='warm'?'Warm-up done. Go lift.':'Stretches done. Warm-up next.';$('say').textContent=$('done').textContent;
+ $('done').textContent={warm:'Warm-up done. Go lift.',stretch:'Stretches done. Warm-up next.',mobility:'Mobility done. Nicely done.',core:'Core done. Nicely done.'}[prefs.mode];$('say').textContent=$('done').textContent;
  if(prefs.mode==='stretch')$('done').append(el('br'),barbell('Start the warm-up',()=>{prefs.mode='warm';rebuild();play()}));buttons()}
 function jump(i){banked=startOf(Math.max(0,Math.min(steps.length-1,i)));if(running)began=Date.now();shown=-1;$('done').textContent='';paint();buttons()}
 
 /* ---------- building the page ---------- */
 function rebuild(){pause();banked=0;shown=-1;
  const day=chosen(),mins=prefs[prefs.mode];total=mins*60;
- steps=prefs.mode==='warm'?buildWarm(day,total):buildStretch(day,total);
+ steps=BUILD[prefs.mode](day,total);
  $('minsout').textContent=mins===1?'1 minute':mins+' minutes';$('mins').value=mins;
  $('lowrow').hidden=prefs.mode!=='warm';
- for(const k of['warm','stretch'])$('mode-'+k).setAttribute('aria-pressed',String(prefs.mode===k));
+ $('day').closest('label').hidden=prefs.mode==='mobility'||prefs.mode==='core';
+ for(const k of['warm','stretch','mobility','core'])$('mode-'+k).setAttribute('aria-pressed',String(prefs.mode===k));
  const lifts=day.items.map(x=>byId[x.id].name);
- $('about').textContent=day.type==='rest'?'This is a rest day, so here is something gentle for the whole body. Pick another day above to match a workout.':
+ $('about').textContent=prefs.mode==='mobility'?'A whole-body mobility flow for rest days or any time you feel stiff.':prefs.mode==='core'?'A short core and balance session. Good after lifting or on its own.':day.type==='rest'?'This is a rest day, so here is something gentle for the whole body. Pick another day above to match a workout.':
   `Built for ${TYPES[day.type].name.toLowerCase()}${lifts.length?': '+lifts.slice(0,4).join(', ')+(lifts.length>4?` and ${lifts.length-4} more`:''):''}.`;
  $('short').textContent=prefs.mode==='warm'&&mins<5?'This is a quick version. Five to ten minutes is the usual advice before lifting.':'';
  let n=0,last='';const list=[];
@@ -125,7 +137,7 @@ function rebuild(){pause();banked=0;shown=-1;
   const i=n++;list.at(-1).append(el('li',{},el('button',{type:'button',onclick:()=>jump(i)},el('span',{},s.name),el('small',{},clock(s.secs)))))}
  $('routine').replaceChildren(...list);$('done').textContent='';paint();buttons();store.set('fg.warmup',prefs)}
 
-$('mode-warm').onclick=()=>{prefs.mode='warm';rebuild()};$('mode-stretch').onclick=()=>{prefs.mode='stretch';rebuild()};
+$('mode-mobility').onclick=()=>{prefs.mode='mobility';rebuild()};$('mode-core').onclick=()=>{prefs.mode='core';rebuild()};$('mode-warm').onclick=()=>{prefs.mode='warm';rebuild()};$('mode-stretch').onclick=()=>{prefs.mode='stretch';rebuild()};
 $('day').onchange=rebuild;
 $('mins').oninput=()=>{prefs[prefs.mode]=+$('mins').value;rebuild()};
 $('low').checked=prefs.low;$('low').onchange=()=>{prefs.low=$('low').checked;rebuild()};

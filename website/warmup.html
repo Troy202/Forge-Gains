@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
 <title>Stretches and warm-up | Forge Gainz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -36,10 +37,12 @@ label.check{flex-direction:row;align-items:center;gap:8px;min-height:40px}
 </style></head><body>
 <main class="wrap">
 <h1>Stretches and warm-up</h1>
-<p>Do both before you lift: hold the stretches first, then warm up with movement. Each routine follows the day you pick from your split, for as long as you have.</p>
+<p>Do both before you lift: hold the stretches first, then warm up with movement. Mobility and Core are short sessions you can do any day. Each routine follows the day you pick from your split, for as long as you have.</p>
 <div class="row" role="group" aria-label="Which routine">
  <button type="button" class="bb" id="mode-stretch"><span>1. Stretches</span></button>
  <button type="button" class="bb" id="mode-warm"><span>2. Warm-up</span></button>
+ <button type="button" class="bb" id="mode-mobility"><span>Mobility</span></button>
+ <button type="button" class="bb" id="mode-core"><span>Core</span></button>
 </div>
 <div class="setup">
  <label>Workout day <select id="day"></select></label>

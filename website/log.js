@@ -54,7 +54,7 @@ function exerciseCard(x,n,d){const e=byId[x.id];if(!e)return null;
    el('label',{},number(t.r,`${name}, ${x.kind==='reps'?'reps':x.kind==='sec'?'seconds':'minutes'}`,x.kind==='sec'?3600:300,1,v=>t.r=v),x.kind==='reps'?'reps':x.kind),
    el('label',{class:'tick'},el('input',{type:'checkbox',checked:t.done,'aria-label':`Done: ${name}`,onchange:ev=>{t.done=ev.target.checked;saveDraft();ev.target.closest('.set').classList.toggle('done',t.done);count();
      if(t.done&&!cardio)startRest()}}),'Done'))});
- return el('section',{class:'ex'},el('h3',{},e.name),
+ return el('section',{class:'ex'},el('h3',{},e.name),tierTag(e),
   el('p',{class:'plan'},cardio?`${x.target} minutes`:`${x.planned} sets of ${x.target} ${x.kind==='sec'?'seconds':'reps'}`),
   s.last?el('p',{class:'last'},s.last):null,cardio?null:el('p',{class:'tip'},s.text),...rows,
   el('div',{class:'row'},cardio?null:el('button',{type:'button',class:'mini',onclick:()=>{const t=x.sets.at(-1)||{w:'',r:x.target};x.sets.push({w:t.w,r:t.r,done:false});saveDraft();render(d)}},'Add set'),
@@ -68,8 +68,13 @@ function render(d){current=d;
  $('finishrow').hidden=!draft.ex.length;count()}
 function finish(){if(!draft.ex.some(x=>x.sets.some(t=>t.done))){$('saved').textContent='Tick at least one set as done first.';return}
  const next=[...log.filter(s=>!(s.date===draft.date&&s.day===draft.day)),structuredClone(draft)].slice(-600);
+ const had=LIFTS.map(l=>PR.best(l.key));
  if(!store.set('fg.log',next)){$('saved').textContent='This browser would not save the workout.';return}
- log=next;stopRest();$('saved').textContent='Workout saved.';history()}
+ log=next;stopRest();history();streak();
+ const fresh=LIFTS.filter((l,i)=>{const now=PR.best(l.key);return now&&had[i]&&(now.w>had[i].w+.01||Math.abs(now.w-had[i].w)<.01&&now.reps>had[i].reps)});
+ $('saved').replaceChildren('Workout saved. ',...(fresh.length?[el('b',{},`New record: ${fresh.map(l=>l.name.toLowerCase()).join(', ')}! `),el('a',{href:'pr.html'},'See your wall')]:[]));
+ if(fresh.length)celebrate()}
+function streak(){const n=weekStreak(log.map(s=>s.date));$('streak').textContent=n?`${n} week${n>1?'s':''} in a row. ${n>=4?'That is a real habit.':'Keep it going.'}`:''}
 
 /* ---------- rest timer ---------- */
 let ends=0,ticking=null,audio=null;
@@ -120,4 +125,4 @@ $('pick').onchange=chart;
 $('restbtns').append(barbell('Start rest',()=>ends?stopRest():startRest(),{id:'restgo'}));
 $('finishrow').append(barbell('Finish workout',finish));
 if(first){$('day').value=String(first[1]);start(first[1])}else{$('sheet').append(el('p',{},'Your split has no training days yet. Add one in the split builder or on My plan.'));$('finishrow').hidden=true}
-paintRest();history();
+paintRest();history();streak();

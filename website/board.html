@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<title>PR board | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: fight-night marquee and a winners' podium. */
+.marquee{text-align:center;border:6px solid var(--brass);border-radius:18px;padding:14px;background:radial-gradient(ellipse at 50% 0,#9e3b2e,#3a1c17 70%);position:relative}
+.marquee::before,.marquee::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe9a8 45%,transparent 50%) 0 0/26px 10px repeat-x;animation:bulbs 1s steps(2) infinite}
+@keyframes bulbs{to{background-position:26px 0}}
+.marquee h1{margin:6px 0;color:#ffe9a8;text-shadow:0 0 18px #c49a45,4px 4px 0 var(--iron)}.marquee p{margin:4px auto}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:18px}#tabs .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}
+#title{text-align:center}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;max-width:640px;margin:20px auto}
+.step{text-align:center;min-width:0;overflow-wrap:anywhere}.who b{display:block;font:1.2rem var(--display);font-weight:400}.who span{display:block}
+.crown{font-size:2.6rem;color:#ffe9a8;text-shadow:0 0 14px #c49a45;animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-6px) rotate(8deg)}}
+.block{display:flex;align-items:flex-start;justify-content:center;border-radius:8px 8px 0 0;margin-top:8px;padding-top:10px;font:1.6rem var(--display);color:var(--iron)}
+.p1 .block{height:150px;background:linear-gradient(120deg,#a87f30,#ffe9a8,#c49a45,#a87f30);background-size:250% 100%;animation:shine 3s linear infinite}
+.p2 .block{height:110px;background:linear-gradient(120deg,#8c949b,#eef2f5,#9aa3ab)}.p3 .block{height:80px;background:linear-gradient(120deg,#8a5a34,#e0a877,#9a663d)}
+@keyframes shine{to{background-position:-250% 0}}
+#chart{list-style:none;padding:0;margin:0}#chart li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--panel);border-radius:8px;padding:8px 12px;margin-block:8px}
+#chart li.me{outline:2px solid var(--brass)}#chart li.none{display:block;text-align:center}
+.rank{font:1.6rem var(--display);color:var(--brass);text-align:center}#chart p{margin:0;overflow-wrap:anywhere}
+.track{height:18px;background:var(--iron);border-radius:9px;overflow:hidden;margin-block:6px}
+.track i{display:block;height:100%;width:var(--w);background:repeating-linear-gradient(115deg,var(--oxblood) 0 14px,#b4503f 14px 28px);animation:fill .9s ease-out both}
+.r1 .track i{background:repeating-linear-gradient(115deg,#c49a45 0 14px,#ffe9a8 14px 28px)}@keyframes fill{from{width:0}}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+#goals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}.goal{border:2px dashed #e9e0cc77;border-radius:999px;padding:4px 14px;font-weight:600}.goal.got{border-style:solid;border-color:var(--brass);background:var(--brass);color:var(--iron)}
+#post{background:var(--panel);border-radius:10px;padding:4px 16px 12px}#post[hidden]{display:none}
+.check{flex-direction:row;align-items:center;gap:8px}
+</style></head><body>
+<main class="wrap">
+<div class="marquee"><h1>The PR board</h1><p>Friendly competition. Cheer each other on and chase your own numbers.</p></div>
+<p id="state" role="status"></p>
+<div id="tabs" role="group" aria-label="Lift"></div>
+<h2 id="title"></h2>
+<div class="row center"><label>Division <select id="division"><option value="">Everyone</option><option value="open">Open</option><option value="men">Men</option><option value="women">Women</option></select></label></div>
+<div class="podium" id="podium"></div>
+<div id="goals" aria-label="Plate clubs"></div>
+<ol id="chart"></ol>
+<p id="listmsg" role="status"></p>
+<p>Lifts are reported by members and are not verified. Report one that doesn't look believable.</p>
+<h2>Post your lift</h2>
+<p id="teennote" hidden>The board is for adults. Your records are still kept privately on the <a href="pr.html">PR page</a>.</p>
+<form id="post" novalidate>
+ <div class="row"><label>Lift <select id="lift"></select></label><label>Weight (lb) <input id="weight" type="number" min="45" step="0.5" inputmode="decimal"></label><label>Reps <input id="reps" type="number" min="1" max="30" value="1" inputmode="numeric"></label><label>Date <input id="date" type="date"></label></div>
+ <div class="row"><label>Show my name as <input id="author" maxlength="24" placeholder="A nickname, not your full name"></label><label>Division <select id="mydivision"><option value="open">Open</option><option value="men">Men</option><option value="women">Women</option></select></label><label>Birth year <input id="born" type="number" min="1900" max="2100" inputmode="numeric"></label></div>
+ <p><label class="check"><input id="agree" type="checkbox"> This is a real lift of mine, done with good form</label></p>
+ <p>Your nickname, the lift, the date and the division are public. Your birth year is not shown.</p>
+ <button class="bb"><span>Post to the board</span></button>
+ <p id="postmsg" role="status"></p>
+</form>
+<section id="admin" hidden><h2>Reported entries</h2><div id="reported"></div></section>
+</main>
+<script src="data.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="board.js"></script>
+</body></html>

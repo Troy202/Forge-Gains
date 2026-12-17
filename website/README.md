@@ -9,10 +9,13 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | account.html | Backup and restore; email-code sign-in and sync once configured |
 | exercises.html | Searchable library; add a movement to your split |
 | splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
-| nutrition.html | Food and fast food search, photo and barcode logging, daily totals, diet planner (meals per day, fasting, foods to leave out, your own meals) |
+| nutrition.html | Food and fast food search, photo and barcode logging, daily totals, quick re-logging, past days, body weight trend, diet planner (meals per day, fasting, foods to leave out, your own meals) |
 | community.html | Members upload, browse, use and report workout plans |
 | warmup.html | Timed stretches, then warm-up, both before lifting, 1 to 20 minutes each, matched to a day in your split |
-| nutrition.html | Daily food and water tally, kept in the browser |
+| run.html | Run timer with optional GPS distance, race your own record, levels, badges, pace chart (`run.js`) |
+| pr.html | Records on the primary barbell lifts, with history and dates (`pr.js`) |
+| board.html | Public PR board: podium, cheers, reports, adults only (`board.js`) |
+| privacy.html | Draft privacy and health data notice, needs legal review |
 | about.html | What Forge Gainz is |
 | join.html | Launch signup (closed until config.js is filled in) |
 
@@ -26,6 +29,8 @@ Before opening, turn on your host's bot protection or add a CAPTCHA; the form on
 shared movement, `warmup-moves.js` draws the warm-up and stretch moves, `search.js` handles suggestions, and `sources.js` lists the pages checked. Menu nutrition values are approximate.
 
 ## Extra setup
+- **PR board:** run `supabase/pr_board.sql` after `schema.sql`, then fill in `config.js`. `supabase/test_pr_board.sql` checks its rules on a local Postgres.
+- **Add to home screen and offline:** `manifest.webmanifest`, `sw.js` and the icons work only over https. When you add a file, add it to the list in `sw.js`.
 - **Community plans:** run `supabase/community.sql` after `schema.sql`, then fill in `config.js`.
 - **Food photos on the hosted site:** run `supabase/photo_limit.sql`, then `supabase functions deploy analyze-food` and
   `supabase secrets set ANTHROPIC_API_KEY=... SITE_ORIGIN=https://your-site`. The key is billed per use and stays on the server.

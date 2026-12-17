@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
 <title>Workout log | Forge Gainz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -16,6 +17,7 @@
 .set.done{background:#9e3b2e22}
 @media(max-width:480px){.ex{padding-right:10px}.set{gap:6px}.set b{min-width:2.4em}.set label{gap:3px}.ex .set input[type=number]{width:3.2em;padding-inline:4px}.set .tick{font-size:.9rem}}
 .timer{position:sticky;bottom:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--iron);border:2px solid var(--brass);border-radius:10px 10px 0 0;padding:8px 14px;margin-top:20px}
+#streak{font:1.3rem var(--display);color:var(--brass)}#streak:empty{display:none}
 #restleft{font:2.2rem var(--display);min-width:3.2em;text-align:center;color:var(--chalk)}
 .timer.running #restleft{color:var(--brass)}
 .timer label{flex-direction:row;align-items:center;gap:6px}
@@ -27,6 +29,7 @@ details{background:var(--panel);border-radius:8px;padding:10px 14px;margin-block
 <main class="wrap">
 <h1>Workout log</h1>
 <p id="planname"></p>
+<p id="streak"></p>
 <div class="row"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label></div>
 <p id="phase"></p>
 <p>Enter what you did and tick each set when it's done. Ticking a set starts your rest timer.</p>
@@ -44,5 +47,5 @@ details{background:var(--panel);border-radius:8px;padding:10px 14px;margin-block
 <div id="history"></div>
 <dialog id="dlg"></dialog>
 </main>
-<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="common.js"></script><script src="plan.js"></script><script src="log.js"></script>
+<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="common.js"></script><script src="pr.js"></script><script src="plan.js"></script><script src="log.js"></script>
 </body></html>

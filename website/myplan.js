@@ -85,7 +85,7 @@ function makeRoutine(p,r){const plan={split:-1,name:`${GOAL_INFO[p.goal].name}: 
  return plan}
 
 /* ---------- page ---------- */
-const answers={goal:'muscle',split:'auto',days:3,exp:'new',equip:'gym',mins:45,count:0,band:'10',under18:'yes',weeks:6,every:2,injuries:[],...store.get('fg.profile',{})};
+const answers={goal:'muscle',split:'auto',days:3,exp:'new',equip:'gym',mins:45,count:0,band:'',under18:'yes',weeks:6,every:2,injuries:[],...store.get('fg.profile',{})};
 answers.rest??=REST_DEFAULT[answers.goal];
 const ageGroup=(band,under18)=>band==='10'?(under18==='yes'?'teen':'adult'):+band>=60?'older':'adult';
 answers.age=ageGroup(answers.band,answers.under18);
@@ -93,12 +93,14 @@ let options=[],picked=0,shownWeek=0;
 const note=t=>{$('note').textContent=t};
 
 const teen=()=>ageGroup($('band').value,$('under18').value)==='teen';
-function goals(){if(teen()&&WEIGHT_GOALS.includes(answers.goal))answers.goal='general';
- $('goals').replaceChildren(...Object.entries(GOAL_INFO).filter(([k])=>!(teen()&&WEIGHT_GOALS.includes(k))).map(([k,g])=>
+// Until an age is chosen, goals are kept to the ones that are fine for anyone.
+const noAge=()=>!$('band').value;
+function goals(){const limited=teen()||noAge();if(limited&&WEIGHT_GOALS.includes(answers.goal))answers.goal='general';
+ $('goals').replaceChildren(...Object.entries(GOAL_INFO).filter(([k])=>!(limited&&WEIGHT_GOALS.includes(k))).map(([k,g])=>
   el('label',{class:'plate'},el('input',{type:'radio',name:'goal',value:k,checked:k===answers.goal,onchange:()=>{answers.goal=k;
    // Suggest the rest that suits the goal, unless they have set their own.
    if(!answers.ownRest)$('rest').value=String(REST_DEFAULT[k]);stale()}}),el('b',{},g.name),el('span',{},g.short))));
- $('underrow').hidden=$('band').value!=='10';$('teen').hidden=!teen();$('agehint').hidden=!teen();
+ $('underrow').hidden=$('band').value!=='10';$('teen').hidden=!teen();$('agehint').hidden=!limited;
  for(const o of $('days').options)o.disabled=teen()&&o.value==='6';
  if(teen()&&$('days').value==='6')$('days').value='5';
  for(const o of $('count').options)o.disabled=teen()&&+o.value>8;
@@ -115,7 +117,7 @@ function read(){answers.band=$('band').value;answers.under18=$('under18').value;
  for(const k of['days','mins','count','rest','weeks','every'])answers[k]=+$(k).value;answers.exp=$('exp').value;answers.equip=$('equip').value;
  answers.injuries=[...document.querySelectorAll('#injuries input:checked')].map(i=>i.value)}
 function stale(){aboutSplit();if(!$('results').hidden)build()}
-function build(){read();aboutSplit();store.set('fg.profile',answers);options=routines(answers);picked=Math.min(picked,options.length-1);shownWeek=0;$('results').hidden=false;$('done').replaceChildren();render()}
+function build(){if(noAge()){$('agemsg').textContent='Choose your age first.';$('band').focus();return}$('agemsg').textContent='';read();aboutSplit();store.set('fg.profile',answers);options=routines(answers);picked=Math.min(picked,options.length-1);shownWeek=0;$('results').hidden=false;$('done').replaceChildren();render()}
 
 function strip(plan){return el('span',{class:'strip'},...plan.days.map((d,i)=>el('span',{class:d.type==='rest'?'off':d.type==='cardio'?'run':'lift'},el('i',{},WEEKDAYS[i].slice(0,2)),el('em',{},d.type==='rest'?'Rest':d.type==='cardio'?'Cardio':TYPES[d.type].name))))}
 function facts(plan){const t=tally(plan),least=Math.min(...Object.values(t).map(v=>v.days)),c=cardioMinutes(plan);
@@ -143,7 +145,7 @@ function render(){
  $('week').replaceChildren(...plan.days.map((_,i)=>sessionDay(plan,i,shownWeek)).map((d,i)=>d.type==='rest'?null:el('section',{class:'day'},el('h3',{},`${WEEKDAYS[i]}: ${TYPES[d.type].name}`),el('p',{class:'est'},`${lifts(d)?`${lifts(d)} exercise${lifts(d)>1?'s':''}${d.items.length>lifts(d)?' and cardio':''}, about`:'About'} ${minutesFor(d.items,answers.rest)} minutes`),
   minutesFor(d.items,answers.rest)>answers.mins+5?el('p',{class:'est'},`That is longer than the ${answers.mins} minutes you set. Take an exercise out or shorten your rest.`):null,
   answers.count&&!d.edited&&d.type!=='cardio'&&lifts(d)<answers.count?el('p',{class:'est'},`Only ${lifts(d)} suit this day for your age, experience, equipment and limits. You can add others yourself.`):null,d.items.some(x=>x.spare)?el('p',{class:'est'},'Few moves fit this day with your equipment and limits, so core work fills the gap. Another split or more equipment would give you more.'):null,
-  el('ul',{},...d.items.map((x,n)=>{const e=byId[x.id];return el('li',{},el('b',{},e.name),el('span',{},x.unit==='reps'?`${x.sets} sets of ${x.reps}`:x.unit==='sec'?`${x.sets} holds of ${x.reps} seconds`:`${x.reps} minutes`),
+  el('ul',{},...d.items.map((x,n)=>{const e=byId[x.id];return el('li',{},el('b',{},e.name,' ',tierTag(e)),el('span',{},x.unit==='reps'?`${x.sets} sets of ${x.reps}`:x.unit==='sec'?`${x.sets} holds of ${x.reps} seconds`:`${x.reps} minutes`),
    el('span',{class:'acts'},el('button',{type:'button',class:'mini','aria-label':'Watch '+e.name,onclick:()=>watch(e)},'Watch'),shownWeek?null:el('button',{type:'button',class:'mini','aria-label':'Swap '+e.name,onclick:()=>swap(plan.days[i],n)},'Swap'),
     shownWeek?null:el('button',{type:'button',class:'mini','aria-label':`I don't like ${e.name}`,onclick:()=>dislike(e)},'Don\'t like it'),shownWeek||d.items.length<2?null:el('button',{type:'button',class:'mini','aria-label':'Remove '+e.name+' from this day',onclick:()=>removeOne(plan.days[i],n)},'Remove')))})),
   shownWeek||d.type==='cardio'||lifts(d)>=12?null:el('button',{type:'button',class:'mini','aria-label':`Add an exercise to ${WEEKDAYS[i]}`,onclick:()=>addOne(plan.days[i])},'Add an exercise'))).filter(Boolean));
@@ -191,7 +193,7 @@ function use(){const plan=structuredClone(options[picked].plan),old=store.get('f
  if(!savePlan(plan)){note('This browser would not save the routine.');return}
  $('done').replaceChildren(el('p',{},`${plan.name} is now your routine.`),el('div',{class:'row'},el('a',{class:'bb',href:'log.html'},el('span',{},'Log today\'s workout')),el('a',{class:'bb',href:'splits.html'},el('span',{},'See the calendar')),el('a',{class:'bb',href:'warmup.html'},el('span',{},'Warm up for today'))));
  $('done').scrollIntoView({block:'nearest'})}
-function ownRoutine(){const old=store.get('fg.current');if(validPlan(old)){const all=store.get('fg.plans',{});all['Before my new plan']=old;store.set('fg.plans',all)}
+function ownRoutine(){if(noAge()){$('agemsg').textContent='Choose your age first.';$('band').focus();return}const old=store.get('fg.current');if(validPlan(old)){const all=store.get('fg.plans',{});all['Before my new plan']=old;store.set('fg.plans',all)}
  read();store.set('fg.profile',answers);const blank=makePlan(SPLITS.length-1,'week',answers.equip,answers.goal,{age:answers.age,exp:answers.exp,mins:answers.mins,count:answers.count,rest:answers.rest,injuries:answers.injuries});
  if(savePlan(blank))location.href='splits.html';else note('This browser would not save it.')}
 

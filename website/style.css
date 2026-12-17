@@ -40,3 +40,19 @@ dialog::backdrop{background:#000b}
 .suggest small{color:var(--dim);white-space:nowrap}.suggest [aria-selected=true] small,.suggest [role=option]:hover small{color:var(--chalk)}
 footer p{margin-inline:auto}
 @media(max-width:560px){header.top nav a{padding:4px 8px;font-size:.95rem}}
+.tier{display:inline-block;font:600 .75rem var(--body);border-radius:4px;padding:1px 8px;border:1.5px solid currentColor;vertical-align:middle;white-space:nowrap}
+.tier.primary{background:var(--brass);border-color:var(--brass);color:var(--iron)}
+.tabbar,.moresheet{display:none}
+@media(max-width:700px){
+header.top nav{display:none}
+body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--iron);border-top:2px solid var(--brass);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar a,.tabbar button{flex:1;min-height:58px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-top:4px solid transparent;color:var(--chalk);font:600 1rem var(--body);text-decoration:none;cursor:pointer}
+.tabbar [aria-current],.tabbar .here{color:var(--brass);border-top-color:var(--brass)}
+.moresheet:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:41;background:var(--panel);border:2px solid var(--brass);border-radius:10px;padding:12px;max-height:70vh;overflow:auto}
+.moresheet a{padding:12px;background:var(--iron);border-radius:6px;text-decoration:none;text-align:center}.moresheet a[aria-current]{background:var(--brass);color:var(--iron)}
+.timer,#note{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
