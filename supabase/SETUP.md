@@ -13,7 +13,11 @@ The site works without this. These steps turn on sign-up, sync, the public board
    - Secure password change (re-sign-in after 24 hours): off
    - Leaked password protection: on (needs the Pro plan or above)
 4. Multi-factor: leave TOTP (authenticator app) enabled. It shows a QR code that any authenticator app can scan.
-5. Email templates "Confirm signup", "Magic Link" and "Reset Password": show the code with `{{ .Token }}`.
+5. New free projects cannot edit email templates until custom SMTP is set up (step 6), so do that first. Until then,
+   emails carry a link instead of a code: sign-up still works by clicking it, but forgot password and email-code
+   sign-in do not.
+
+   Email templates "Confirm signup", "Magic Link" and "Reset Password": show the code with `{{ .Token }}`.
 6. Set up custom SMTP. The built-in email sender only reaches your own project team and allows very few messages.
 7. Put the project URL and the **anon (publishable)** key in `website/config.js`. Never the service_role or secret key.
 8. Host the `website` folder on an https address and set it as the Site URL.

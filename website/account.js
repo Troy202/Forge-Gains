@@ -58,7 +58,7 @@ async function sendCode(type,email){
  else if(type==='recovery')await api('/auth/v1/recover',{method:'POST',body:{email}});
  else await api('/auth/v1/otp',{method:'POST',body:{email,create_user:false}})}
 function askCode(type,email,extra={}){pending={type,email,...extra};show('code');
- $('codehint').textContent=type==='signup'?`We sent a code to ${email} to confirm it is yours. Already have an account? Sign in instead.`:`If ${email} has an account, we sent it a code.`}
+ $('codehint').textContent=type==='signup'?`We sent a code to ${email} to confirm it is yours. If the email has a link instead of a code, click it, then choose Back to sign in and use your password. The page the link opens may not load, and that is fine.`:`If ${email} has an account, we sent it a code.`}
 
 form('step-create','accountmsg',async()=>{const email=address('new-email'),password=$('new-password').value,year=+$('year').value;
  if(!/^\S+@\S+\.\S+$/.test(email)){note('Check your email address.');return}
