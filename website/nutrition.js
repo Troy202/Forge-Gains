@@ -13,7 +13,14 @@ const BY_NAME=new Map(USDA.map(f=>[f.detail||f.name,f]));
 // Products you have scanned or typed in are searchable too.
 const okFood=f=>f&&typeof f.name==='string'&&Array.isArray(f.portions)&&f.per&&typeof f.per==='object';
 const myFoods=()=>{const v=store.get('fg.myfoods',[]);return Array.isArray(v)?v.filter(okFood):[]};
-const allFoods=()=>[...myFoods(),...USDA];
+// Fast food and quick-service items, per serving, labelled with the chain and the year of its figures.
+const ALIASES={"McDonald's":'mcd mc donalds','Burger King':'bk','Chick-fil-A':'chickfila chick fil a','KFC':'kentucky fried chicken',"Dunkin'":'dunkin donuts','In-N-Out Burger':'innout in n out',"Domino's":'dominos pizza',"Carl's Jr.":'carls junior'};
+const MENU=(window.MENU_DATA?.rows||[]).map(([c,item,year,serving,v])=>{const chain=window.MENU_DATA.chains[c];
+ return{name:`${chain}: ${item}`,chain,item,year,serving,cat:chain,words:`${chain} ${ALIASES[chain]||''} fast food restaurant`,portions:[['1 serving',100]],src:'menu',
+  per:Object.fromEntries(['kcal','p','c','f','sugar','fiber','sat','na','caf'].map((k,i)=>[k,v[i]]).filter(([,x])=>x!=null))}});
+const allFoods=()=>[...myFoods(),...USDA,...MENU];
+// Restaurant, typed and photo entries are counted in servings; their weight is not known.
+const byServing=f=>f.src==='menu'||f.src==='own';
 function remember(food){store.set('fg.myfoods',[food,...myFoods().filter(f=>f.name!==food.name)].slice(0,100))}
 
 /* ---------- search ---------- */
@@ -36,7 +43,7 @@ function matches(t,list){const phrase=' '+t.join(' ');
  return list.map(f=>{const c=info(f);if(!t.every(x=>c.all.some(w=>w.startsWith(x))))return null;
   const inName=t.filter(x=>c.name.some(w=>w.startsWith(x))).length;
   // Names that hold what was typed come first, then plain everyday entries over long special ones.
-  const score=(c.phrase.includes(phrase)?6:0)+(inName===t.length?5:inName)+(c.name[0]?.startsWith(t[0])?3:0)+(f.src!=='usda'?4:0)+t.filter(x=>c.name.includes(x)).length*3+(STAPLES.has(f.name)&&c.name.slice(0,3).some(w=>w.startsWith(t[0]))?5:0)+(/\bNFS\b/.test(f.name)?2:0)-c.name.length*.3;
+  const score=(c.phrase.includes(phrase)?6:0)+(inName===t.length?5:inName)+(c.name[0]?.startsWith(t[0])?3:0)+(f.src==='menu'?(f.year-2013)*.1-2:f.src!=='usda'?4:0)+t.filter(x=>c.name.includes(x)).length*3+(STAPLES.has(f.name)&&c.name.slice(0,3).some(w=>w.startsWith(t[0]))?5:0)+(/\bNFS\b/.test(f.name)?2:0)-c.name.length*.3;
   return[f,score]}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[0].name.length-b[0].name.length).map(r=>r[0])}
 function findFoods(q,list=allFoods()){const t=tokens(q);if(!t.length)return[];const hits=matches(t,list);return hits.length?hits:matches(tokens(spell(q)),list)}
 const BEFORE=['chicken','shrimp','beef','turkey','grilled','fried','diet','iced'],AFTER=['sauce','pasta','salad','sandwich','soup','with cheese','latte','juice'];
@@ -61,7 +68,7 @@ const note=t=>{$('note').textContent=t};
 const nutrientsFor=(food,grams)=>Object.fromEntries(KEYS.filter(k=>Number.isFinite(food.per[k])).map(k=>[k,food.per[k]*grams/100]));
 const mealNow=()=>{const h=new Date().getHours();return MEALS[h<11?0:h<15?1:h<21?2:3]};
 function addEntry(entry){freshDay();today_.items.push(entry);saveDay();renderDay()}
-function addFood(food,grams,amount,meal){const entry={n:food.name,meal,amount,g:Math.round(grams),t:nutrientsFor(food,grams),src:food.src};addEntry(entry);return entry}
+function addFood(food,grams,amount,meal){const entry={n:food.name,meal,amount,g:byServing(food)?undefined:Math.round(grams),t:nutrientsFor(food,grams),src:food.src};addEntry(entry);return entry}
 function undoBar(text,entry){$('note').replaceChildren(text+' ',el('button',{type:'button',class:'mini',onclick:()=>{today_.items=today_.items.filter(x=>x!==entry);saveDay();renderDay();note('Removed.')}},'Undo'))}
 
 const round=(v,k)=>['kcal','na','caf','mg','k','ca','va'].includes(k)||v>=20?Math.round(v):Math.round(v*10)/10;
@@ -71,19 +78,21 @@ const facts=(t,keys)=>keys.map(k=>Number.isFinite(t[k])?`${LABEL[k][0].toLowerCa
 /* The panel for choosing how much of a food to log. */
 function choose(food){
  const amounts=food.portions.length?food.portions:[['100 g',100]];
- const size=el('select',{'aria-label':'Serving size'},...amounts.map(([l,g],i)=>el('option',{value:i},l==='100 g'?l:`${l} (${Math.round(g)} g)`)),el('option',{value:'g'},'grams'));
+ const counted=byServing(food);
+ const size=el('select',{'aria-label':'Serving size'},...amounts.map(([l,g],i)=>el('option',{value:i},counted?(food.serving?`${l}: ${food.serving}`:l):l==='100 g'?l:`${l} (${Math.round(g)} g)`)),counted?null:el('option',{value:'g'},'grams'));
  const qty=el('input',{type:'number',min:'0.25',step:'any',value:1,inputmode:'decimal','aria-label':'How many'});
  const meal=el('select',{'aria-label':'Meal'},...MEALS.map(m=>el('option',{value:m},m)));meal.value=mealNow();
  const preview=el('p',{class:'preview','aria-live':'polite'});
  const grams=()=>{const n=+qty.value;return size.value==='g'?n:amounts[+size.value][1]*n};
  const update=()=>{const g=grams();preview.textContent=g>0&&g<=5000?`${facts(nutrientsFor(food,g),hidden()?['caf']:['kcal','p','c','f','sugar','na','caf'])||'Ready to add.'}`:'Enter an amount.'};
  size.onchange=()=>{if(size.value==='g')qty.value=Math.round(amounts[0][1]);else if(+qty.value>20)qty.value=1;update()};qty.oninput=update;
- $('pick').replaceChildren(el('h3',{},food.name),food.detail?el('p',{class:'src'},`USDA lists this as “${food.detail}”.`):null,
+ $('pick').replaceChildren(...[el('h3',{},food.name),food.detail?el('p',{class:'src'},`USDA lists this as “${food.detail}”.`):null,
+  food.src==='menu'?el('p',{class:'src'},`${food.chain} figures from ${food.year}${food.year<2020?'. Recipes may have changed since, so check the chain\u2019s current numbers if it matters':''}.`):null,
   el('div',{class:'row'},el('label',{},'How many',qty),el('label',{},'Serving',size),el('label',{},'Meal',meal)),preview,
   el('div',{class:'row'},el('button',{type:'button',class:'mini go',onclick:()=>{const g=grams();if(!(g>0&&g<=5000)){preview.textContent='Enter an amount first.';return}
     const amount=size.value==='g'?`${Math.round(g)} g`:`${+qty.value} × ${amounts[+size.value][0]}`,entry=addFood(food,g,amount,meal.value);
     $('pick').replaceChildren();$('q').value='';undoBar(`Added ${food.name}.`,entry)}},'Add to today'),
-   el('button',{type:'button',class:'mini',onclick:()=>$('pick').replaceChildren()},'Cancel')));
+   el('button',{type:'button',class:'mini',onclick:()=>$('pick').replaceChildren()},'Cancel'))].filter(Boolean));
  update();$('pick').scrollIntoView({block:'nearest'})}
 
 /* ---------- totals ---------- */
@@ -109,7 +118,7 @@ function renderWater(){const goal=targets?.cups||8;
  $('oz').textContent=`${today_.glasses*8} oz today${targets?.cups?`, aiming for about ${goal*8} oz of drinks`:''}`;
  $('glasses').replaceChildren(...[...Array(Math.max(goal,Math.min(24,today_.glasses+1)))].map((_,i)=>el('button',{type:'button',class:'glass','aria-pressed':String(i<today_.glasses),'aria-label':`Set ${i+1} glasses`,onclick:()=>{freshDay();today_.glasses=today_.glasses===i+1?i:i+1;saveDay();renderWater()}})))}
 function initLog(){
- Search.attach($('q'),{list:allFoods,pick:f=>{$('q').value=f.name;choose(f)},find:findFoods,phrases:foodPhrases,small:f=>hidden()?f.cat||'yours':`${Math.round((f.per.kcal||0)*(f.portions[0]?.[1]||100)/100)} cal`,
+ Search.attach($('q'),{list:allFoods,pick:f=>{$('q').value=f.name;choose(f)},find:findFoods,phrases:foodPhrases,small:f=>hidden()?f.cat||'yours':`${Math.round((f.per.kcal||0)*(f.portions[0]?.[1]||100)/100)} cal${f.src==='menu'?`, ${f.year} menu`:''}`,
   head:q=>{const t=tokens(q).join(' '),s=spell(q);return s!==t&&!matches(tokens(q),allFoods()).length?`Showing results for “${s}”`:'Foods and drinks'},none:'Nothing matches. Add it yourself below.',more:'matches. Type more to narrow them.'});
  $('own').onsubmit=ev=>{ev.preventDefault();const d=new FormData(ev.target),name=String(d.get('n')).trim();if(!name)return;
   const per={};for(const k of['kcal','p','c','f','sugar','na','caf']){const v=d.get(k);if(v!==''&&v!=null)per[k]=+v}

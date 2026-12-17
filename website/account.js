@@ -1,6 +1,5 @@
 // Account page: file backup (works now) and sign-in with sync (needs config.js filled in).
-const C=window.FORGE_CONFIG||{},ready=!!(C.supabaseUrl&&C.anonKey);
-const KEYS=['fg.current','fg.plans','fg.profile','fg.avoid','fg.log','fg.unit','fg.rest','fg.warmup'];
+const KEYS=['fg.current','fg.plans','fg.profile','fg.avoid','fg.log','fg.unit','fg.rest','fg.warmup','fg.shared'];
 const say=(id,t)=>{$(id).textContent=t};
 
 /* ---------- collecting and restoring ---------- */
@@ -9,7 +8,7 @@ const isObject=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const okPlan=p=>isObject(p)&&typeof p.equip==='string'&&Array.isArray(p.days)&&p.days.length<=14&&p.days.every(d=>isObject(d)&&typeof d.type==='string'&&Array.isArray(d.items));
 const okSession=s=>isObject(s)&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&typeof s.day==='string'&&Array.isArray(s.ex)&&s.ex.every(x=>isObject(x)&&typeof x.id==='string'&&Array.isArray(x.sets));
 const CHECK={'fg.current':okPlan,'fg.plans':v=>isObject(v)&&Object.values(v).every(okPlan),'fg.profile':isObject,'fg.avoid':v=>Array.isArray(v)&&v.every(x=>typeof x==='string'),
- 'fg.log':v=>Array.isArray(v)&&v.every(okSession),'fg.unit':v=>v==='lb'||v==='kg','fg.rest':v=>v>=30&&v<=300,'fg.warmup':isObject};
+ 'fg.shared':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.title==='string'&&isObject(x.plan)),'fg.log':v=>Array.isArray(v)&&v.every(okSession),'fg.unit':v=>v==='lb'||v==='kg','fg.rest':v=>v>=30&&v<=300,'fg.warmup':isObject};
 /* Replace what's here with a saved copy. Workouts from both are kept. */
 function restore(data){if(!isObject(data))return 0;let n=0;
  for(const k of KEYS){if(!(k in data)||!CHECK[k](data[k]))continue;let v=data[k];
@@ -32,18 +31,8 @@ $('backup').append(
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>2e6){say('backupmsg','That file is too big to be a backup.');return}load(await f.text());$('file').value=''};
 
 /* ---------- sign-in ---------- */
-let session=store.get('fg.session',null),pending=null;
-async function api(path,{method='GET',body,token,headers={}}={}){
- const r=await fetch(C.supabaseUrl+path,{method,headers:{apikey:C.anonKey,Authorization:'Bearer '+(token||C.anonKey),'Content-Type':'application/json',...headers},body:body&&JSON.stringify(body)});
- const text=await r.text();let json=null;try{json=text?JSON.parse(text):null}catch{}
- if(!r.ok)throw Object.assign(new Error(json?.msg||json?.message||'Request failed'),{status:r.status});return json}
-const keep=s=>{session=s&&{access:s.access_token,refresh:s.refresh_token,expires:Date.now()+(s.expires_in-60)*1000,email:s.user?.email,id:s.user?.id,mfa:(s.user?.factors||[]).filter(f=>f.status==='verified').map(f=>f.id)};
- if(session)store.set('fg.session',session);else try{localStorage.removeItem('fg.session')}catch{}};
-async function token(){if(!session)throw new Error('signed out');
- if(Date.now()>session.expires){try{keep(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh}}))}catch(e){keep(null);show();throw e}}
- return session.access}
-// A two-step account that stopped after the emailed code still owes the second one, even after a reload.
-function needsSecond(){try{return!!session.mfa.length&&JSON.parse(atob(session.access.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aal!=='aal2'}catch{return false}}
+let pending=null;
+window.onSignedOut=()=>show();
 function show(step){const state=step||(session?(needsSecond()?'two':'in'):'email');
  for(const s of['email','code','two','in'])$('step-'+s).hidden=!ready||s!==state;
  $('off').hidden=ready;if(state==='in'&&session){say('who',`Signed in as ${session.email}.`);$('year-again').value=store.get('fg.birthyear','')}}

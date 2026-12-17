@@ -37,6 +37,12 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px
 summary{cursor:pointer;padding-block:8px}
 .mealday{background:var(--panel);border-radius:8px;padding:6px 16px;margin-block:10px}.mealday summary b{font:1.2rem var(--display);margin-right:12px}
 .mealday h4{margin:14px 0 4px}.mealday ul{list-style:none;padding:0;margin:0 0 6px}.mealday li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #e9e0cc33;padding-block:4px}.mealday li span:last-child{text-align:right;color:var(--dim)}
+.chipb{font:1rem var(--body);background:none;color:var(--chalk);border:1.5px solid var(--dim);border-radius:22px;padding:7px 14px;cursor:pointer;min-height:40px}
+.chipb[aria-pressed=true]{background:var(--chalk);color:var(--iron);border-color:var(--chalk)}.chipb.allergy[aria-pressed=true]{background:var(--oxblood);color:var(--chalk);border-color:var(--brass)}
+#cats{margin-block:10px}#foods{margin-block:10px}#leftout .mini{margin:0 6px 6px 0}
+.weekgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-block:10px}.weekgrid select{width:100%}
+.mealday li input{width:5em;margin-right:8px}.meal.yours{border:2px dashed var(--brass);border-radius:8px;padding:4px 12px;margin-block:10px}
+.found{border-bottom:2px dotted #0006;padding-block:8px}.found input{width:5.5em}.found select{max-width:100%}.found label{min-width:0}
 .warn{border-left:4px solid var(--brass);padding-left:12px}
 [role=tabpanel][hidden]{display:none}
 </style></head><body>
@@ -54,12 +60,16 @@ summary{cursor:pointer;padding-block:8px}
   <h2>Add food or drink</h2>
   <label style="display:flex">Search <input id="q" type="search" placeholder="Try alfredo, latte, cola" maxlength="60"></label>
   <div id="pick"></div>
+  <h3>Photo of your food</h3>
+  <div class="row"><label class="mini go" style="cursor:pointer">Take or choose a photo<input id="foodphoto" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
+  <p id="photomsg" role="status"></p><div id="photolist"></div>
+  <p class="src">The photo is sent to Claude, an AI service, to identify the food. This site does not keep it. Leave people and documents out of the shot.</p>
   <h3>Scan a barcode</h3>
   <div class="row"><button type="button" class="mini go" id="scanbtn">Scan with camera</button><label class="mini" style="cursor:pointer">Use a photo<input id="photo" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
   <div id="camera" hidden><video id="video" muted playsinline></video><i></i><button type="button" class="mini" id="camclose">Close camera</button></div>
   <form id="codeform" class="row"><label>Or type the number <input id="code" inputmode="numeric" maxlength="20" autocomplete="off"></label><button class="mini">Look it up</button></form>
   <p id="scanmsg" role="status"></p><div id="scanned"></div>
-  <p class="src">Looking up a barcode sends only the number to <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>, a free public product database (ODbL). Pictures stay on your device.</p>
+  <p class="src">Looking up a barcode sends only the number to <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>, a free public product database (ODbL). Barcode pictures stay on your device.</p>
   <details><summary>Not listed? Add it yourself</summary>
    <form id="own" class="row"><label>Name <input name="n" required maxlength="60"></label><label>Calories <input name="kcal" type="number" min="0" max="5000" required></label><label>Protein g <input name="p" type="number" min="0" max="500" step="0.1"></label><label>Carbs g <input name="c" type="number" min="0" max="800" step="0.1"></label><label>Fat g <input name="f" type="number" min="0" max="400" step="0.1"></label><label>Sugar g <input name="sugar" type="number" min="0" max="800" step="0.1"></label><label>Sodium mg <input name="na" type="number" min="0" max="20000"></label><label>Caffeine mg <input name="caf" type="number" min="0" max="2000"></label><button class="mini">Add to today</button></form>
   </details>
@@ -70,7 +80,7 @@ summary{cursor:pointer;padding-block:8px}
  </div>
 </div>
 <h2>Water</h2><p>Each glass is 8 oz. <b id="oz"></b></p><div class="glasses" id="glasses"></div>
-<p class="src">Food values come from the USDA's FoodData Central survey foods (2019 to 2020). Restaurant and packaged recipes vary, so read them as close estimates. The list stays in this browser and starts fresh each day.</p>
+<p class="src">Food values come from the USDA's FoodData Central survey foods (2019 to 2020). Fast food figures come from the NYC Health Department's <a href="https://data.cityofnewyork.us/Health/DOHMH-MenuStat-Historical-/qgc5-ecnb" target="_blank" rel="noopener">MenuStat</a> (2013), the openintro fast food set (2018), a Kaggle menu set (2021) and <a href="https://github.com/dailyappslab/fast-food-protein-us" target="_blank" rel="noopener">dailyappslab</a> (2026, CC BY 4.0). Each item shows its year. Restaurant and packaged recipes vary, so read them as close estimates. The list stays in this browser and starts fresh each day.</p>
 </section>
 
 <section id="diet" role="tabpanel" aria-labelledby="tab-diet" hidden>
@@ -82,8 +92,18 @@ summary{cursor:pointer;padding-block:8px}
   <label>Height, feet <input id="feet" type="number" min="3" max="8" inputmode="numeric"></label><label>Inches <input id="inches" type="number" min="0" max="11" inputmode="numeric"></label></div>
  <div class="row"><label>Current weight, lb <input id="weight" type="number" min="60" max="700" inputmode="decimal"></label><label>Goal weight, lb <input id="goalwt" type="number" min="60" max="700" inputmode="decimal"></label><label>How fast <select id="pace"></select></label></div>
  <div class="row"><label>Daily activity, workouts included <select id="activity"></select></label><label>Strength days a week <input id="train" type="number" min="0" max="7" inputmode="numeric"></label></div>
- <div class="row"><label>Meals a day <select id="meals"><option value="3">3 meals</option><option value="4">3 meals and a snack</option><option value="5">3 meals and 2 snacks</option></select></label><label>Eating style <select id="style"></select></label></div>
- <fieldset><legend>Anything you can't eat?</legend><div class="chips" id="avoid"></div><p class="src">Meal ideas skip these, but always check labels for hidden ingredients and cross-contact.</p></fieldset>
+ <fieldset><legend>When do you eat?</legend>
+  <div class="row"><label>Set every day to <select id="all"></select></label></div>
+  <div class="weekgrid" id="week"></div>
+  <div class="row"><label>Intermittent fasting <select id="window"></select></label><label>First meal at <input id="first" type="time" step="900"></label></div>
+  <p class="src">Up to 2 fasting days a week, not back to back. Fasting is not for everyone: skip it if you are under 18, pregnant or have had an eating disorder, and ask a doctor first if you take insulin or other medicine timed to food.</p></fieldset>
+ <div class="row"><label>Eating style <select id="style"></select></label></div>
+ <fieldset><legend>Allergies</legend><div class="chips" id="avoid"></div><p class="src">Meal ideas skip these, but always check labels for hidden ingredients and cross-contact.</p></fieldset>
+ <fieldset><legend>Foods to leave out</legend>
+  <div class="row" id="why" role="group" aria-label="Why leave it out"><button type="button" class="chipb" data-why="skip">I don't like it</button><button type="button" class="chipb" data-why="allergic">I'm allergic</button></div>
+  <div class="chips" id="cats"></div>
+  <label class="foodsearch">Search foods <input id="foodq" type="search" maxlength="30" placeholder="Try mushrooms or salmon"></label>
+  <div class="chips" id="foods"></div><div id="leftout"></div></fieldset>
  <fieldset><legend>Do any of these apply?</legend><div class="chips" id="health"></div></fieldset>
  <div class="row"><button class="bb"><span>Build my diet plan</span></button><button type="button" class="mini" id="forget">Erase my details</button></div>
 </form>
@@ -92,11 +112,11 @@ summary{cursor:pointer;padding-block:8px}
 <p class="src">Calories use the Mifflin-St Jeor estimate, which can be off by a few hundred. Limits follow the <a href="https://www.realfood.gov/documents/DGA.pdf" target="_blank" rel="noopener">Dietary Guidelines for Americans, 2025 to 2030</a>, with vitamin and mineral targets from the National Academies. This is general information, not medical advice.</p>
 </section>
 </main>
-<script src="foods.js"></script><script src="common.js"></script><script src="search.js"></script><script src="nutrition.js"></script><script src="scan.js"></script><script src="diet.js"></script>
+<script src="foods.js"></script><script src="menus.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="search.js"></script><script src="nutrition.js"></script><script src="scan.js"></script><script src="photo.js"></script><script src="diet.js"></script>
 <script>
 function tab(which){for(const t of['today','diet']){$(t).hidden=t!==which;$('tab-'+t).setAttribute('aria-pressed',String(t===which));$('tab-'+t).setAttribute('aria-selected',String(t===which))}}
 $('tab-today').onclick=()=>{tab('today');history.replaceState(null,'','#today')};
 $('tab-diet').onclick=()=>{tab('diet');history.replaceState(null,'','#diet')};
-initLog();initScan();initDiet();tab(location.hash==='#diet'?'diet':'today');
+initLog();initScan();initPhoto();initDiet();tab(location.hash==='#diet'?'diet':'today');
 </script>
 </body></html>

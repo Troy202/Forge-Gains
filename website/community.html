@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Community plans | Forge Gains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the gym notice board, with plans pinned to it. */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;margin-block:18px;align-items:start}
+.note{background:var(--chalk);color:var(--iron);padding:26px 18px 16px;border-radius:3px;box-shadow:6px 8px 0 var(--iron);position:relative;min-width:0;overflow-wrap:anywhere}
+.note::before{content:"";position:absolute;top:8px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:var(--oxblood);box-shadow:2px 2px 0 #0005}
+.note h3{margin:0 0 4px}.note p{margin-block:6px}.note .mini{color:var(--iron);border-color:var(--oxblood);background:#fff8}
+.note summary{cursor:pointer;padding-block:6px}.note ul{margin:2px 0 10px;padding-left:18px}
+.share{background:var(--panel);border:3px solid var(--brass);border-radius:10px;padding:18px}
+.share label{min-width:min(240px,100%)}.share textarea{width:100%;min-height:90px}
+.warn:not(:empty){border-left:4px solid var(--brass);padding-left:12px}
+label.check{flex-direction:row;align-items:center;gap:8px}.check input{width:20px;height:20px;accent-color:var(--brass)}
+</style></head><body>
+<main class="wrap">
+<h1>Community plans</h1>
+<p>Share a routine you built, and borrow one that someone else did.</p>
+<p id="state" class="warn"></p>
+<section class="share"><h2>Upload your plan</h2>
+ <p>Build it on <a href="splits.html">Splits</a> or <a href="myplan.html">My plan</a> first. Only the days, exercises, sets and reps are shared. Your age, injuries and workout log stay with you.</p>
+ <form id="share" novalidate>
+  <div class="row"><label>Which plan <select id="source"></select></label><label>Plan name <input id="title" maxlength="60" required></label><label>Show my name as <input id="author" maxlength="24" required placeholder="A nickname, not your full name"></label><label>Birth year <input id="born" type="number" min="1900" max="2100" inputmode="numeric"></label></div>
+  <label>What is it good for? <textarea id="about" maxlength="500"></textarea></label>
+  <label class="check"><input type="checkbox" id="agree"> This has no personal details, links or contact information</label>
+  <div class="row"><button class="bb"><span id="sharelabel">Upload plan</span></button></div>
+ </form>
+ <p id="sharemsg" role="status"></p>
+</section>
+<section id="admin" hidden><h2>Reported plans</h2><div id="reported" class="board"></div></section>
+<h2>Browse plans</h2>
+<div class="row"><label>Search <input id="find" type="search" maxlength="40" placeholder="Name or exercise"></label><label>Days a week <select id="dayfilter"><option value="">Any</option></select></label></div>
+<p id="listmsg" role="status"></p>
+<div class="board" id="list"></div>
+<p>Plans are written by members, not checked by a coach. Start light, and skip anything that hurts.</p>
+</main>
+<script src="config.js"></script><script src="data.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="plan.js"></script><script src="community.js"></script>
+</body></html>

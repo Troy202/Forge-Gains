@@ -9,6 +9,8 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | account.html | Backup and restore; email-code sign-in and sync once configured |
 | exercises.html | Searchable library; add a movement to your split |
 | splits.html | 11 starting splits, fixed week or rolling rotation, edit everything, calendar, saved splits |
+| nutrition.html | Food and fast food search, photo and barcode logging, daily totals, diet planner (meals per day, fasting, foods to leave out, your own meals) |
+| community.html | Members upload, browse, use and report workout plans |
 | warmup.html | Timed stretches, then warm-up, both before lifting, 1 to 20 minutes each, matched to a day in your split |
 | nutrition.html | Daily food and water tally, kept in the browser |
 | about.html | What Forge Gains is |
@@ -22,3 +24,9 @@ Before opening, turn on your host's bot protection or add a CAPTCHA; the form on
 `data.js` comes from the app's exercise library. `figures.js` draws the animated demonstrations
 (one hand-set pose per exercise used in plans), `variants.js` assigns other exercises by name to a
 shared movement, `warmup-moves.js` draws the warm-up and stretch moves, `search.js` handles suggestions, and `sources.js` lists the pages checked. Menu nutrition values are approximate.
+
+## Extra setup
+- **Community plans:** run `supabase/community.sql` after `schema.sql`, then fill in `config.js`.
+- **Food photos on the hosted site:** run `supabase/photo_limit.sql`, then `supabase functions deploy analyze-food` and
+  `supabase secrets set ANTHROPIC_API_KEY=... SITE_ORIGIN=https://your-site`. The key is billed per use and stays on the server.
+- **Fast food menus:** `menus.js` is built by `tools/build_menus.py`; its header lists the sources and years.
