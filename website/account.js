@@ -42,8 +42,8 @@ function show(step){state=step||(session?(needsSecond()?'two':'in'):'signin');
 const note=t=>say('accountmsg',t);
 const oldEnough=y=>Number.isInteger(y)&&y>=1900&&new Date().getFullYear()-y>=14;
 const address=id=>$(id).value.trim().toLowerCase();
-const PROBLEMS={invalid_credentials:'That email and password do not match.',otp_expired:'That code is wrong or has expired.',weak_password:'Choose a longer or less common password.',same_password:'Choose a password you have not used before.',otp_disabled:'There is no account for that email.',signup_disabled:'New accounts are closed right now.'};
-const explain=e=>e.status===429?'Too many tries. Wait a minute, then try again.':PROBLEMS[e.code]||'That did not work. Check what you typed and your connection, then try again.';
+const PROBLEMS={invalid_credentials:'That email and password do not match.',otp_expired:'That code is wrong or has expired.',weak_password:'Choose a longer or less common password.',same_password:'Choose a password you have not used before.',otp_disabled:'There is no account for that email.',signup_disabled:'New accounts are closed right now.',email_address_not_authorized:'Supabase would not send to that email. Use the email on your Supabase account, or set up custom SMTP.',over_email_send_rate_limit:'The email limit is used up. Wait an hour, then try again.'};
+const explain=e=>PROBLEMS[e.code]||(e.status===429?'Too many tries. Wait a minute, then try again.':`That did not work (${e.message}). Check what you typed and your connection, then try again.`);
 /* Every form: stop the page reloading, block double sends, report failures plainly. */
 function form(id,msg,run){$(id).onsubmit=async ev=>{ev.preventDefault();const b=ev.target.querySelector('button.bb');b.disabled=true;say(msg,'Working.');
  try{await run()}catch(e){say(msg,explain(e))}finally{b.disabled=false}}}
