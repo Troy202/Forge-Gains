@@ -77,7 +77,7 @@ final class AuthStore: ObservableObject {
             _ = try await auth.mfa.unenroll(params: MFAUnenrollParams(factorId: factor.id.description.lowercased()))
         }
         let response = try await auth.mfa.enroll(
-            params: MFATotpEnrollParams(issuer: "Forge Gains", friendlyName: "Forge Gains"))
+            params: MFATotpEnrollParams(issuer: "Forge Gainz", friendlyName: "Forge Gainz"))
         guard let totp = response.totp else { throw URLError(.badServerResponse) }
         return (response.id, totp.secret, totp.uri)
     }

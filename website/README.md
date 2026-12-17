@@ -1,4 +1,4 @@
-# Forge Gains website
+# Forge Gainz website
 Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static host.
 
 | Page | What it does |
@@ -13,7 +13,7 @@ Plain HTML, CSS and JavaScript. No build step. Upload this folder to any static 
 | community.html | Members upload, browse, use and report workout plans |
 | warmup.html | Timed stretches, then warm-up, both before lifting, 1 to 20 minutes each, matched to a day in your split |
 | nutrition.html | Daily food and water tally, kept in the browser |
-| about.html | What Forge Gains is |
+| about.html | What Forge Gainz is |
 | join.html | Launch signup (closed until config.js is filled in) |
 
 **Open sign-in and sync:** run `supabase/schema.sql` then `supabase/web_sync.sql`, enable email one-time codes (include `{{ .Token }}` in the email template) and set up custom SMTP, then fill in `config.js`.

@@ -13,7 +13,7 @@ const trainingDays=p=>p.days.filter(d=>d.type!=='rest').length;
 const PRIVATE=/(https?:\/\/|www\.|\S+@\S+\.[a-z]{2,}|\d[\d ().-]{8,}\d)/i;
 const teen=()=>{const born=+store.get('fg.birthyear',0),p=store.get('fg.profile',null);return born?new Date().getFullYear()-born<=18:store.get('fg.current',null)?.profile?.age==='teen'||!!p&&p.band==='10'&&p.under18!=='no'};
 const starters=[[1,'week','general','Three days, whole body'],[2,'week','muscle','Upper and lower, four days'],[3,'week','strength','Push, pull, legs']]
- .filter(([s])=>SPLITS[s]).map(([s,mode,goal,title],n)=>({id:'starter'+n,author:'Forge Gains',title,about:`${SPLITS[s].name}. A starting point you can change on the Splits page.`,plan:tidy(makePlan(s,mode,'gym',goal)),starter:true}));
+ .filter(([s])=>SPLITS[s]).map(([s,mode,goal,title],n)=>({id:'starter'+n,author:'Forge Gainz',title,about:`${SPLITS[s].name}. A starting point you can change on the Splits page.`,plan:tidy(makePlan(s,mode,'gym',goal)),starter:true}));
 const local=()=>{const v=store.get('fg.shared',[]);return Array.isArray(v)?v.filter(x=>x&&typeof x.title==='string'&&tidy(x.plan)):[]};
 let online=[],mine=new Set();
 const say=(id,t)=>{$(id).textContent=t};

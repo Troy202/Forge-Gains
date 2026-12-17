@@ -1,4 +1,4 @@
-# Forge Gains
+# Forge Gainz
 
 iOS workout and nutrition tracker (SwiftUI, iOS 17+) with a Supabase backend.
 

@@ -1,4 +1,4 @@
--- Forge Gains database. Run once in the Supabase SQL Editor.
+-- Forge Gainz database. Run once in the Supabase SQL Editor.
 -- Every table has Row Level Security: a signed-in user can only touch their own rows.
 
 create table public.admins (user_id uuid primary key references auth.users on delete cascade);

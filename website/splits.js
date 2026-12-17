@@ -12,7 +12,7 @@ $('tools').append(
  barbell('Shuffle exercises',()=>{const n=1+Math.floor(Math.random()*6);replacePlan({...plan,days:refill(plan,n)},'Shuffled. Undo brings the old exercises back.')}),
  barbell('Undo',()=>{if(!undo){say('Nothing to undo yet.');return}[plan,undo]=[undo,plan];commit();say('Restored.')}),
  barbell('Copy as text',async()=>{const t=asText();try{await navigator.clipboard.writeText(t);say('Copied.')}catch{$('text').hidden=false;$('text').value=t;$('text').select();say('Select the text below and copy it.')}}));
-const asText=()=>`Forge Gains: ${splitName(plan)}\n`+plan.days.map((d,i)=>`\n${dayLabel(plan,i)}: ${TYPES[d.type].name}\n`+d.items.map(x=>`  ${byId[x.id].name}  ${x.sets} x ${x.reps} ${x.unit}\n`).join('')).join('');
+const asText=()=>`Forge Gainz: ${splitName(plan)}\n`+plan.days.map((d,i)=>`\n${dayLabel(plan,i)}: ${TYPES[d.type].name}\n`+d.items.map(x=>`  ${byId[x.id].name}  ${x.sets} x ${x.reps} ${x.unit}\n`).join('')).join('');
 function move(i,step){const j=i+step;[plan.days[i],plan.days[j]]=[plan.days[j],plan.days[i]];commit()}
 function dayCard(d,i){
  const type=el('select',{'aria-label':`Type of ${dayLabel(plan,i)}`,onchange:ev=>{undo=structuredClone(plan);const t=ev.target.value;plan.days[i]={type:t,items:dayItems({type:t},plan,plan.days.filter((x,k)=>k<i&&x.type===t).length)};commit()}},...Object.entries(TYPES).map(([k,v])=>el('option',{value:k},v.name)));

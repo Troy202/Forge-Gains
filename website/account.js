@@ -20,12 +20,12 @@ function summary(){const log=store.get('fg.log',[]),plans=Object.keys(store.get(
 
 /* ---------- backup ---------- */
 const backupText=()=>JSON.stringify({app:'forge-gains',version:1,saved:new Date().toISOString(),data:snapshot()});
-async function load(text){let file;try{file=JSON.parse(text)}catch{say('backupmsg','That is not a Forge Gains backup.');return}
- if(file?.app!=='forge-gains'){say('backupmsg','That is not a Forge Gains backup.');return}
+async function load(text){let file;try{file=JSON.parse(text)}catch{say('backupmsg','That is not a Forge Gainz backup.');return}
+ if(file?.app!=='forge-gains'){say('backupmsg','That is not a Forge Gainz backup.');return}
  if(!await ask('Replace the routine and settings on this device with the backup? Logged workouts from both are kept.','Replace them'))return;
  say('backupmsg',restore(file.data)?'Backup restored.':'Nothing in that file could be restored.');summary()}
 $('backup').append(
- barbell('Download backup',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),download:'forge-gains-backup.json'});document.body.append(a);a.click();a.remove();say('backupmsg','If no file appeared, use Copy backup instead.')}),
+ barbell('Download backup',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),download:'forge-gainz-backup.json'});document.body.append(a);a.click();a.remove();say('backupmsg','If no file appeared, use Copy backup instead.')}),
  barbell('Copy backup',async()=>{try{await navigator.clipboard.writeText(backupText());say('backupmsg','Copied. Paste it somewhere safe.')}catch{$('paste').value=backupText();$('paste').select();say('backupmsg','Select the text in the box and copy it.')}}),
  barbell('Restore pasted text',()=>load($('paste').value)));
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>2e6){say('backupmsg','That file is too big to be a backup.');return}load(await f.text());$('file').value=''};

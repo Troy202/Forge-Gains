@@ -254,7 +254,7 @@ function apply(a){
    row('Added sugar','As little as you can','No more than 10 g in any one meal'),
    row('Sodium','Under 2,300 mg','Most of it hides in packaged food'),
    row('Caffeine','No more than 400 mg','About two to three 12 oz coffees'),
-   row('Drinks',`About ${t.cups} cups`,'More on hot or hard training days')))),
+   row('Water',`About ${t.cups} cups`,'More on hot or hard training days')))),
   el('details',{},el('summary',{},'Vitamin and mineral targets'),el('div',{class:'vits'},...MICRO.map(k=>el('div',{},el('span',{},LABEL[k][0]),el('b',{},show(t.micro[k],k)))))),
   el('h2',{},'Your week of meals'),
   allergies.length?el('p',{class:'warn'},`Planned without: ${allergies.join(', ')}. Check every label and ask when eating out. Foods you pick yourself are not screened.`):null,

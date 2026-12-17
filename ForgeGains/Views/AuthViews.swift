@@ -104,7 +104,7 @@ struct AuthView: View {
                     .padding()
             }
             .sheet(isPresented: $browsing) { NavigationStack { LibraryView(browseOnly: true) } }
-            .navigationTitle("Forge Gains")
+            .navigationTitle("Forge Gainz")
         }
     }
 

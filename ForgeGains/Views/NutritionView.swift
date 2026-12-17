@@ -145,7 +145,7 @@ struct AddFoodView: View {
         request.setValue("ForgeGains/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
         let (data, _) = try await URLSession.shared.data(for: request)
         guard let product = try JSONDecoder().decode(Response.self, from: data).product else {
-            throw NSError(domain: "Forge Gains", code: 404, userInfo: [NSLocalizedDescriptionKey: "Product not found. Enter it by hand."])
+            throw NSError(domain: "Forge Gainz", code: 404, userInfo: [NSLocalizedDescriptionKey: "Product not found. Enter it by hand."])
         }
         name = "\(product.product_name ?? "Food") (100 g)"
         calories = product.nutriments?.kcal ?? 0

@@ -115,7 +115,7 @@ function renderDay(){
  $('gaps').textContent=MICRO.some(missing)&&today_.items.length?'Some entries, such as scanned or typed foods, do not list every vitamin, so these totals may be low.':'';
  renderWater()}
 function renderWater(){const goal=targets?.cups||8;
- $('oz').textContent=`${today_.glasses*8} oz today${targets?.cups?`, aiming for about ${goal*8} oz of drinks`:''}`;
+ $('oz').textContent=`${today_.glasses*8} oz today${targets?.cups?`, aiming for about ${goal*8} oz of water`:''}`;
  $('glasses').replaceChildren(...[...Array(Math.max(goal,Math.min(24,today_.glasses+1)))].map((_,i)=>el('button',{type:'button',class:'glass','aria-pressed':String(i<today_.glasses),'aria-label':`Set ${i+1} glasses`,onclick:()=>{freshDay();today_.glasses=today_.glasses===i+1?i:i+1;saveDay();renderWater()}})))}
 function initLog(){
  Search.attach($('q'),{list:allFoods,pick:f=>{$('q').value=f.name;choose(f)},find:findFoods,phrases:foodPhrases,small:f=>hidden()?f.cat||'yours':`${Math.round((f.per.kcal||0)*(f.portions[0]?.[1]||100)/100)} cal${f.src==='menu'?`, ${f.year} menu`:''}`,
