@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
 .hero{text-align:center}.hero p{margin-inline:auto;font-size:1.2rem}
-.crest{width:min(560px,100%);height:auto;margin-top:16px}
+.crest{width:min(380px,100%,52vh);height:auto;margin-top:8px}
 .bar{position:relative;height:190px;display:flex;justify-content:center;align-items:center}
 .bar::before{content:"";position:absolute;left:0;right:0;height:12px;border-radius:6px;background:linear-gradient(#eee,#777)}
 .side{position:relative;display:flex;align-items:center;gap:3px;width:42%;height:100%}.side.l{flex-direction:row-reverse}
@@ -19,6 +19,12 @@
 .sign:hover{transform:translateY(-4px) rotate(-.6deg)}
 .sign::before,.sign::after{content:"";position:absolute;top:10px;width:10px;height:10px;border-radius:50%;background:var(--brass)}.sign::before{left:10px}.sign::after{right:10px}
 .sign b{display:block;font:1.6rem var(--display)}
+
+.today{margin-top:28px;margin-bottom:28px;text-align:left}.today h2{text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.tile{display:block;text-decoration:none;background:var(--panel);border:2px solid var(--brass);border-radius:8px;padding:14px 16px}
+.tile:hover{background:var(--iron)}.tile small{display:block;color:var(--dim);font-weight:400}.tile b{display:block;font:1.35rem var(--display);color:var(--brass);margin:2px 0}
+.tile.go{border-color:var(--chalk)}
 </style></head><body>
 <main class="wrap hero">
 <svg class="crest" viewBox="0 0 560 430" role="img" aria-label="Forge Gainz crest: a barbell over an anvil">
@@ -33,6 +39,7 @@
 <h1>Forged one rep at a time</h1>
 <p>Plan your split, learn the lifts and keep track of what you eat. Built for an iPhone app, with tools you can try here today.</p>
 <div class="row center"><a class="bb" href="myplan.html"><span>Find my plan</span></a></div>
+<section class="today" id="today" aria-labelledby="todayh" hidden><h2 id="todayh">Today</h2><div class="tiles" id="tiles"></div></section>
 <div class="bar" aria-hidden="true"><div class="side l" id="L"></div><div class="collar"></div><div class="side" id="R"></div></div>
 <div class="total" id="total" aria-live="polite"></div>
 <div class="row center" id="coins"></div>
@@ -56,4 +63,24 @@ let plates=[45,25];const size={45:165,35:145,25:122,10:94,5:74,2.5:58};
 function draw(){for(const s of ['L','R'])$(s).replaceChildren(...plates.map(p=>{const d=el('div',{class:'pl'});d.style.height=size[p]+'px';return d}));$('total').textContent=(45+2*plates.reduce((a,b)=>a+b,0))+' lb'}
 for(const p of [45,35,25,10,5,2.5])$('coins').append(el('button',{class:'coin','aria-label':`Add ${p} pound plates`,onclick:()=>{if(plates.length<8){plates.push(p);draw()}}},String(p)));
 $('coins').append(barbell('Strip the bar',()=>{plates=[];draw()}));draw();
+
+// Today panel: only reads what is already saved in this browser.
+(()=>{const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0),arr=v=>Array.isArray(v)?v:[],tiles=[];
+ const plan=store.get('fg.current',null),log=arr(store.get('fg.log',[])).filter(s=>s&&/^\d{4}-\d\d-\d\d$/.test(s.date)),runs=arr(store.get('fg.runs',[])).filter(r=>r&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.m>0&&r.s>0);
+ const food=store.get('fg.food.'+new Date().toDateString(),{}),items=arr(food.items),glasses=+food.glasses||0;
+ const d=store.get('fg.diet',null),noNumbers=isMinor()||!!d?.health?.includes?.('eating');
+ const tile=(href,small,big,more,cls)=>tiles.push(el('a',{class:'tile '+(cls||''),href},el('small',{},small),el('b',{},big),more?el('span',{},more):null));
+ const dayOf=(()=>{try{if(!plan||!arr(plan.days).length||typeof plan.start!=='string')return null;const n=plan.days.length;let i;
+  if(plan.mode==='week')i=(new Date().getDay()+6)%7;else{const[y,m,dd]=plan.start.split('-').map(Number),u=x=>Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/864e5,k=Math.round(u(new Date())-Date.UTC(y,m-1,dd)/864e5);i=k<0?0:k%n}
+  const x=plan.days[i];return x&&typeof x.type==='string'?{type:x.type,count:arr(x.items).length}:null}catch{return null}})();
+ const doneToday=log.some(s=>s.date===isoDay());
+ if(dayOf){const rest=dayOf.type==='rest',label=cap(dayOf.type.replace(/[-_]/g,' '));
+  tile('log.html','Today\'s workout',rest?'Rest day':doneToday?label+', done':label,rest?'Recover well. You can still stretch.':doneToday?'Logged. Add more if you like.':dayOf.count+' exercises. Open the log to start.',rest||doneToday?'':'go')}
+ else tile('myplan.html','Start here','Build your plan','Answer a few questions and get a weekly routine.','go');
+ const n=weekStreak([...log.map(s=>s.date),...runs.map(r=>r.date)]);
+ if(n)tile('pr.html','Weekly streak',n+(n>1?' weeks':' week'),n>=4?'That is a real habit.':'Train or run once a week to keep it.');
+ if(items.length||glasses){const kcal=Math.round(sum(items,m=>+m.t?.kcal||0));tile('nutrition.html','Food and water today',noNumbers?glasses+' glasses of water':kcal.toLocaleString('en-US')+' calories',noNumbers?items.length+' foods logged':glasses+' glasses of water, '+items.length+' foods logged')}
+ else if(log.length||runs.length)tile('nutrition.html','Food and water today','Nothing logged yet','Add what you have eaten.');
+ if(runs.length){const r=runs.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];tile('run.html','Latest run',(r.m/1609.344).toFixed(2)+' miles, '+runTime(r.s),niceDay(r.date))}
+ if(tiles.length){$('tiles').replaceChildren(...tiles);$('today').hidden=false;if(dayOf||log.length||runs.length)document.querySelector('.crest').before($('today'))}})();
 </script></body></html>

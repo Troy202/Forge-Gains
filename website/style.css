@@ -56,3 +56,9 @@ body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:9px;height:15px;animation:fall 2s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--brass);color:var(--iron);padding:10px 16px;border-radius:0 0 6px 6px;font-weight:600;text-decoration:none}
+.skip:focus{top:0}
+main:focus{outline:none}
+footer a{display:inline-block;padding:10px 4px}
+@media(pointer:coarse){input,select,.mini{min-height:44px}input[type=checkbox],input[type=radio]{min-height:0}}

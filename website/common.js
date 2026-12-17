@@ -12,6 +12,7 @@ const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{re
 (()=>{const here=(location.pathname.split('/').pop()||'index.html').replace('.html','');
 const cur=PAGES.some(p=>p[0]===here+'.html')?here+'.html':'index.html';
 document.body.prepend(el('div',{class:'wrap'},el('header',{class:'top'},el('a',{class:'mark',href:'index.html'},'Forge Gainz'),el('nav',{},...PAGES.map(([h,t])=>el('a',{href:h,'aria-current':h===cur?'page':false},t))))));
+{const m=document.querySelector('main');if(m){m.id=m.id||'main';m.tabIndex=-1;document.body.prepend(el('a',{class:'skip',href:'#'+m.id},'Skip to content'))}}
 // Phones get a bar along the bottom with the everyday pages, and the rest under More.
 const tabs=[['index.html','Home'],['log.html','Log'],['run.html','Run'],['nutrition.html','Food'],['pr.html','PRs']];
 const sheet=el('div',{class:'moresheet',id:'moresheet',hidden:true},...PAGES.filter(p=>!tabs.some(t=>t[0]===p[0])).map(([h,t])=>el('a',{href:h,'aria-current':h===cur?'page':false},t)));
