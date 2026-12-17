@@ -19,10 +19,3 @@ const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const isTimed=e=>e.category==='cardio'||e.category==='stretching'||/Plank|Hold|Wall Sit/.test(e.name);
 function demo(e){return window.Figures&&Figures.has(e.id)?Figures.make(e.id,e.name+' demonstration'):el('div',{class:'demo none'},'Written steps only for this one.')}
-// The Z in Gainz is drawn backwards wherever the name shows on a page, including text added later.
-(()=>{const name='Forge Gainz',skip='script,style,textarea,option,svg,.gz';
-function flip(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),found=[];for(let t=root.nodeType===3?root:w.nextNode();t;t=w.nextNode()){if(t.data.includes(name)&&!t.parentElement?.closest(skip))found.push(t);if(t===root)break}
- for(const t of found){const parts=t.data.split(name),out=[parts[0]];for(const rest of parts.slice(1))out.push(el('span',{class:'gz'},'Forge Gain',el('span',{class:'z'},'z')),rest);
-  // One wrapper, so flex rows keep the sentence together.
-  t.replaceWith(el('span',{},...out))}}
-flip(document.body);new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.isConnected)flip(n)}).observe(document.body,{childList:true,subtree:true})})();

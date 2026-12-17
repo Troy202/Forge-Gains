@@ -23,7 +23,7 @@
 <svg class="crest" viewBox="0 0 560 430" role="img" aria-label="Forge Gainz crest: a barbell over an anvil">
  <circle cx="280" cy="215" r="206" fill="#17181a" stroke="#c49a45" stroke-width="8"/><circle cx="280" cy="215" r="190" fill="none" stroke="#e9e0cc" stroke-width="2" stroke-dasharray="2 7"/>
  <path id="top" d="M118 215a162 162 0 0 1 324 0" fill="none"/><path id="bot" d="M108 215a172 172 0 0 0 344 0" fill="none"/>
- <text id="crestname" font-family="'Alfa Slab One',Georgia,serif" font-size="44" fill="#e9e0cc" letter-spacing="3"><textPath href="#top" startOffset="50%" text-anchor="middle">FORGE GAINZ</textPath></text>
+ <text font-family="'Alfa Slab One',Georgia,serif" font-size="44" fill="#e9e0cc" letter-spacing="3"><textPath href="#top" startOffset="50%" text-anchor="middle">FORGE GAINZ</textPath></text>
  <text font-family="'Alfa Slab One',Georgia,serif" font-size="22" fill="#c49a45" letter-spacing="3"><textPath href="#bot" startOffset="50%" text-anchor="middle">IRON AND NUTRITION</textPath></text>
  <g fill="#e9e0cc"><rect x="150" y="173" width="260" height="10" rx="4"/></g>
  <g fill="#9e3b2e" stroke="#c49a45" stroke-width="3"><rect x="158" y="138" width="22" height="80" rx="6"/><rect x="183" y="148" width="18" height="60" rx="5"/><rect x="380" y="138" width="22" height="80" rx="6"/><rect x="359" y="148" width="18" height="60" rx="5"/></g>
@@ -51,10 +51,5 @@
 let plates=[45,25];const size={45:165,35:145,25:122,10:94,5:74,2.5:58};
 function draw(){for(const s of ['L','R'])$(s).replaceChildren(...plates.map(p=>{const d=el('div',{class:'pl'});d.style.height=size[p]+'px';return d}));$('total').textContent=(45+2*plates.reduce((a,b)=>a+b,0))+' lb'}
 for(const p of [45,35,25,10,5,2.5])$('coins').append(el('button',{class:'coin','aria-label':`Add ${p} pound plates`,onclick:()=>{if(plates.length<8){plates.push(p);draw()}}},String(p)));
-// Turn the crest's Z around: hide the letter on the curve and draw a mirrored one in the same spot.
-document.fonts.ready.then(()=>{const t=$('crestname'),i=t.getNumberOfChars()-1,a=t.getStartPositionOfChar(i),b=t.getEndPositionOfChar(i),path=t.firstElementChild,all=path.textContent;
- const z=t.cloneNode(false);z.removeAttribute('id');z.removeAttribute('letter-spacing');z.setAttribute('text-anchor','middle');z.textContent='Z';
- z.setAttribute('transform',`translate(${(a.x+b.x)/2} ${(a.y+b.y)/2}) rotate(${t.getRotationOfChar(i)}) scale(-1 1)`);
- const hide=document.createElementNS('http://www.w3.org/2000/svg','tspan');hide.textContent='Z';hide.setAttribute('fill','transparent');path.replaceChildren(all.slice(0,-1),hide);t.after(z)});
 $('coins').append(barbell('Strip the bar',()=>{plates=[];draw()}));draw();
 </script></body></html>

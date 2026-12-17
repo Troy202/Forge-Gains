@@ -40,5 +40,3 @@ dialog::backdrop{background:#000b}
 .suggest small{color:var(--dim);white-space:nowrap}.suggest [aria-selected=true] small,.suggest [role=option]:hover small{color:var(--chalk)}
 footer p{margin-inline:auto}
 @media(max-width:560px){header.top nav a{padding:4px 8px;font-size:.95rem}}
-
-.z{display:inline-block;transform:scaleX(-1)}
