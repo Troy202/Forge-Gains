@@ -114,8 +114,19 @@ async function crewList(){const seq=++crewsSeq,box=$('clist');
   else tools.append(el('button',{type:'button',class:'mini',onclick:async()=>{if(!await ask(`Leave ${c.name}?`,'Leave'))return;try{await rpc('leave_crew',{p_crew:c.id});crewList()}catch(e){say('cmsg',errText(e))}}},'Leave'));
   cards.push(el('article',{class:'crewcard'},el('h3',{},c.name,el('small',{style:'font-weight:400'},`  ${c.members} member${c.members===1?'':'s'}`)),
    c.is_owner&&c.code?el('p',{},'Invite code: ',el('span',{class:'code'},c.code),el('span',{class:'note'},'  Share it only with people you trust.')):null,
+   c.max_members===2?await partnerStrip(c):null,
    rows.length?race:el('p',{},'Nobody has posted yet.'),tools))}
  box.replaceChildren(...cards)}
+// Partner crews: a 14-day strip of the days each of you trained, and a button to stamp today.
+async function partnerStrip(c){let rows=[];try{rows=await rpc('crew_days_board',{p_crew:c.id})||[]}catch{}
+ const days=Array.from({length:14},(_,k)=>{const d=new Date();d.setDate(d.getDate()-13+k);return isoDay(d)}),nicks=[...new Set(rows.map(r=>r.nick))];
+ let me=rows.find(r=>r.is_me)?.nick||store.get('fg.nick','You');if(!nicks.includes(me))nicks.unshift(me);
+ const wrap=el('div',{class:'pair',role:'group','aria-label':'Days you each trained in the last 14 days'});
+ for(const n of nicks.slice(0,2)){wrap.append(el('b',{},n));for(const d of days)wrap.append(el('i',{class:rows.some(r=>r.nick===n&&String(r.day).slice(0,10)===d)?'on':'','aria-label':`${n}, ${niceDay(d)}: ${rows.some(r=>r.nick===n&&String(r.day).slice(0,10)===d)?'trained':'no check-in'}`}))}
+ const both=days.filter(d=>nicks.length>1&&nicks.slice(0,2).every(n=>rows.some(r=>r.nick===n&&String(r.day).slice(0,10)===d))).length;
+ wrap.append(el('small',{},c.members<2?'Waiting for your partner. Share the invite code.':`${both} day${both===1?'':'s'} you both trained in the last 14.`));
+ const stamp=el('button',{type:'button',class:'mini',onclick:async()=>{try{await rpc('post_crew_day',{p_crew:c.id,p_day:isoDay()});say('cmsg','Checked in for today.');celebrate();crewList()}catch(e){say('cmsg',errText(e))}}},'I trained today');
+ return el('div',{},wrap,stamp)}
 function crewSetup(){
  if(minor){say('cstate','Crews are for adults, so they are switched off on this device. The Daily Hammer is for everyone.');return}
  if(!online()){say('cstate','Crews need the account service, which is not switched on for this site yet.');return}
@@ -123,7 +134,7 @@ function crewSetup(){
  $('cwrap').hidden=false;const born=store.get('fg.birthyear','');for(const id of['cborn','cjborn'])$(id).value=born;for(const id of['cnick','cjnick'])$(id).value=store.get('fg.nick','');
  const bad=(born,nick)=>!(+born&&new Date().getFullYear()-born>=19)?'Crews are for adults, 19 and over.':(nick.trim().length<2||PRIVATE.test(nick))?'Use a nickname of 2 to 20 characters with no email, link or phone number.':'';
  $('cnew').onsubmit=async e=>{e.preventDefault();const name=$('cname').value.trim(),nick=$('cnick').value.trim(),born=+$('cborn').value,b=bad(born,nick);if(b||name.length<3||PRIVATE.test(name)){say('cmsg',b||'Use a crew name of 3 to 30 characters with no email, link or phone number.');return}
-  try{await rpc('create_crew',{p_name:name,p_nick:nick,p_birth_year:born});store.set('fg.birthyear',born);store.set('fg.nick',nick);$('cname').value='';say('cmsg','Crew started. Your invite code is on the crew card.');celebrate();crewList()}catch(err){say('cmsg',errText(err))}};
+  try{await rpc('create_crew',{p_name:name,p_nick:nick,p_birth_year:born,p_partner:$('cpair').checked});store.set('fg.birthyear',born);store.set('fg.nick',nick);$('cname').value='';say('cmsg','Crew started. Your invite code is on the crew card.');celebrate();crewList()}catch(err){say('cmsg',errText(err))}};
  $('cjoin').onsubmit=async e=>{e.preventDefault();const code=$('ccode').value.trim().toUpperCase(),nick=$('cjnick').value.trim(),born=+$('cjborn').value,b=bad(born,nick);if(b){say('cmsg',b);return}
   if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){say('cmsg','Codes are 8 letters and numbers.');return}
   try{const id=await rpc('join_crew',{p_code:code,p_nick:nick,p_birth_year:born});if(!id){say('cmsg','No crew has that code. Check it with whoever invited you.');return}

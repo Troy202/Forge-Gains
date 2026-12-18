@@ -30,6 +30,7 @@
 .panel{background:var(--panel);border:3px solid var(--brass);border-radius:10px;padding:14px 18px;margin-block:16px}
 .lb{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.lb li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--iron);border-radius:8px;padding:6px 12px;overflow-wrap:anywhere}.lb .n{font:1.3rem var(--display);color:var(--brass)}
 .lb li.none{display:block;text-align:center}
+.pair{display:grid;grid-template-columns:auto repeat(14,1fr);gap:3px 2px;align-items:center;margin:10px 0;font-size:.85rem}.pair b{font-weight:600;padding-right:8px;overflow:hidden;text-overflow:ellipsis}.pair i{display:block;height:18px;border:1.5px solid #8886;border-radius:3px}.pair i.on{background:var(--brass);border-color:var(--brass)}.pair small{grid-column:1/-1;color:var(--dim)}
 .crewcard{border:3px solid var(--brass);border-radius:10px;padding:12px 16px;margin-block:12px;background:var(--panel)}.crewcard h3{margin-top:0}
 .race{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.race li{display:grid;gap:2px}.race .top{display:flex;justify-content:space-between;gap:10px}
 .race .track{height:20px;background:var(--iron);border-radius:10px;overflow:hidden;position:relative}.race .fill{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--oxblood) 0 12px,#b4503f 12px 24px);width:0;transition:width .6s}
@@ -84,10 +85,10 @@
  <p class="note" id="pnote"></p></section>
 
 <section class="panel" id="crews" aria-labelledby="ch"><h2 id="ch">Crews</h2>
- <p>A crew is a small group you invite. Each week everyone posts the weight they moved and you race. Crews are for adults, with up to 12 people each.</p>
+ <p>A crew is a small group you invite. Each week everyone posts the weight they moved and you race. Crews are for adults, with up to 12 people each, or just two for a training partner.</p>
  <p class="note" id="cstate"></p>
  <div id="cwrap" hidden>
-  <div class="grid2"><form id="cnew"><h3>Start a crew</h3><label>Crew name <input id="cname" maxlength="30" required></label><label>Your nickname <input id="cnick" maxlength="20" required autocomplete="nickname"></label><label>Birth year <input id="cborn" type="number" min="1900" max="2100" required inputmode="numeric"></label><button type="submit" class="bb"><span>Start it</span></button></form>
+  <div class="grid2"><form id="cnew"><h3>Start a crew</h3><label>Crew name <input id="cname" maxlength="30" required></label><label>Your nickname <input id="cnick" maxlength="20" required autocomplete="nickname"></label><label>Birth year <input id="cborn" type="number" min="1900" max="2100" required inputmode="numeric"></label><label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input id="cpair" type="checkbox" style="min-height:0"> Training partner crew (just two people)</label><button type="submit" class="bb"><span>Start it</span></button></form>
   <form id="cjoin"><h3>Join with a code</h3><label>Invite code <input id="ccode" maxlength="8" required autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label>Your nickname <input id="cjnick" maxlength="20" required autocomplete="nickname"></label><label>Birth year <input id="cjborn" type="number" min="1900" max="2100" required inputmode="numeric"></label><button type="submit" class="bb"><span>Join</span></button></form></div>
   <p class="say" id="cmsg" role="status"></p>
   <div class="row" style="justify-content:flex-start"><button type="button" class="mini" id="wthis" aria-pressed="true">This week</button><button type="button" class="mini" id="wlast" aria-pressed="false">Last week</button></div>

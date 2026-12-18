@@ -1,5 +1,5 @@
 // Account page: file backup (works now) and sign-in with sync (needs config.js filled in).
-const KEYS=['fg.current','fg.plans','fg.profile','fg.avoid','fg.log','fg.unit','fg.rest','fg.warmup','fg.shared','fg.prs','fg.runs','fg.board','fg.nick','fg.rununit','fg.rungoal'];
+const KEYS=['fg.current','fg.plans','fg.profile','fg.avoid','fg.log','fg.unit','fg.rest','fg.warmup','fg.shared','fg.prs','fg.runs','fg.board','fg.nick','fg.rununit','fg.rungoal','fg.goals','fg.body','fg.book','fg.mealtpl','fg.notes','fg.theme','fg.mode','fg.sfx','fg.face','fg.water','fg.season'];
 const say=(id,t)=>{$(id).textContent=t};
 
 /* ---------- collecting and restoring ---------- */
@@ -10,10 +10,21 @@ const okSession=s=>isObject(s)&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&typeof s.day==
 const CHECK={'fg.current':okPlan,'fg.plans':v=>isObject(v)&&Object.values(v).every(okPlan),'fg.profile':isObject,'fg.avoid':v=>Array.isArray(v)&&v.every(x=>typeof x==='string'),
  'fg.shared':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.title==='string'&&isObject(x.plan)),'fg.log':v=>Array.isArray(v)&&v.every(okSession),'fg.unit':v=>v==='lb'||v==='kg','fg.rest':v=>v>=30&&v<=300,
  'fg.prs':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.lift==='string'&&x.w>=0),'fg.runs':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&x.m>0&&x.s>0),'fg.board':v=>Array.isArray(v)&&v.every(x=>isObject(x)&&typeof x.author==='string'),'fg.nick':v=>typeof v==='string'&&v.length<=24,'fg.rununit':v=>v==='mi'||v==='km','fg.rungoal':v=>v>=1&&v<=5,'fg.warmup':isObject};
+ const isoD=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x);
+Object.assign(CHECK,{'fg.goals':v=>isObject(v)&&(+v.sessions||0)>=0&&(+v.sessions||0)<=7&&(+v.runs||0)>=0&&(+v.runs||0)<=7,
+ 'fg.body':v=>Array.isArray(v)&&v.length<=800&&v.every(x=>isObject(x)&&isoD(x.date)),
+ 'fg.book':v=>Array.isArray(v)&&v.length<=500&&v.every(x=>isObject(x)&&typeof x.id==='string'&&isoD(x.date)&&typeof x.text==='string'&&x.text.length<=1000),
+ 'fg.mealtpl':v=>Array.isArray(v)&&v.length<=20&&v.every(x=>isObject(x)&&typeof x.id==='string'&&typeof x.name==='string'&&Array.isArray(x.items)&&x.items.length<=12),
+ 'fg.notes':v=>isObject(v)&&Object.keys(v).length<=800&&Object.keys(v).every(isoD),
+ 'fg.theme':v=>isObject(v)&&/^#[0-9a-f]{6}$/i.test(v.a||'')&&/^#[0-9a-f]{6}$/i.test(v.o||''),'fg.mode':v=>['dark','light','auto'].includes(v),
+ 'fg.sfx':v=>typeof v==='string'&&v.length<=20,'fg.face':v=>typeof v==='string'&&v.length<=20,
+ 'fg.water':v=>isObject(v)&&(+v.every||0)>=1&&(+v.every||0)<=6,'fg.season':v=>isObject(v)&&typeof v.id==='string'});
 /* Replace what's here with a saved copy. Workouts from both are kept. */
 function restore(data){if(!isObject(data))return 0;let n=0;
  for(const k of KEYS){if(!(k in data)||!CHECK[k](data[k]))continue;let v=data[k];
   if(k==='fg.prs'||k==='fg.runs'){const key=x=>k==='fg.runs'?x.id:`${x.lift}${x.date}${x.w}${x.reps}`;v=[...new Map([...store.get(k,[]),...v].map(x=>[key(x),x])).values()]}
+  if(k==='fg.body'||k==='fg.book'||k==='fg.mealtpl'){const key=x=>k==='fg.body'?x.date:x.id;v=[...new Map([...store.get(k,[]),...v].map(x=>[key(x),x])).values()].slice(k==='fg.body'?-800:k==='fg.book'?-500:-20)}
+  if(k==='fg.notes'){v={...store.get(k,{}),...v}}
   if(k==='fg.log'){const byKey=new Map([...store.get(k,[]),...v].filter(okSession).map(s=>[s.date+s.day,s]));v=[...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date)).slice(-600)}
   if(store.set(k,v))n++}
  return n}

@@ -74,6 +74,7 @@ create table public.crews (
   owner_id uuid not null references auth.users on delete cascade,
   name text not null check (char_length(btrim(name)) between 3 and 30),
   code text not null unique check (code ~ '^[A-HJ-NP-Z2-9]{8}$'),
+  max_members int not null default 12 check (max_members in (2, 12)),
   created_at timestamptz not null default now(),
   constraint crew_no_contacts check (name !~* '(https?://|www\.|[^\s]+@[^\s]+\.[a-z]{2,}|[0-9][0-9 ().-]{8,}[0-9])')
 );
@@ -95,13 +96,22 @@ create table public.crew_weeks (
   primary key (crew_id, user_id, week),
   foreign key (crew_id, user_id) references public.crew_members on delete cascade
 );
+-- Training partners: a crew of two can stamp the days they trained. Only the day and the member are stored.
+create table public.crew_days (
+  crew_id uuid not null,
+  user_id uuid not null,
+  day date not null,
+  primary key (crew_id, user_id, day),
+  foreign key (crew_id, user_id) references public.crew_members on delete cascade
+);
 -- Wrong join codes are counted so codes cannot be guessed.
 create table public.crew_fails (user_id uuid not null, at timestamptz not null default now());
 alter table public.crews enable row level security;
 alter table public.crew_members enable row level security;
 alter table public.crew_weeks enable row level security;
 alter table public.crew_fails enable row level security;
-revoke all on public.crews, public.crew_members, public.crew_weeks, public.crew_fails from anon, authenticated;
+alter table public.crew_days enable row level security;
+revoke all on public.crews, public.crew_members, public.crew_weeks, public.crew_fails, public.crew_days from anon, authenticated;
 
 create function public.crew_adult(p_birth_year int) returns void language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -109,7 +119,7 @@ begin
   if p_birth_year is null or extract(year from now())::int - p_birth_year < 19 then raise exception 'crews are for adults'; end if;
 end $$;
 
-create function public.create_crew(p_name text, p_nick text, p_birth_year int) returns text
+create function public.create_crew(p_name text, p_nick text, p_birth_year int, p_partner boolean default false) returns text
 language plpgsql security definer set search_path = '' as $$
 declare c text; i int := 0; cid uuid;
 begin
@@ -120,7 +130,7 @@ begin
     exit when not exists (select 1 from public.crews where code = c);
     i := i + 1; if i > 20 then raise exception 'try again'; end if;
   end loop;
-  insert into public.crews (owner_id, name, code) values (auth.uid(), btrim(p_name), c) returning id into cid;
+  insert into public.crews (owner_id, name, code, max_members) values (auth.uid(), btrim(p_name), c, case when coalesce(p_partner, false) then 2 else 12 end) returning id into cid;
   insert into public.crew_members (crew_id, user_id, nick) values (cid, auth.uid(), btrim(p_nick));
   return c;
 end $$;
@@ -140,7 +150,7 @@ begin
   if (select count(*) from public.crew_members where user_id = auth.uid()) >= 3 and not exists (select 1 from public.crew_members where crew_id = cid and user_id = auth.uid()) then
     raise exception 'you can be in 3 crews';
   end if;
-  if (select count(*) from public.crew_members where crew_id = cid) >= 12 and not exists (select 1 from public.crew_members where crew_id = cid and user_id = auth.uid()) then
+  if (select count(*) from public.crew_members where crew_id = cid) >= (select max_members from public.crews where id = cid) and not exists (select 1 from public.crew_members where crew_id = cid and user_id = auth.uid()) then
     raise exception 'that crew is full';
   end if;
   insert into public.crew_members (crew_id, user_id, nick) values (cid, auth.uid(), btrim(p_nick))
@@ -149,12 +159,12 @@ begin
 end $$;
 
 -- The code is shown only to the owner.
-create function public.my_crews() returns table (id uuid, name text, code text, is_owner boolean, members bigint)
+create function public.my_crews() returns table (id uuid, name text, code text, is_owner boolean, members bigint, max_members int)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if auth.uid() is null or not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
   return query select c.id, c.name, case when c.owner_id = auth.uid() then c.code end, c.owner_id = auth.uid(),
-      (select count(*) from public.crew_members m2 where m2.crew_id = c.id)
+      (select count(*) from public.crew_members m2 where m2.crew_id = c.id), c.max_members
     from public.crews c join public.crew_members m on m.crew_id = c.id and m.user_id = auth.uid() order by c.created_at;
 end $$;
 
@@ -212,9 +222,28 @@ begin
   return c;
 end $$;
 
+-- Partner check-ins: stamp a day you trained (today or yesterday only), and read both partners' last 14 days.
+create function public.post_crew_day(p_crew uuid, p_day date) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
+  if p_day is null or p_day > current_date + 1 or p_day < current_date - 1 then raise exception 'check the day'; end if;
+  if not exists (select 1 from public.crew_members where crew_id = p_crew and user_id = auth.uid()) then raise exception 'not in this crew' using errcode = '42501'; end if;
+  delete from public.crew_days where day < current_date - 60;
+  insert into public.crew_days (crew_id, user_id, day) values (p_crew, auth.uid(), p_day) on conflict do nothing;
+end $$;
+create function public.crew_days_board(p_crew uuid) returns table (nick text, day date, is_me boolean)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
+  if not exists (select 1 from public.crew_members where crew_id = p_crew and user_id = auth.uid()) then raise exception 'not in this crew' using errcode = '42501'; end if;
+  return query select m.nick, d.day, d.user_id = auth.uid() from public.crew_days d join public.crew_members m on m.crew_id = d.crew_id and m.user_id = d.user_id
+    where d.crew_id = p_crew and d.day >= current_date - 13 order by d.day;
+end $$;
+
 revoke execute on function public.post_daily_score(int,text,date,text,int), public.hide_daily_score(), public.admin_reported_daily(), public.admin_review_daily(uuid,boolean),
-  public.crew_adult(int), public.create_crew(text,text,int), public.join_crew(text,text,int), public.my_crews(), public.crew_board(uuid,date),
+  public.crew_adult(int), public.create_crew(text,text,int,boolean), public.join_crew(text,text,int), public.my_crews(), public.crew_board(uuid,date), public.post_crew_day(uuid,date), public.crew_days_board(uuid),
   public.post_crew_week(uuid,date,int,int), public.leave_crew(uuid), public.remove_crew_member(uuid,text), public.delete_crew(uuid), public.new_crew_code(uuid) from public, anon;
 grant execute on function public.post_daily_score(int,text,date,text,int), public.admin_reported_daily(), public.admin_review_daily(uuid,boolean),
-  public.create_crew(text,text,int), public.join_crew(text,text,int), public.my_crews(), public.crew_board(uuid,date),
+  public.create_crew(text,text,int,boolean), public.join_crew(text,text,int), public.my_crews(), public.crew_board(uuid,date), public.post_crew_day(uuid,date), public.crew_days_board(uuid),
   public.post_crew_week(uuid,date,int,int), public.leave_crew(uuid), public.remove_crew_member(uuid,text), public.delete_crew(uuid), public.new_crew_code(uuid) to authenticated;
