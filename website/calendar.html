@@ -64,6 +64,7 @@ textarea{width:100%;min-height:76px;font:1rem var(--body);background:var(--iron)
  #printcard,#printcard *{visibility:visible}
  #printcard{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;box-shadow:none;background:#fff;border-color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #printcard th{background:#ddd!important}
+ #printcard .wk{width:100%;border-collapse:collapse}#printcard .wk td,#printcard .wk th{border:1px solid #000;padding:8px;vertical-align:top;color:#000}
 }
 </style></head><body>
 <main class="wrap">
@@ -90,9 +91,9 @@ textarea{width:100%;min-height:76px;font:1rem var(--body);background:var(--iron)
   <div class="row"><label>Length (minutes) <input type="number" id="icslen" min="15" max="240" step="5" value="60"></label><label>Reminder <select id="icsrem"><option value="30">30 minutes before</option><option value="60">1 hour before</option><option value="0">None</option></select></label></div>
   <div class="row"><button type="button" class="bb" id="icsgo"><span>Download .ics</span></button></div><p id="icsmsg" role="status" class="src"></p>
  </section>
- <section class="card" aria-labelledby="prh"><h3 id="prh">Print a gym card</h3>
+ <section class="card" aria-labelledby="prh"><h3 id="prh">Print a gym card or week planner</h3>
   <p>A pencil-and-paper version of a workout, with last time's numbers on it. Good for gyms where phones are not welcome.</p>
-  <div class="row"><label>Workout <select id="prday"></select></label><button type="button" class="bb" id="prgo"><span>Print it</span></button></div>
+  <div class="row"><label>Print <select id="prkind"><option value="card">Gym card</option><option value="week">Week planner</option></select></label><label id="prdaylab">Workout <select id="prday"></select></label><button type="button" class="bb" id="prgo"><span>Print it</span></button></div>
   <div id="printcard" aria-label="Gym card preview"></div>
  </section>
 </div>

@@ -83,6 +83,7 @@ function schedule(mode,o={}){const s=[],add=(name,secs,round,kind)=>{if(secs>0)s
  add('Get ready',clamp(o.ready??10,0,60),0,'ready');
  if(mode==='emom'){const n=clamp(o.rounds||10,1,90),every=clamp(o.every||60,15,300);for(let i=1;i<=n;i++)add('Go',every,i,'work')}
  else if(mode==='amrap')add('Work',clamp(o.minutes||10,1,90)*60,1,'work');
+ else if(mode==='runwalk'){const n=clamp(o.rounds||8,1,30),r=clamp(o.run||60,15,3600),w=clamp(o.walk??90,0,900);for(let k=1;k<=n;k++){add('Run',r,k,'work');if(w&&k<n)add('Walk',w,k,'rest')}}
  else{const n=clamp(o.rounds||(mode==='tabata'?8:5),1,60),w=clamp(o.work||(mode==='tabata'?20:40),5,600),r=clamp(o.rest??(mode==='tabata'?10:20),0,600);
   for(let i=1;i<=n;i++){add('Work',w,i,'work');if(r&&i<n)add('Rest',r,i,'rest')}}
  return s}

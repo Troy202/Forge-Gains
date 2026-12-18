@@ -104,7 +104,7 @@ function meter(k,had,goal,isMax){const over=isMax&&had>goal;
 function renderDay(){
  const sum=k=>today_.items.reduce((s,m)=>s+(+m.t[k]||0),0),missing=k=>today_.items.some(m=>!Number.isFinite(m.t[k]));
  $('ticket').replaceChildren(...MEALS.flatMap(meal=>{const items=today_.items.filter(m=>(MEALS.includes(m.meal)?m.meal:MEALS[3])===meal);if(!items.length)return[];
-  return[el('h3',{},meal),...items.map(m=>el('div',{class:'line'},el('span',{},m.n,m.amount?el('small',{},m.amount):null),el('span',{class:'dots'}),hidden()||!Number.isFinite(m.t.kcal)?null:el('span',{},Math.round(m.t.kcal)+' cal'),
+  const mp=items.reduce((s,m)=>s+(+m.t.p||0),0);return[el('h3',{},meal,hidden()||!mp?null:el('small',{class:'mp'},` ${Math.round(mp)} g protein`)),...items.map(m=>el('div',{class:'line'},el('span',{},m.n,m.amount?el('small',{},m.amount):null),el('span',{class:'dots'}),hidden()||!Number.isFinite(m.t.kcal)?null:el('span',{},Math.round(m.t.kcal)+' cal'),
     el('button',{type:'button',class:'mini','aria-label':'Remove '+m.n,onclick:()=>{today_.items.splice(today_.items.indexOf(m),1);saveDay();renderDay()}},'Remove')))]}));
  if(!today_.items.length)$('ticket').append(el('p',{},'Nothing logged yet today. Search for a food or drink, or scan a barcode.'));
  const big=hidden()?[]:['kcal','p','c','f'];
@@ -112,11 +112,28 @@ function renderDay(){
  const watch=hidden()?['caf','na']:['sugar','fiber','sat','na','caf'];
  $('watch').replaceChildren(...watch.map(k=>{const goal=k==='fiber'?targets?.fiber:limits[k];return goal?meter(k,sum(k),goal,k!=='fiber'):el('div',{class:'meter'},el('span',{},LABEL[k][0]),el('b',{},show(sum(k),k)))}));
  $('micro').replaceChildren(...MICRO.map(k=>{const goal=targets?.micro?.[k];return goal?meter(k,sum(k),goal):el('div',{class:'meter'},el('span',{},LABEL[k][0]),el('b',{},show(sum(k),k)))}));
+ $('pnote')&&($('pnote').textContent=!hidden()&&targets?.p&&today_.items.length?`Protein works best spread out. About ${Math.round(targets.p/3)} g at each main meal gets you to ${Math.round(targets.p)} g.`:'');
  $('gaps').textContent=MICRO.some(missing)&&today_.items.length?'Some entries, such as scanned or typed foods, do not list every vitamin, so these totals may be low.':'';
  renderWater()}
 function renderWater(){const goal=targets?.cups||8;
  $('oz').textContent=`${today_.glasses*8} oz today${targets?.cups?`, aiming for about ${goal*8} oz of water`:''}`;
  $('glasses').replaceChildren(...[...Array(Math.max(goal,Math.min(24,today_.glasses+1)))].map((_,i)=>el('button',{type:'button',class:'glass','aria-pressed':String(i<today_.glasses),'aria-label':`Set ${i+1} glasses`,onclick:()=>{freshDay();today_.glasses=today_.glasses===i+1?i:i+1;saveDay();renderWater()}})))}
+
+/* ---------- saved meals ---------- */
+const tplRead=()=>{const v=store.get('fg.mealtpl',[]);return(Array.isArray(v)?v:[]).filter(t=>t&&typeof t.name==='string'&&Array.isArray(t.items)&&t.items.length)};
+function renderTpl(){const list=tplRead();$('tplmeal').replaceChildren(...MEALS.map(m=>el('option',{value:m},m)));
+ $('tpls').replaceChildren(...list.map(t=>{const kcal=Math.round(t.items.reduce((s,m)=>s+(+m.t?.kcal||0),0));
+  return el('div',{class:'line'},el('button',{type:'button',class:'mini go',onclick:()=>{freshDay();const meal=mealNow();for(const m of t.items)today_.items.push({...structuredClone(m),meal});saveDay();renderDay();$('tplmsg').textContent=`Added ${t.name}: ${t.items.length} item${t.items.length>1?'s':''}.`}},'Add '+t.name),
+   el('span',{class:'dots'}),hidden()||!kcal?null:el('span',{},kcal+' cal'),
+   el('button',{type:'button',class:'mini','aria-label':'Delete meal '+t.name,onclick:async()=>{if(await ask('Delete the saved meal "'+t.name+'"?','Delete')){store.set('fg.mealtpl',tplRead().filter(x=>x.id!==t.id));renderTpl()}}},'Delete'))}));
+ if(!list.length)$('tpls').replaceChildren(el('p',{},'No saved meals yet. Log a meal, then save it here.'))}
+$('tplsave').onclick=()=>{freshDay();const meal=$('tplmeal').value,items=today_.items.filter(m=>(MEALS.includes(m.meal)?m.meal:MEALS[3])===meal),name=$('tplname').value.replace(/[<>]/g,'').trim().slice(0,30);
+ if(!items.length){$('tplmsg').textContent=`Nothing is logged under ${meal} yet.`;return}
+ if(!name){$('tplmsg').textContent='Give the meal a name first.';$('tplname').focus();return}
+ const all=tplRead();if(all.length>=20){$('tplmsg').textContent='You have 20 saved meals. Delete one to make room.';return}
+ if(!store.set('fg.mealtpl',[...all,{id:Date.now().toString(36),name,items:items.slice(0,12).map(({n,amount,g,t,src})=>({n,amount,g,t,src}))}])){$('tplmsg').textContent='This browser would not save it.';return}
+ $('tplname').value='';$('tplmsg').textContent=`Saved ${name}.`;renderTpl()};
+renderTpl();
 function initLog(){
  Search.attach($('q'),{list:allFoods,pick:f=>{$('q').value=f.name;choose(f)},find:findFoods,phrases:foodPhrases,small:f=>hidden()?f.cat||'yours':`${Math.round((f.per.kcal||0)*(f.portions[0]?.[1]||100)/100)} cal${f.src==='menu'?`, ${f.year} menu`:''}`,
   head:q=>{const t=tokens(q).join(' '),s=spell(q);return s!==t&&!matches(tokens(q),allFoods()).length?`Showing results for “${s}”`:'Foods and drinks'},none:'Nothing matches. Add it yourself below.',more:'matches. Type more to narrow them.'});

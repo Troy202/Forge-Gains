@@ -51,6 +51,7 @@ summary{cursor:pointer;padding-block:8px}
 .weighbox{background:var(--panel);border-radius:10px;padding:4px 16px 12px;margin-bottom:20px}.weighbox[hidden]{display:none}.weighbox h2{margin-top:10px}
 #weighchart svg{width:100%;max-width:640px;height:auto}#weighchart text{fill:var(--dim);font:11px var(--body)}
 .check{flex-direction:row;align-items:center;gap:8px}
+.mp{font:400 .85rem var(--body);color:var(--dim);margin-left:6px}
 </style></head><body>
 <main class="wrap">
 <h1>Nutrition</h1>
@@ -81,7 +82,7 @@ summary{cursor:pointer;padding-block:8px}
   </details>
  </div>
  <div class="paper"><h2>Today's ticket</h2><p id="note" role="status"></p><div id="ticket"></div>
-  <div class="meters" id="totals"></div><div class="meters" id="watch"></div>
+  <div class="meters" id="totals"></div><p id="pnote" class="src"></p><div class="meters" id="watch"></div>
   <details><summary>Vitamins and minerals</summary><div class="meters" id="micro"></div><p class="src" id="gaps"></p></details>
  </div>
 </div>
@@ -89,6 +90,10 @@ summary{cursor:pointer;padding-block:8px}
  <div class="paper"><h2>Quick add</h2>
   <p><button type="button" class="mini go" id="yesterday" hidden>Copy yesterday's food</button></p>
   <p id="noquick">Food you log shows up here, so you can add it again in one tap.</p>
+  <h3 id="tplhead">My meals</h3>
+  <p class="src">Save a meal you eat often, then add all of it in one tap.</p>
+  <div class="row"><label>From <select id="tplmeal"></select></label><label>Name <input id="tplname" maxlength="30" autocomplete="off" placeholder="Usual breakfast"></label><button type="button" class="mini go" id="tplsave">Save these as a meal</button></div>
+  <p id="tplmsg" role="status"></p><div id="tpls"></div>
   <h3 id="favhead" hidden>Favorites</h3><div id="favs"></div>
   <h3 id="recenthead" hidden>Recent</h3><div id="recent"></div>
  </div>

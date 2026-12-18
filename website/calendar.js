@@ -120,6 +120,16 @@ if(plan){const train=plan.days.map((d,i)=>[d,i]).filter(([d])=>d.type!=='rest');
  $('prday').replaceChildren(...train.map(([d,i])=>el('option',{value:i},`${dayLabel(plan,i)}: ${TYPES[d.type]?.name||d.type}`)));
  const now=dayIndexOn(plan),pick=train.find(([,i])=>i>=now)||train[0];if(pick)$('prday').value=String(pick[1]);
  $('prday').onchange=()=>card(+$('prday').value);if(pick)card(pick[1]);else card(0)}else{$('prday').disabled=true;$('prgo').disabled=true;card(0)}
+/* ---------- week planner ---------- */
+function planner(){const box=$('printcard'),ws=I.weekStart(I.iso(new Date())),g=store.get('fg.goals',null);
+ const days=Array.from({length:7},(_,k)=>I.addDays(ws,k));
+ const rows=days.map(d=>{const p=planOn(d),sd=p&&plan?sessionDay(plan,p.i):null,ex=sd&&!p.rest?(sd.items||[]).filter(x=>byId[x.id]).map(x=>byId[x.id].name.replace(/ - .*$/,'')).slice(0,6).join(', '):'';
+  return el('tr',{},el('td',{},el('b',{},new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'})),el('br'),niceDay(d).replace(/, \d{4}$/,'')),el('td',{},p?(p.rest?'Rest day. Stretch or walk.':p.name+(ex?': '+ex:'')):'Free day'),el('td',{},'\u00a0'),el('td',{},'Water: \u25a1 \u25a1 \u25a1 \u25a1 \u25a1 \u25a1 \u25a1 \u25a1'))});
+ box.replaceChildren(el('h4',{},'Forge Gainz week planner'),el('p',{class:'when'},`Week of ${niceDay(ws)}.`+(g&&(+g.sessions||+g.runs)?` Goal: ${[+g.sessions?g.sessions+' workouts':'',+g.runs?g.runs+' runs':''].filter(Boolean).join(' and ')}.`:' Goal: ____________________')),
+  el('table',{class:'wk'},el('thead',{},el('tr',{},el('th',{},'Day'),el('th',{},'Plan'),el('th',{},'Done / how it went'),el('th',{},'Water'))),el('tbody',{},...rows)),
+  el('p',{class:'last'},'This week I will: ____________________________________________'),el('p',{class:'last'},'Notes: ____________________________________________'))}
+const kindSwap=()=>{const wk=$('prkind').value==='week';$('prdaylab').style.display=wk?'none':'';if(wk)planner();else card(+$('prday').value||0)};
+$('prkind').onchange=kindSwap;
 $('prgo').onclick=()=>window.print();
 
 draw(0);

@@ -84,10 +84,12 @@ function warm(){const w=val('ww'),bar=unit==='kg'?20:45,body=$('wtab').tBodies[0
 $('ww').oninput=warm;
 
 /* ---------- interval timer ---------- */
+const LADDER=[[60,90,8,'Run 1 minute, walk 90 seconds, 8 times.'],[90,120,6,'Run 90 seconds, walk 2 minutes, 6 times.'],[180,90,5,'Run 3 minutes, walk 90 seconds, 5 times.'],[300,120,3,'Run 5 minutes, walk 2 minutes, 3 times.'],[480,180,2,'Run 8 minutes, walk 3 minutes, twice.'],[600,120,2,'Run 10 minutes, walk 2 minutes, twice.'],[900,120,2,'Run 15 minutes, walk 2 minutes, twice.'],[1200,0,1,'Run 20 minutes straight.'],[1800,0,1,'Run 30 minutes straight. That is about a 5K for many people.']];
 const MODES={
  emom:{name:'EMOM',about:'Every minute on the minute. Start a task when each round begins and rest whatever time is left.',fields:[['rounds','Rounds',1,90,10],['every','Seconds per round',15,300,60]]},
  tabata:{name:'Tabata',about:'Short, hard work with a short rest. The classic is 20 seconds on, 10 off, 8 rounds.',fields:[['work','Work (s)',5,600,20],['rest','Rest (s)',0,600,10],['rounds','Rounds',1,60,8]]},
  amrap:{name:'AMRAP',about:'As many rounds as possible before time runs out. Tap +1 round each time you finish a lap.',fields:[['minutes','Minutes',1,90,12]]},
+ runwalk:{name:'Run and walk',about:'Alternate running and walking, like a couch-to-5K plan. Walk 5 minutes first to warm up and 5 minutes after to cool down.',names:{work:'Run',rest:'Walk'},fields:[['run','Run (s)',15,3600,60],['walk','Walk (s)',0,900,90],['rounds','Rounds',1,30,8]]},
  custom:{name:'Custom',about:'Pick your own work and rest, and how many rounds.',fields:[['work','Work (s)',5,600,40],['rest','Rest (s)',0,600,20],['rounds','Rounds',1,60,6]]}};
 const saved=(()=>{const v=store.get('fg.interval',{});return v&&typeof v==='object'?v:{}})();
 let mode=MODES[saved.mode]?saved.mode:'tabata';const vals={};
@@ -107,7 +109,11 @@ function fields(){$('modes').replaceChildren(...Object.entries(MODES).map(([k,m]
  $('mabout').textContent=MODES[mode].about;
  const f=MODES[mode].fields.map(([key,label,lo,hi])=>el('label',{},label,el('input',{type:'number',inputmode:'numeric',min:lo,max:hi,step:1,value:vals[mode][key],'aria-label':label,oninput:ev=>{const v=Math.round(+ev.target.value);if(v>=lo&&v<=hi){vals[mode][key]=v;persist();reset()}}})));
  f.push(el('label',{},'Get ready (s)',el('input',{type:'number',inputmode:'numeric',min:0,max:60,step:1,value:ready,'aria-label':'Get ready seconds',oninput:ev=>{const v=Math.round(+ev.target.value);if(v>=0&&v<=60){ready=v;persist();reset()}}})));
- $('tfields').replaceChildren(...f)}
+ $('tfields').replaceChildren(...f);
+ const lad=$('tladder');lad.hidden=mode!=='runwalk';
+ if(mode==='runwalk')lad.replaceChildren(el('h3',{},'Couch to 5K style steps'),el('p',{class:'src'},'A simplified ladder: the same run and walk lengths each round. Do three sessions a week and move up a step when the last one felt manageable. Real programs vary a little, and you can stop at any step.'),
+  el('div',{class:'modes',role:'group','aria-label':'Steps'},...LADDER.map((x,k)=>el('button',{type:'button','aria-pressed':String(vals.runwalk.run===x[0]&&vals.runwalk.walk===x[1]&&vals.runwalk.rounds===x[2]),title:x[3],onclick:()=>{Object.assign(vals.runwalk,{run:x[0],walk:x[1],rounds:x[2]});persist();fields();reset()}},'Step '+(k+1)))),
+  el('p',{id:'ladnote'},(()=>{const k=LADDER.findIndex(x=>vals.runwalk.run===x[0]&&vals.runwalk.walk===x[1]&&vals.runwalk.rounds===x[2]);return k<0?'Custom lengths.':'Step '+(k+1)+': '+LADDER[k][3]})()))}
 function beep(freq=880,len=.18,vol=.25){if(!$('tsound').checked)return;try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;Sfx.tune(o,freq,'square');g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len+.02)}catch{}}
 const buzz=p=>{if($('tbuzz').checked)try{navigator.vibrate?.(p)}catch{}};
 async function awake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener?.('release',()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch{lock=null}}
@@ -118,7 +124,7 @@ function paint(){const e=pos();let i=bounds.findIndex(b=>e<b-1e-9);const over=i<
  const s=sch[i],start=i?bounds[i-1]:0,into=over?s.secs:e-start,left=s.secs-into;
  const box=$('ringbox');box.className=over?'done':s.kind;
  $('tleft').textContent=over?'0:00':mmss(left);
- $('tphase').textContent=over?'Done':s.kind==='ready'?'Get ready':s.kind==='rest'?'Rest':mode==='emom'?'Go':'Work';
+ $('tphase').textContent=over?'Done':s.kind==='ready'?'Get ready':MODES[mode].names?.[s.kind]||(s.kind==='rest'?'Rest':mode==='emom'?'Go':'Work');
  const n=nRounds();$('tround').textContent=over?(mode==='amrap'?`${laps} round${laps===1?'':'s'}`:`${n} rounds`):s.kind==='ready'?'':mode==='amrap'?`Rounds: ${laps}`:`Round ${s.round} of ${n}`;
  $('ring').style.strokeDashoffset=C*(over?1:1-left/s.secs);
  if(!over&&!running&&!e)$('ring').style.strokeDashoffset=0;
