@@ -62,3 +62,6 @@ body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 main:focus{outline:none}
 footer a{display:inline-block;padding:10px 4px}
 @media(pointer:coarse){input,select,.mini{min-height:44px}input[type=checkbox],input[type=radio]{min-height:0}}
+
+[data-glow] h1{text-shadow:4px 4px 0 var(--oxblood),0 0 24px color-mix(in srgb,var(--brass) 50%,transparent)}
+@media(min-width:701px){header.top nav a{padding:6px 9px}}

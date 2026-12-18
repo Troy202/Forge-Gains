@@ -68,3 +68,14 @@ Six static pages with no build step: home, exercise library, split builder, nutr
 house rules and launch signup. Upload the whole `website/` folder to any static host.
 Signups stay closed until you run `supabase/waitlist.sql` and fill in `website/config.js`
 (see `website/README.md`).
+
+### Added December 2026
+New pages: Wall calendar (notes, heat map, .ics export, printable gym card), Iron Ledger (monthly quests, badges,
+streak freezes, Foreman's weekly report, Year in Iron poster, rank-unlocked color themes), Toolbox (plate loader,
+one-rep max, percentage chart, warm-up ramp, interval timer), Arena (Daily Hammer and Crews). The Log page gained
+gym mode, warm-up ramp sets, voice logging, plateau detective and "this hurts" swaps. The Run page gained the Forge forecast.
+
+Arena needs `supabase/arena.sql` (run after `schema.sql` and `pr_board.sql`). `supabase/test_arena.sql` holds its attack tests
+(69 checks passed on a local Postgres-compatible engine, not on Supabase itself). Everything in Arena is adults only (19+).
+Admin review of reported Daily Hammer scores exists as `admin_reported_daily()` and `admin_review_daily()`; it has no screen yet.
+Not built on purpose: strength standards and a readiness check, which need review by a qualified trainer.

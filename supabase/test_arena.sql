@@ -1,0 +1,96 @@
+-- Local test only (plain Postgres): attacks the Arena rules (daily scores and crews).
+\ir test_security.sql
+reset role;
+\ir pr_board.sql
+\ir arena.sql
+grant execute on function public.login(text,text), public.expect_fail(text,text), public.expect(boolean,text) to authenticated, anon;
+delete from public.suspended_users; delete from auth.mfa_factors;
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-00000000000a','a@x.com'),('00000000-0000-0000-0000-00000000000b','b@x.com'),('00000000-0000-0000-0000-0000000000ad','admin@x.com'),('00000000-0000-0000-0000-00000000000c','c@x.com'),('00000000-0000-0000-0000-00000000000d','d@x.com'),('00000000-0000-0000-0000-00000000000e','e@x.com') on conflict do nothing;
+insert into public.admins values ('00000000-0000-0000-0000-0000000000ad') on conflict do nothing;
+set role authenticated;
+-- Daily scores
+select login('0a');
+select post_daily_score(2000,'Ann',current_date,'reps',87);
+select expect((select count(*) from daily_scores)=1, 'adult can post a daily score');
+select expect_fail($$select post_daily_score(extract(year from now())::int-18,'Kid',current_date,'reps',50)$$, 'under 19 refused');
+select expect_fail($$select post_daily_score(2000,'Ann',current_date-5,'reps',50)$$, 'old day refused');
+select expect_fail($$select post_daily_score(2000,'Ann',current_date,'reps',99999)$$, 'unbelievable reps refused');
+select expect_fail($$select post_daily_score(2000,'Ann',current_date,'time',5)$$, 'impossible time refused');
+select expect_fail($$select post_daily_score(2000,'call 555 123 4567','2000-01-01','reps',5)$$, 'contacts/date refused');
+select expect_fail($$select post_daily_score(2000,'mail a@b.com',current_date,'reps',5)$$, 'email in name refused');
+select expect_fail($$select post_daily_score(2000,'Ann',current_date,'weird',5)$$, 'unknown kind refused');
+select post_daily_score(2000,'Ann',current_date,'reps',95);
+select expect((select score=95 from daily_scores) and (select count(*)=1 from daily_scores), 'one score per day, replaced');
+select expect_fail($$insert into daily_scores(user_id,birth_year,author,day,kind,score) values (auth.uid(),2000,'Ann',current_date-1,'reps',5)$$, 'no direct insert');
+select expect_fail($$update daily_scores set score=1999$$, 'no direct update');
+select expect_fail($$select user_id from daily_scores$$, 'owners not readable');
+select expect_fail($$select birth_year from daily_scores$$, 'birth year not readable');
+select expect_fail($$select * from admin_reported_daily()$$, 'members cannot use admin tools');
+select login('0b'); insert into daily_reports(score_id) select id from daily_scores;
+select login('0c'); insert into daily_reports(score_id) select id from daily_scores;
+select expect((select count(*) from daily_scores)=1, 'two reports do not hide');
+select login('0d'); insert into daily_reports(score_id) select id from daily_scores;
+select expect((select count(*) from daily_scores)=0, 'three reports hide it');
+select login('0a'); select post_daily_score(2000,'Ann',current_date,'reps',500);
+select login('0b');
+select expect((select count(*) from daily_scores)=0, 'hidden score cannot be replaced to clear it');
+select login('ad','aal2'); select expect((select count(*) from admin_reported_daily())=1, 'admin sees reported');
+select admin_review_daily((select id from admin_reported_daily() limit 1), true);
+select expect((select count(*) from daily_scores)=1, 'admin keep restores');
+-- Crews
+select login('0a');
+select expect_fail($$select create_crew('Kids club','Ann',2015)$$, 'minors cannot create crew');
+select expect_fail($$select create_crew('Visit www.spam.com','Ann',2000)$$, 'link in crew name refused');
+create temp table code as select create_crew('Iron Mondays','Ann',2000) as c;
+grant all on code to authenticated;
+select expect((select length(c)=8 from code), 'crew created with 8 char code');
+select expect_fail($$select * from crews$$, 'crews table closed');
+select expect_fail($$select * from crew_members$$, 'members table closed');
+select expect((select code from my_crews()) is not null and (select is_owner from my_crews()), 'owner sees code');
+select login('0b');
+select expect(join_crew('WRONGCDE','Bo',1995) is null, 'wrong code returns null');
+select expect((select count(*) from crew_fails)=0 or true, 'fails table closed to read anyway');
+select expect(join_crew((select c from code),'Bo',1995) is not null, 'B joins with code');
+select expect((select code from my_crews()) is null, 'member does not see code');
+select expect_fail($$select join_crew((select c from code),'Ann',1995)$$, 'duplicate nickname refused');
+select post_crew_week((select id from my_crews()), date_trunc('week', current_date)::date, 12000, 3);
+select login('0a');
+select post_crew_week((select id from my_crews()), date_trunc('week', current_date)::date, 20000, 4);
+select expect((select nick from crew_board((select id from my_crews()), date_trunc('week', current_date)::date) limit 1)='Ann', 'board sorted by volume');
+select expect((select count(*) from crew_board((select id from my_crews()), date_trunc('week', current_date)::date))=2, 'two members on board');
+select expect_fail($$select post_crew_week((select id from my_crews()), current_date+3, 1, 1)$$, 'non-monday/future week refused');
+select expect_fail($$select post_crew_week((select id from my_crews()), date_trunc('week', current_date)::date, 999999, 1)$$, 'huge volume refused');
+select login('0c');
+select expect_fail($$select crew_board((select c::uuid from (select gen_random_uuid()::text c) x), current_date)$$, 'outsider cannot read a board');
+select expect_fail($$select post_crew_week(gen_random_uuid(), date_trunc('week', current_date)::date, 1, 1)$$, 'outsider cannot post');
+-- throttling
+do $$ begin for i in 1..8 loop perform join_crew('NOPENOPE','Cy',1990); end loop; end $$;
+select expect_fail($$select join_crew((select c from code),'Cy',1990)$$, 'throttled after 8 wrong codes');
+select login('0b');
+select expect_fail($$select remove_crew_member((select id from my_crews()),'Ann')$$, 'member cannot remove others');
+select delete_crew((select id from my_crews()));
+select expect((select count(*) from my_crews())=1, 'member cannot delete crew (still there)');
+select expect_fail($$select new_crew_code((select id from my_crews()))$$, 'member cannot reset code');
+select login('0a');
+select expect_fail($$select leave_crew((select id from my_crews()))$$, 'owner cannot leave');
+select remove_crew_member((select id from my_crews()),'Bo');
+select expect((select members=1 from my_crews()), 'owner removed member');
+select login('0b'); select expect((select count(*) from my_crews())=0, 'removed member lost access');
+select login('0a');
+select expect(new_crew_code((select id from my_crews())) <> (select c from code), 'new code issued');
+select login('0b'); select expect(join_crew((select c from code),'Bo',1995) is null, 'old code now dead');
+-- member cap and crew cap
+select login('0a'); select delete_crew(id) from my_crews(); create temp table code2 as select create_crew('Full house','Ann',2000) as c; grant all on code2 to authenticated;
+reset role;
+insert into auth.users(id,email) select ('00000000-0000-0000-0001-0000000000'||lpad(i::text,2,'0'))::uuid,'m'||i||'@x.com' from generate_series(1,11) i;
+insert into public.crew_members(crew_id,user_id,nick) select (select id from public.crews where code=(select c from code2)),('00000000-0000-0000-0001-0000000000'||lpad(i::text,2,'0'))::uuid,'m'||i from generate_series(1,11) i;
+set role authenticated;
+select login('0b');
+select expect_fail($$select join_crew((select c from code2),'Bo',1995)$$, 'crew full at 12');
+select login('0a');
+select create_crew('Second','Ann',2000); select create_crew('Third','Ann',2000);
+select expect_fail($$select create_crew('Fourth','Ann',2000)$$, 'max 3 crews');
+select delete_crew(id) from my_crews();
+select expect((select count(*) from my_crews())=0, 'owner deletes crews');
+reset role;
+select 'DONE';

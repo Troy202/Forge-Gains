@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<title>Arena | Forge Gainz</title>
+<meta name="description" content="The Daily Hammer: one bodyweight workout for everyone, every day. Plus crews: small invite-only groups with a weekly race.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the chalkboard in a gym and the crew's race board. */
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jump{position:sticky;top:0;z-index:15;display:flex;gap:8px;flex-wrap:wrap;background:var(--iron);border:2px solid var(--brass);border-radius:0 0 10px 10px;padding:8px 10px;margin-block:8px}
+.jump a{padding:6px 12px;border-radius:999px;border:2px solid transparent;text-decoration:none;font-weight:600}.jump a:hover{border-color:var(--brass)}
+.board{background:#23302b;background-image:radial-gradient(#ffffff08 1px,transparent 1px),linear-gradient(135deg,#ffffff0a,transparent 40%);background-size:6px 6px,auto;border:12px solid #6b4a2b;border-radius:6px;box-shadow:inset 0 0 40px #000a,8px 10px 0 var(--iron);padding:18px 20px 22px;color:#f1eee2;margin-block:18px;position:relative}
+.board::after{content:"";position:absolute;left:18px;right:18px;bottom:-26px;height:10px;background:#8a6238;border-radius:0 0 6px 6px;box-shadow:0 4px 0 var(--iron)}
+.board h2{font-family:var(--display);color:#f6f2e0;text-shadow:2px 2px 0 #0007;margin:0 0 4px}.chalk{font-family:'Zilla Slab',Georgia,serif;font-size:1.25rem}
+.board .date{color:#cfd8c8;margin:0}
+.moves{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}.moves li{display:grid;grid-template-columns:3.2em 1fr;gap:10px;align-items:baseline;border-bottom:2px dashed #f1eee255;padding-bottom:6px;font-size:1.3rem}
+.moves b{font:1.6rem var(--display);text-align:right;color:#ffe9a8}.moves small{display:block;color:#cfd8c8;font-size:.95rem}
+.fmt{display:inline-block;border:3px solid #f1eee2;border-radius:6px;padding:0 10px;font:1.1rem var(--display);transform:rotate(-2deg);margin-bottom:6px}
+.clock{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;text-align:center;background:#0006;border:3px solid #f1eee2;border-radius:10px;padding:12px;margin-top:10px}
+.clock .big{font:clamp(3rem,16vw,5.4rem)/1 var(--display);color:#ffe9a8;font-variant-numeric:tabular-nums}
+.clock .rounds{font-size:1.2rem}.clock .row{justify-content:center}
+.board .mini{background:#0007;color:#f1eee2;border-color:#f1eee2}
+.board label{color:#f1eee2}.board input,.board select{background:#fff;color:#17181a}
+.mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}.mine div{border:2px dashed #f1eee266;border-radius:6px;padding:6px;text-align:center}.mine b{display:block;font:1.4rem var(--display);color:#ffe9a8}
+.hist{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.hist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f1eee233;padding:2px 0}
+.panel{background:var(--panel);border:3px solid var(--brass);border-radius:10px;padding:14px 18px;margin-block:16px}
+.lb{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.lb li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--iron);border-radius:8px;padding:6px 12px;overflow-wrap:anywhere}.lb .n{font:1.3rem var(--display);color:var(--brass)}
+.lb li.none{display:block;text-align:center}
+.crewcard{border:3px solid var(--brass);border-radius:10px;padding:12px 16px;margin-block:12px;background:var(--panel)}.crewcard h3{margin-top:0}
+.race{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.race li{display:grid;gap:2px}.race .top{display:flex;justify-content:space-between;gap:10px}
+.race .track{height:20px;background:var(--iron);border-radius:10px;overflow:hidden;position:relative}.race .fill{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--oxblood) 0 12px,#b4503f 12px 24px);width:0;transition:width .6s}
+.race li.me .fill{background:repeating-linear-gradient(115deg,var(--brass) 0 12px,#e2c070 12px 24px)}.race li.lead .top b::before{content:"\2655  "}
+.code{font:1.6rem var(--display);letter-spacing:.2em;border:3px dashed var(--brass);border-radius:6px;padding:2px 12px;display:inline-block;user-select:all}
+#cnew,#cjoin{display:grid;gap:8px;align-content:start}.race .mini{justify-self:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px}
+.note{font-size:.95rem;color:var(--dim)}.say{min-height:1.4em}
+.check{flex-direction:row;align-items:center;gap:8px}
+@media (prefers-reduced-motion:reduce){.race .fill{transition:none}}
+</style></head><body>
+<main class="wrap">
+<h1>Arena</h1>
+<p>One workout for everyone each day, and small crews to race against your friends.</p>
+<nav class="jump" aria-label="On this page"><a href="#hammer">Daily Hammer</a><a href="#scores">Today's scores</a><a href="#crews">Crews</a></nav>
+
+<section class="board" id="hammer" aria-labelledby="dh">
+ <span class="fmt" id="fmt"></span>
+ <h2 id="dh">The Daily Hammer</h2><p class="date" id="dtoday"></p>
+ <p class="chalk" id="ddesc"></p><ol class="moves chalk" id="dmoves"></ol>
+ <p class="chalk note" id="dscale" style="color:#cfd8c8"></p>
+ <div class="clock" role="group" aria-label="Workout timer">
+  <div class="big" id="dclock" role="timer" aria-live="off">0:00</div>
+  <div class="rounds" id="dround" aria-live="polite"></div>
+  <div class="row"><button type="button" class="mini" id="dgo">Start</button><button type="button" class="mini" id="dplus" hidden>+1 round</button><button type="button" class="mini" id="dstop" hidden>Stop</button><button type="button" class="mini" id="dreset" hidden>Reset</button></div>
+ </div>
+ <form id="dform" hidden class="chalk" style="margin-top:12px"><p id="dsum"></p><div class="row" style="justify-content:flex-start;align-items:end"><label id="dextrawrap">Extra reps in the last round <input id="dextra" type="number" min="0" max="500" value="0" inputmode="numeric" style="width:6em"></label><button type="submit" class="mini">Save my score</button></div></form>
+ <p class="chalk say" id="dmsg" role="status"></p>
+ <div class="mine" id="dme"></div>
+ <ul class="hist chalk" id="dhist" aria-label="Your last scores"></ul>
+ <p class="note chalk">Everything here is bodyweight and the same for everyone. Go at your own pace, stop if something hurts, and pick the easier version whenever you like. If you are new, start with half the reps.</p>
+</section>
+
+<section class="panel" id="scores" aria-labelledby="sh"><h2 id="sh">Today's scores</h2>
+ <p class="note" id="smsg">Self-reported by adult members. Anyone can look.</p>
+ <ol class="lb" id="slist"></ol>
+ <form id="pform" hidden><h3>Post your score</h3>
+  <div class="row" style="justify-content:flex-start;align-items:end"><label>Nickname <input id="pnick" maxlength="24" autocomplete="nickname"></label><label>Birth year <input id="pborn" type="number" min="1900" max="2100" inputmode="numeric" style="width:6.5em"></label></div>
+  <label class="check"><input type="checkbox" id="pagree"> I am 19 or older, this score is honest, and my nickname shows no contact details.</label>
+  <button type="submit" class="bb"><span>Post my score</span></button><p class="say" id="pmsg" role="status"></p></form>
+ <p class="note" id="pnote"></p></section>
+
+<section class="panel" id="crews" aria-labelledby="ch"><h2 id="ch">Crews</h2>
+ <p>A crew is a small group you invite. Each week everyone posts the weight they moved and you race. Crews are for adults, with up to 12 people each.</p>
+ <p class="note" id="cstate"></p>
+ <div id="cwrap" hidden>
+  <div class="grid2"><form id="cnew"><h3>Start a crew</h3><label>Crew name <input id="cname" maxlength="30" required></label><label>Your nickname <input id="cnick" maxlength="20" required autocomplete="nickname"></label><label>Birth year <input id="cborn" type="number" min="1900" max="2100" required inputmode="numeric"></label><button type="submit" class="bb"><span>Start it</span></button></form>
+  <form id="cjoin"><h3>Join with a code</h3><label>Invite code <input id="ccode" maxlength="8" required autocapitalize="characters" autocomplete="off" spellcheck="false"></label><label>Your nickname <input id="cjnick" maxlength="20" required autocomplete="nickname"></label><label>Birth year <input id="cjborn" type="number" min="1900" max="2100" required inputmode="numeric"></label><button type="submit" class="bb"><span>Join</span></button></form></div>
+  <p class="say" id="cmsg" role="status"></p>
+  <div class="row" style="justify-content:flex-start"><button type="button" class="mini" id="wthis" aria-pressed="true">This week</button><button type="button" class="mini" id="wlast" aria-pressed="false">Last week</button></div>
+  <div id="clist"></div>
+ </div>
+ <p class="note">Crews show only nicknames and weekly totals. Other members never see your email, your birth year, or anything else. Posting the week is up to you.</p>
+</section>
+</main>
+<script src="data.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="pr.js"></script><script src="iron.js"></script><script src="arena.js"></script>
+</body></html>

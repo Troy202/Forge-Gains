@@ -58,6 +58,26 @@ details{background:var(--panel);border-radius:8px;padding:10px 14px;margin-block
 table.hist{border-collapse:collapse;width:100%;margin-block:8px}.hist th,.hist td{text-align:left;padding:6px 8px;border-bottom:1px solid #e9e0cc33;vertical-align:top}.hist th{color:var(--dim);font-weight:600}
 .up{color:#f0c46a;font-weight:700}
 .rank{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}.rank b{font:1.3rem var(--display);color:var(--brass)}
+
+/* Gym mode: one big next set, big buttons, nothing else. */
+.upnext{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;background:var(--oxblood);color:var(--chalk);border:3px solid var(--brass);border-radius:0 0 12px 12px;padding:10px 14px;margin-block:6px 10px;box-shadow:0 8px 0 var(--iron)}
+.upnext small{grid-column:1}.upnext .big{font:1.7rem/1.1 var(--display);grid-column:1}.upnext .what{font:700 1.5rem var(--body);color:#ffe9a8;grid-column:1}
+.upnext .bigstamp{grid-column:2;grid-row:1/6;min-width:132px;min-height:96px;font:1.5rem var(--display);background:var(--chalk);color:var(--oxblood);border:4px solid var(--brass);border-radius:12px;cursor:pointer;transform:rotate(-2deg)}
+.upnext .bigstamp:active{transform:rotate(-2deg) scale(.95)}.upnext .mini{grid-column:1;justify-self:start;margin-top:4px}
+@media(max-width:480px){.upnext{grid-template-columns:1fr}.upnext .bigstamp{grid-column:1;grid-row:auto;min-height:72px;width:100%;transform:none}}
+body.gym header.top,body.gym footer,body.gym .tabbar,body.gym .moresheet,body.gym #book,body.gym #logbookh,body.gym #nohistory,body.gym #intro,body.gym #phase,body.gym h1,body.gym .who label{display:none!important}
+body.gym .timer{bottom:0!important;padding:12px 14px}body.gym #restleft{font-size:3.2rem}body.gym{padding-bottom:0}
+body.gym .sheet{grid-template-columns:1fr}body.gym .ex{padding:16px 12px 16px 32px}body.gym .ex h3{font-size:1.6rem}
+body.gym .step button{width:56px;min-height:56px;font-size:1.9rem}body.gym .step input{font-size:1.7rem;min-height:56px}
+body.gym .stamp{min-height:64px;font-size:1.3rem;min-width:0;width:100%}body.gym .set .foot{flex-direction:column;align-items:stretch}
+body.gym .set .n{width:42px;height:42px}body.gym .minirow .mini{min-height:48px}body.gym .stats b{font-size:2rem}
+#gymnote,#voicesay{min-height:1.4em;margin:2px 0;font-style:italic;color:var(--dim)}
+.ramp{background:#fff8;border-radius:6px;padding:6px 12px;margin-block:8px}.ramp p{margin:4px 0}.ramp ol{list-style:none;padding:0;margin:4px 0}.ramp label{flex-direction:row;align-items:center;gap:8px;font-weight:600;min-height:38px}
+.ramp small{font-weight:400;color:#4a463c}.ramp input[type=checkbox]{width:20px;height:20px;accent-color:var(--oxblood)}
+.case{background:var(--panel);border:2px solid var(--brass);border-left-width:8px;border-radius:6px;padding:6px 16px 12px;margin-block:10px}.case h4{margin:6px 0 0;font:1.2rem var(--display);color:var(--brass)}
+dialog .opts{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}dialog .opts .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}.swaps{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.swaps p{flex-basis:100%;margin:0}
+.check{flex-direction:row;align-items:center;gap:8px;min-height:40px}.check input{width:20px;height:20px;accent-color:var(--brass)}
+.src{font-size:.9rem;color:var(--dim)}
 @media(max-width:480px){.timer{padding:6px 10px;gap:4px 12px;margin-top:12px}#restleft{font-size:1.7rem}.stats b{font-size:1.35rem}.ex{padding-right:10px}.chalk{padding:12px}.stamp{min-width:104px}}
 </style></head><body>
 <main class="wrap" id="top">
@@ -74,9 +94,11 @@ table.hist{border-collapse:collapse;width:100%;margin-block:8px}.hist th,.hist t
  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
  <p id="cheer" aria-live="polite"></p>
 </section>
-<div class="who"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label><label>Call me <input id="name" maxlength="24" autocomplete="nickname" placeholder="Your name"></label></div>
+<div class="who"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label><label>Call me <input id="name" maxlength="24" autocomplete="nickname" placeholder="Your name"></label><button type="button" class="mini" id="gym" aria-pressed="false">Gym mode</button><button type="button" class="mini" id="mic" aria-pressed="false" hidden>Log by voice</button></div>
+<p id="gymnote" role="status"></p><p id="voicesay" role="status" aria-live="polite"></p>
 <p id="phase"></p>
-<p>Set the weight and reps, then stamp each set when it's done. Stamping starts your rest timer. Hit every rep on every set and the logbook tells you when to add weight.</p>
+<p id="intro">Set the weight and reps, then stamp each set when it's done. Stamping starts your rest timer. Hit every rep on every set and the logbook tells you when to add weight.</p>
+<section class="upnext" id="upnext" hidden aria-label="Up next"></section>
 <div class="sheet" id="sheet"></div>
 <div class="row" id="finishrow"><b id="progress"></b></div>
 <p id="saved" role="status"></p>
@@ -84,18 +106,21 @@ table.hist{border-collapse:collapse;width:100%;margin-block:8px}.hist th,.hist t
  <b id="restleft">1:30</b><span id="restbtns"></span><label>Rest length <select id="rest"></select></label>
 </div>
 <p class="sr" id="restsay" aria-live="assertive"></p>
-<h2>Your logbook</h2>
+<h2 id="logbookh">Your logbook</h2>
 <p id="nohistory">Finish a workout and your history shows here.</p>
 <div id="book" hidden>
  <div class="chalk"><div class="rank"><b id="rankname"></b><span id="ranknext"></span></div><div class="meter" aria-hidden="true"><i id="rankbar"></i></div><div class="stats" id="allstats"></div></div>
  <h3>Every lift, session by session</h3>
  <label>Exercise <select id="pick"></select></label>
  <div id="chart"></div><div id="byex"></div>
+ <h3>Plateau detective</h3>
+ <p>Lifts that stopped moving, and what to try about it.</p>
+ <div id="plateau"></div>
  <h3>Past workouts</h3>
  <div id="history"></div>
  <div class="row"><button type="button" class="mini" id="csv">Download history (CSV)</button></div>
 </div>
 <dialog id="dlg"></dialog>
 </main>
-<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="common.js"></script><script src="pr.js"></script><script src="plan.js"></script><script src="log.js"></script>
+<script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="common.js"></script><script src="pr.js"></script><script src="iron.js"></script><script src="ledgerlib.js"></script><script src="plan.js"></script><script src="log.js"></script>
 </body></html>

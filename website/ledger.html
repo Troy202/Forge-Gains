@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<title>Iron Ledger | Forge Gainz</title>
+<meta name="description" content="Monthly quests, seasons, badges, streak freezes, the Foreman's weekly report and your year in iron.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the smith's ledger, bound in oxblood leather, with wax-seal medals. */
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.jump{position:sticky;top:0;z-index:15;display:flex;gap:8px;flex-wrap:wrap;background:var(--iron);border:2px solid var(--brass);border-radius:0 0 10px 10px;padding:8px 10px;margin-block:8px}
+.jump a{padding:6px 12px;border-radius:999px;border:2px solid transparent;text-decoration:none;font-weight:600}.jump a:hover{border-color:var(--brass)}
+.book{background:var(--oxblood);background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:5px 5px;border:6px solid var(--iron);outline:3px solid var(--brass);border-radius:10px;padding:16px 18px 20px;margin-block:20px;box-shadow:8px 10px 0 var(--iron)}
+.book>h2{margin-top:2px;text-shadow:2px 2px 0 #0006}.book .page{background:#efe6cf;color:#17181a;border-radius:4px;padding:14px 18px;margin-top:10px;box-shadow:inset 0 0 30px #8a6a2a44}
+.book .page p{max-width:none}.book .page h3{color:#17181a}
+.season{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}.season b{font:1.5rem var(--display)}
+.medal{display:inline-block;border:3px solid #17181a;border-radius:999px;padding:2px 14px;font-weight:700;background:#ddd}.medal.bronze{background:#d29766}.medal.silver{background:#dfe5ea}.medal.gold{background:#e3c275}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-top:10px}
+.q{background:#fff8;border:2px solid #17181a;border-radius:6px;padding:10px 14px;position:relative}.q h4{margin:0;font:1.2rem var(--display)}.q p{margin:2px 0}
+.bar{height:14px;background:#17181a22;border:2px solid #17181a;border-radius:8px;overflow:hidden;margin-block:8px 4px}.bar i{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--oxblood) 0 12px,#b4503f 12px 24px);transition:width .5s}
+.q.done{background:#f3e3a8}.q.done::after{content:"SEALED";position:absolute;right:10px;top:10px;font:.95rem var(--display);color:var(--oxblood);border:3px double var(--oxblood);padding:2px 8px;transform:rotate(7deg);background:#fff8}
+.streak{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.streak b{font:2.2rem var(--display);color:var(--oxblood)}
+.freeze{display:inline-flex;gap:4px;vertical-align:middle}.freeze i{width:22px;height:22px;border:3px solid #17181a;background:#92b8cf;transform:rotate(45deg);border-radius:3px}.freeze i.empty{background:transparent;border-style:dashed}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:10px}
+.bd{text-align:center;padding:8px 4px}.bd svg{width:84px;height:100px}.bd b{display:block;font-size:.95rem;line-height:1.2}.bd small{display:block;color:#5b5543;font-size:.8rem}
+.bd.locked svg{opacity:.35;filter:grayscale(1)}.bd.locked b{color:#5b5543}
+.note{background:#fffbe9;border:1px solid #b7ac8f;box-shadow:4px 5px 0 #0003;padding:14px 18px;transform:rotate(-.4deg);background-image:repeating-linear-gradient(transparent 0 27px,#5b7a9933 27px 28px)}
+.note li{margin-block:6px}.note .sign{font:1.2rem var(--display);text-align:right;margin:8px 0 0}
+.stats3{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-block:10px}.stats3 div{border:2px dashed #17181a66;border-radius:6px;padding:6px;text-align:center}.stats3 b{display:block;font:1.4rem var(--display);color:var(--oxblood)}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+.th{border:3px solid #17181a;border-radius:8px;padding:10px;background:#fff8;text-align:left;font:inherit;color:inherit;cursor:pointer}.th[aria-pressed=true]{outline:4px solid var(--oxblood);outline-offset:2px}.th:disabled{opacity:.55;cursor:not-allowed}
+.sw{display:flex;height:26px;border:2px solid #17181a;border-radius:4px;overflow:hidden;margin-bottom:6px}.sw i{flex:1}
+.th b{display:block}.th small{display:block;color:#5b5543}
+.row.left{justify-content:flex-start}
+select,input{font-size:1rem}
+.page select{background:#fff;color:#17181a;border-color:#17181a}
+/* The year story */
+dialog#story{width:min(560px,96vw);max-height:94vh;overflow:auto;background:#1b1c1e;border-color:var(--brass);padding:0}
+.slide{min-height:min(66vh,560px);padding:26px 22px 18px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px;background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--oxblood) 70%,transparent),transparent 70%)}
+.slide .kick{font-weight:600;color:var(--dim)}.slide .huge{font:clamp(3.4rem,18vw,6rem)/1 var(--display);color:var(--brass);margin:4px 0}
+.slide .line{font-size:1.2rem;max-width:30ch;margin-inline:auto}.slide h3{font-size:1.7rem}
+.months{display:flex;align-items:flex-end;gap:4px;height:90px;margin:14px auto 0;max-width:360px}.months i{flex:1;background:var(--brass);min-height:3px;border-radius:2px 2px 0 0;position:relative}.months i.top{background:#fff}
+.mlab{display:flex;gap:4px;max-width:360px;margin:2px auto 0;color:var(--dim);font-size:.75rem}.mlab span{flex:1}
+.sctl{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 14px;border-top:2px solid var(--brass);background:#0006;position:sticky;bottom:0}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--brass)}.dots i.on{background:var(--brass)}
+.poster canvas{max-width:100%;height:auto;border-radius:4px}
+.src{font-size:.9rem;color:var(--dim)}.page .src{color:#5b5543}
+.check{flex-direction:row;align-items:center;gap:8px}
+@media(max-width:480px){.book{padding:12px}.book .page{padding:10px 12px}}
+</style></head><body>
+<main class="wrap">
+<h1>Iron Ledger</h1>
+<p>Quests, badges and the story of your training. It is all worked out from what you log, here in this browser.</p>
+<nav class="jump" aria-label="On this page"><a href="#quests">Quests</a><a href="#badges">Badges</a><a href="#foreman">Foreman</a><a href="#year">Your year</a><a href="#wardrobe">Wardrobe</a></nav>
+
+<section class="book" id="quests" aria-labelledby="qh"><h2 id="qh">Quests and seasons</h2>
+ <div class="page"><div class="season"><b id="sname"></b><span id="smedal"></span></div><p id="sline"></p>
+  <div class="quests" id="qlist"></div><p class="src" id="qnote">Goals come from your own last few months, plus a little. Finish a quest and it is sealed in the ledger for good.</p></div>
+ <div class="page"><h3>Weekly streak</h3><div class="streak"><b id="sn">0</b><span id="stext"></span><span class="freeze" id="sfreeze" aria-hidden="true"></span></div>
+  <p class="src">Every fourth week in a row earns a streak freeze, up to two. A freeze covers a missed week so a bad week does not erase a good run.</p></div>
+</section>
+
+<section class="book" id="badges" aria-labelledby="bh"><h2 id="bh">The ledger of badges</h2><div class="page"><p id="bcount"></p><div class="badges" id="blist"></div></div></section>
+
+<section class="book" id="foreman" aria-labelledby="fh"><h2 id="fh">The Foreman's report</h2><div class="page"><div class="note" id="fnote"></div><div class="stats3" id="fstats"></div></div></section>
+
+<section class="book" id="year" aria-labelledby="yh"><h2 id="yh">Year in Iron</h2><div class="page"><p>A look back at your year: the weight you moved, your best lift, your longest streak. You can save it as a picture.</p>
+ <div class="row left"><label>Year <select id="yearsel"></select></label><button type="button" class="bb" id="yearbtn"><span>Open my year</span></button></div><p id="yearmsg" role="status"></p></div></section>
+
+<section class="book" id="wardrobe" aria-labelledby="wh"><h2 id="wh">Wardrobe</h2><div class="page"><p>Colors unlock as you rank up. Pick one and the whole site wears it, and your share cards do too.</p><p id="wrank"></p><div class="themes" id="tlist"></div></div></section>
+<dialog id="story" aria-label="Your year in iron"></dialog>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="pr.js"></script><script src="iron.js"></script><script src="ledgerlib.js"></script><script src="ledger.js"></script>
+</body></html>

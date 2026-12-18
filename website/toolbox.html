@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<title>Toolbox | Forge Gainz</title>
+<meta name="description" content="Plate loader, one-rep max, percentage chart, warm-up ramp and an interval timer for EMOM, Tabata and AMRAP.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: a machinist's tool chest. Each tool lives in its own drawer. */
+[hidden]{display:none!important}
+.chest{margin-block:18px;display:grid;gap:14px}
+details.drawer{background:var(--oxblood);border:4px solid var(--iron);outline:2px solid var(--brass);border-radius:8px;box-shadow:6px 8px 0 var(--iron);padding:0;margin:0;overflow:hidden}
+details.drawer>summary{list-style:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;min-height:72px;background:linear-gradient(#ffffff14,#00000026)}
+details.drawer>summary::-webkit-details-marker{display:none}
+.plate{justify-self:start;background:var(--chalk);color:var(--iron);border:3px solid var(--brass);border-radius:4px;padding:4px 14px 6px;position:relative;box-shadow:inset 0 0 0 2px #0003}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#6b5a2e;box-shadow:inset 1px 1px 1px #fff8}.plate::before{left:4px}.plate::after{right:4px}
+.plate b{display:block;font:1.35rem var(--display);padding-inline:10px}.plate small{display:block;font-weight:600;padding-inline:10px;color:#4a463c}
+.pull{width:84px;height:22px;border-radius:11px;background:linear-gradient(var(--brass),#7a5d22);border:2px solid var(--iron);box-shadow:0 4px 0 #0007;transition:transform .15s}
+details.drawer[open]>summary .pull{transform:translateY(5px)}details.drawer>summary:hover .pull{transform:translateY(2px)}
+details.drawer:focus-within{outline-color:var(--chalk)}
+.tray{background:#1b1c1e;background-image:radial-gradient(#ffffff0a 1px,transparent 1px);background-size:6px 6px;padding:18px;box-shadow:inset 0 10px 22px #000c;border-top:4px solid var(--iron)}
+.tray h3{color:var(--brass);margin-bottom:6px}.tray p{margin-block:6px}.tray .src{font-size:.92rem;color:var(--dim)}
+.fields{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-block:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.chips button{min-height:40px;min-width:54px;border:2px solid var(--brass);border-radius:999px;background:transparent;color:var(--chalk);font:600 1rem var(--body);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--brass);color:var(--iron)}
+.big{font:clamp(2rem,8vw,3.2rem) var(--display);color:var(--brass);line-height:1.1}
+#bar svg,#ringbox svg{width:100%;max-width:560px;height:auto;display:block;margin-inline:auto}
+#bar .pl{transform-origin:50% 100px;animation:slide .35s ease-out both}@keyframes slide{from{transform:scaleY(.1);opacity:0}}
+table.t{border-collapse:collapse;width:100%;max-width:560px}.t th,.t td{text-align:left;padding:7px 10px;border-bottom:1px solid #e9e0cc33}.t th{color:var(--dim);font-weight:600}.t td:nth-child(2){font-weight:700;color:var(--chalk)}
+.t tr.hl td{background:#c49a4522}
+.coins{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}
+.coin{width:58px;height:58px;border-radius:50%;border:3px solid var(--brass);background:radial-gradient(circle,#3b3d40 40%,var(--iron) 42%);color:var(--chalk);font:1rem var(--display);cursor:pointer}.coin:hover{transform:rotate(12deg)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.modes button{min-height:44px;padding:0 16px;border:2px solid var(--brass);border-radius:6px;background:transparent;color:var(--chalk);font:1rem var(--display);cursor:pointer}.modes button[aria-pressed=true]{background:var(--brass);color:var(--iron)}
+#ringbox{position:relative;max-width:420px;margin-inline:auto;text-align:center}
+#ringbox .read{position:absolute;inset:0;display:grid;place-content:center;gap:2px;pointer-events:none}
+#tleft{font:clamp(3.4rem,17vw,5.4rem)/1 var(--display);color:var(--chalk);font-variant-numeric:tabular-nums}
+#tphase{font:1.5rem var(--display);color:var(--brass);letter-spacing:.04em}#tround{color:var(--dim);font-weight:600}
+.ring-bg{fill:none;stroke:#e9e0cc22;stroke-width:14}.ring-fg{fill:none;stroke:var(--brass);stroke-width:14;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+#ringbox.rest .ring-fg{stroke:#92b8cf}#ringbox.rest #tphase{color:#92b8cf}#ringbox.ready .ring-fg{stroke:var(--chalk)}#ringbox.done .ring-fg{stroke:#8bd48b}
+#ringbox.work.pulse{animation:pulse .5s ease-out}@keyframes pulse{from{transform:scale(1.04)}}
+.tctl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-block:14px}
+.rounds{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-block:6px}.rounds i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brass)}.rounds i.on{background:var(--brass)}
+.ptag{font-size:.9rem;color:var(--dim)}
+.check{flex-direction:row;align-items:center;gap:8px;min-height:40px}.check input{width:20px;height:20px;accent-color:var(--brass)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:480px){details.drawer>summary{padding:10px 12px}.pull{width:56px}.tray{padding:14px 12px}}
+</style></head><body>
+<main class="wrap">
+<h1>Toolbox</h1>
+<p>The small tools you reach for between sets. Open a drawer.</p>
+<div class="chest" id="chest">
+
+<details class="drawer" id="plates" open><summary><span class="plate"><b>Plate loader</b><small>What goes on each side of the bar</small></span><span class="pull" aria-hidden="true"></span></summary>
+<div class="tray">
+ <div class="fields">
+  <label>Target weight <input id="pw" type="number" inputmode="decimal" min="0" max="2500" step="any" value="225"></label>
+  <label>Unit <select id="pu"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label>
+  <label>Bar <select id="pb"></select></label>
+ </div>
+ <p class="src" id="pchipsl">Plates you own. Switch off the ones your gym does not have.</p>
+ <div class="chips" id="pchips" role="group" aria-labelledby="pchipsl"></div>
+ <p class="big" id="pside" aria-live="polite"></p>
+ <p id="pnote" role="status"></p>
+ <div id="bar"></div>
+ <h3>Or add up what is on the bar</h3>
+ <p class="src">Tap the plates on one side. The other side matches.</p>
+ <div class="coins" id="pcoins"></div>
+ <p><b id="ptotal"></b> <button type="button" class="mini" id="pclear">Strip the bar</button></p>
+</div></details>
+
+<details class="drawer" id="max"><summary><span class="plate"><b>One-rep max</b><small>Estimate it from a lighter set</small></span><span class="pull" aria-hidden="true"></span></summary>
+<div class="tray">
+ <div class="fields">
+  <label>Weight <input id="mw" type="number" inputmode="decimal" min="0" step="any" value="185"></label>
+  <label>Reps <input id="mr" type="number" inputmode="numeric" min="1" max="30" step="1" value="5"></label>
+  <label>Unit <select id="mu"><option value="lb">lb</option><option value="kg">kg</option></select></label>
+  <label id="fromlog" hidden>From my log <select id="mpick"></select></label>
+ </div>
+ <p class="big" id="mbig" aria-live="polite"></p>
+ <table class="t" id="mtab"><thead><tr><th>Formula</th><th>Estimate</th></tr></thead><tbody></tbody></table>
+ <p id="mnote" role="status"></p>
+ <p class="src">These are estimates, and they drift past about 10 reps. Working up to a true one-rep max is hard on the body. If you are young, new to lifting or training alone, estimate from lighter sets and leave true maxes to a coach with a spotter.</p>
+ <div class="row"><button type="button" class="mini" id="tochart">Use it in the percentage chart</button></div>
+</div></details>
+
+<details class="drawer" id="percent"><summary><span class="plate"><b>Percentage chart</b><small>Every 5% of your max, ready to load</small></span><span class="pull" aria-hidden="true"></span></summary>
+<div class="tray">
+ <div class="fields"><label>Your one-rep max <input id="cw" type="number" inputmode="decimal" min="0" step="any" value="225"></label><label>Unit <select id="cu"><option value="lb">lb</option><option value="kg">kg</option></select></label></div>
+ <table class="t" id="ctab"><thead><tr><th>Percent</th><th>Weight</th><th>Typical reps</th><th>Each side</th></tr></thead><tbody></tbody></table>
+ <p class="src">Weights are rounded to something you can load. Reps are the usual range for that percent, not a promise.</p>
+</div></details>
+
+<details class="drawer" id="warm"><summary><span class="plate"><b>Warm-up ramp</b><small>Climb to your first working set</small></span><span class="pull" aria-hidden="true"></span></summary>
+<div class="tray">
+ <div class="fields"><label>Working weight <input id="ww" type="number" inputmode="decimal" min="0" step="any" value="225"></label><label>Unit <select id="wu"><option value="lb">lb</option><option value="kg">kg</option></select></label></div>
+ <table class="t" id="wtab"><thead><tr><th>Set</th><th>Weight</th><th>Reps</th><th>Each side</th></tr></thead><tbody></tbody></table>
+ <p id="wnote"></p>
+ <p class="src">Rest only as long as you need. The point is to practice the movement, not to get tired.</p>
+</div></details>
+
+<details class="drawer" id="timer"><summary><span class="plate"><b>Interval timer</b><small>EMOM, Tabata, AMRAP and your own</small></span><span class="pull" aria-hidden="true"></span></summary>
+<div class="tray">
+ <div class="modes" id="modes" role="group" aria-label="Timer type"></div>
+ <p id="mabout"></p>
+ <div class="fields" id="tfields"></div>
+ <p class="ptag" id="ttotal"></p>
+ <div id="ringbox" class="ready"><svg viewBox="0 0 220 220" role="img" aria-label="Progress ring"><circle class="ring-bg" cx="110" cy="110" r="96"/><circle class="ring-fg" id="ring" cx="110" cy="110" r="96"/></svg>
+  <div class="read"><span id="tphase">Ready</span><span id="tleft">0:00</span><span id="tround"></span></div></div>
+ <div class="rounds" id="tdots" aria-hidden="true"></div>
+ <div class="tctl"><button type="button" class="bb" id="tgo"><span>Start</span></button><button type="button" class="mini" id="treset">Reset</button><button type="button" class="mini" id="tplus" hidden>+1 round</button></div>
+ <div class="row center"><label class="check"><input type="checkbox" id="tsound" checked> Beeps</label><label class="check"><input type="checkbox" id="tbuzz" checked> Vibrate</label></div>
+ <p class="src">The screen stays on while the timer runs, where your browser allows it. iPhones play sounds but do not vibrate from a web page.</p>
+ <p class="sr" id="tsay" aria-live="polite"></p>
+</div></details>
+
+</div>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="iron.js"></script><script src="toolbox.js"></script>
+</body></html>

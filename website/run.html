@@ -35,6 +35,9 @@
 .m1 .lbtrack i{background:repeating-linear-gradient(115deg,#c49a45 0 14px,#ffe9a8 14px 28px)}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.you{font-weight:600;color:var(--brass)}
 [hidden]{display:none!important}
+.cast{border:3px solid var(--brass);border-radius:10px;padding:10px 18px;background:var(--panel);margin-block:18px}.cast h2{margin-top:6px}
+.cast .big{font:2.2rem var(--display);color:var(--brass);margin:0}.hrs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-block:8px;list-style:none}.hrs li{flex:0 0 66px;text-align:center;border:2px solid var(--iron);border-radius:8px;padding:4px 2px;background:var(--iron)}.hrs li.best{border-color:var(--brass)}.hrs b{display:block}.hrs small{display:block;color:var(--dim)}
+.hrs i{display:block;height:6px;margin:3px 6px;border-radius:3px;background:var(--brass)}
 </style></head><body>
 <main class="wrap">
 <h1>Run</h1>
@@ -48,6 +51,10 @@
 <form id="finishbox" novalidate hidden><div class="row"><label>How far did you go? (<span id="finalunit">mi</span>) <input id="finaldist" type="number" min="0" step="0.01" inputmode="decimal"></label><button class="bb"><span>Save run</span></button></div><p id="finishmsg" role="alert"></p></form>
 <div id="done" aria-live="polite"></div>
 <p>GPS needs the hosted site, location permission and this page open with the screen on. Only your time and distance are saved, never your route. Watch the road, not the screen.</p>
+<section class="cast" id="cast" aria-labelledby="casth"><h2 id="casth">Forge forecast</h2>
+<p>Find the best hour to run today. Tapping the button asks your browser for your location, rounds it to about a mile and gets the forecast from Open-Meteo. Nothing is saved.</p>
+<div class="row" style="justify-content:flex-start"><button type="button" class="bb" id="castgo"><span>Check the weather</span></button></div>
+<p id="castmsg" role="status"></p><div id="castout" hidden></div></section>
 <h2>Your runner level</h2>
 <div class="levels"><h3 id="rank"></h3><progress id="xpbar" max="1" value="0" aria-label="Progress to the next level"></progress><p id="xp"></p>
  <div class="row"><label>Runs I'm aiming for each week <select id="weekgoal"></select></label></div><div id="weekdots" aria-hidden="true"></div><p id="weektext"></p>
@@ -69,5 +76,5 @@
 <form id="manual" novalidate><div class="row"><label>Date <input id="mdate" type="date"></label><label><span>Distance (<span id="munit">mi</span>)</span> <input id="mdist" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Hours <input id="mh" type="number" min="0" max="48" inputmode="numeric"></label><label>Minutes <input id="mm" type="number" min="0" max="59" inputmode="numeric"></label><label>Seconds <input id="ms" type="number" min="0" max="59" inputmode="numeric"></label><button class="bb"><span>Add run</span></button></div><p id="manualmsg" role="status"></p></form>
 <h2>Run history</h2><ul id="history"></ul>
 </main>
-<script src="data.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="run.js"></script><script src="runboard.js"></script>
+<script src="data.js"></script><script src="config.js"></script><script src="common.js"></script><script src="auth.js"></script><script src="run.js"></script><script src="forecast.js"></script><script src="castui.js"></script><script src="runboard.js"></script>
 </body></html>

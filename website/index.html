@@ -79,6 +79,10 @@ a.chip:hover{background:var(--oxblood)}
  <a class="sign" href="run.html"><b>Run</b>Time runs and race your own records</a>
  <a class="sign" href="pr.html"><b>Personal records</b>Your best lifts and runs, and every one before</a>
  <a class="sign" href="board.html"><b>PR board</b>Friendly competition on lifts, reps and run times</a>
+  <a class="sign" href="calendar.html"><b>Wall calendar</b>Every workout and run on one page, with notes</a>
+ <a class="sign" href="ledger.html"><b>Iron Ledger</b>Quests, badges, streak freezes and your year</a>
+ <a class="sign" href="arena.html"><b>Arena</b>The Daily Hammer and crews to race</a>
+ <a class="sign" href="toolbox.html"><b>Toolbox</b>Plate loader, one-rep max, interval timer</a>
  <a class="sign" href="exercises.html"><b>Exercise library</b>897 movements to search and study</a>
  <a class="sign" href="splits.html"><b>Split builder</b>Try splits, rotations and schedules</a>
  <a class="sign" href="community.html"><b>Community plans</b>Share your routine and borrow others</a>
@@ -87,7 +91,7 @@ a.chip:hover{background:var(--oxblood)}
  <a class="sign" href="join.html"><b>Join the list</b>Hear when the app opens</a>
 </nav>
 </main>
-<script src="common.js"></script><script src="tour.js"></script>
+<script src="common.js"></script><script src="iron.js"></script><script src="tour.js"></script>
 <script>
 let plates=[45,25];const size={45:165,35:145,25:122,10:94,5:74,2.5:58};
 function draw(){for(const s of ['L','R'])$(s).replaceChildren(...plates.map(p=>{const d=el('div',{class:'pl'});d.style.height=size[p]+'px';return d}));$('total').textContent=(45+2*plates.reduce((a,b)=>a+b,0))+' lb'}
@@ -107,8 +111,11 @@ $('coins').append(barbell('Strip the bar',()=>{plates=[];draw()}));draw();
  if(dayOf){const rest=dayOf.type==='rest',label=cap(dayOf.type.replace(/[-_]/g,' '));
   tile('log.html','Today\'s workout',rest?'Rest day':doneToday?label+', done':label,rest?'Recover well. You can still stretch.':doneToday?'Logged. Add more if you like.':dayOf.count+' exercises. Open the log to start.',rest||doneToday?'':'go')}
  else tile('myplan.html','Start here','Build your plan','Answer a few questions and get a weekly routine.','go');
- const n=weekStreak([...log.map(s=>s.date),...runs.map(r=>r.date)]);
- if(n)tile('pr.html','Weekly streak',n+(n>1?' weeks':' week'),n>=4?'That is a real habit.':'Train or run once a week to keep it.');
+ let st={n:0,bank:0};try{st=Iron.streak(Iron.activeDates(Iron.read()))}catch{st={n:weekStreak([...log.map(s=>s.date),...runs.map(r=>r.date)]),bank:0}}
+ const n=st.n;
+ if(n)tile('ledger.html','Weekly streak',n+(n>1?' weeks':' week'),(n>=4?'That is a real habit.':'Train or run once a week to keep it.')+(st.bank?` ${st.bank} freeze${st.bank>1?'s':''} saved.`:''));
+ try{if(log.length){const r=Iron.report(Iron.read(),isoDay(),store.get('fg.unit','lb')==='kg'?'kg':'lb',{water:false});if(r.lines[0])tile('ledger.html#foreman','The Foreman says',r.lines[0].length>70?r.lines[0].slice(0,67).replace(/\s+\S*$/,'')+'...':r.lines[0],'Read this week\'s full report.')}}catch{}
+ try{const dd=store.get('fg.daily',{})[isoDay()];if(log.length||runs.length)tile('arena.html','Daily Hammer',dd&&typeof dd.score==='number'?'Done today':'New workout today',dd&&typeof dd.score==='number'?(dd.kind==='time'?runTime(dd.score):dd.score+' reps'):'One bodyweight workout for everyone.',dd?'':'go')}catch{}
  if(items.length||glasses){const kcal=Math.round(sum(items,m=>+m.t?.kcal||0));tile('nutrition.html','Food and water today',noNumbers?glasses+' glasses of water':kcal.toLocaleString('en-US')+' calories',noNumbers?items.length+' foods logged':glasses+' glasses of water, '+items.length+' foods logged')}
  else if(log.length||runs.length)tile('nutrition.html','Food and water today','Nothing logged yet','Add what you have eaten.');
  if(runs.length){const r=runs.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];tile('run.html','Latest run',(r.m/1609.344).toFixed(2)+' miles, '+runTime(r.s),niceDay(r.date))}
