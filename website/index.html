@@ -22,6 +22,7 @@
 .sign b{display:block;font:1.6rem var(--display)}
 
 .today{margin-top:28px;margin-bottom:28px;text-align:left}.today h2{text-align:center}
+.gbar{display:block;height:10px;border:2px solid var(--brass);border-radius:6px;margin-top:8px;overflow:hidden}.gbar u{display:block;height:100%;background:var(--brass)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .tile{display:block;text-decoration:none;background:var(--panel);border:2px solid var(--brass);border-radius:8px;padding:14px 16px}
 .tile:hover{background:var(--iron)}.tile small{display:block;color:var(--dim);font-weight:400}.tile b{display:block;font:1.35rem var(--display);color:var(--brass);margin:2px 0}
@@ -120,6 +121,19 @@ $('coins').append(barbell('Strip the bar',()=>{plates=[];draw()}));draw();
  if(items.length||glasses){const kcal=Math.round(sum(items,m=>+m.t?.kcal||0));tile('nutrition.html','Food and water today',noNumbers?glasses+' glasses of water':kcal.toLocaleString('en-US')+' calories',noNumbers?items.length+' foods logged':glasses+' glasses of water, '+items.length+' foods logged')}
  else if(log.length||runs.length)tile('nutrition.html','Food and water today','Nothing logged yet','Add what you have eaten.');
  if(runs.length){const r=runs.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];tile('run.html','Latest run',(r.m/1609.344).toFixed(2)+' miles, '+runTime(r.s),niceDay(r.date))}
+ // Pick up a session you started, a rest-day idea, this week's goals and anything new on the site.
+ try{const dr=store.get('fg.draft',null);if(dr&&dr.date===isoDay()&&Array.isArray(dr.ex)){const all=dr.ex.flatMap(x=>arr(x.sets)),dn=all.filter(t=>t&&t.done).length;
+  if(dn>0&&dn<all.length)tiles.unshift(el('a',{class:'tile go',href:'log.html'},el('small',{},'You started this today'),el('b',{},'Pick up where you left off'),el('span',{},`${dn} of ${all.length} sets done. Your weights are saved.`)))}}catch{}
+ try{if(dayOf&&dayOf.type==='rest'&&!doneToday){const ideas=[['Ten minutes of stretching','The warm-up page has a full routine.','warmup.html'],['A 20 minute easy walk','Walk outside if you can. Keep it relaxed.','run.html'],['Foam roll the sore spots','Two minutes per area. Stay off joints and bone.','warmup.html'],['Hips and shoulders mobility','Slow circles and holds. Nothing that pinches.','warmup.html']],n=Math.floor(new Date()/864e5)%ideas.length,x=ideas[n];
+  tiles.push(el('a',{class:'tile',href:x[2]},el('small',{},'Rest day idea'),el('b',{},x[0]),el('span',{},x[1])))}}catch{}
+ try{const g=store.get('fg.goals',null),ws=Iron.weekStart(isoDay()),we=Iron.addDays(ws,6),inW=x=>x>=ws&&x<=we;
+  const ds=new Set(log.map(s=>s.date).filter(inW)),rn=runs.filter(r=>inW(r.date)).length;
+  if(g&&(+g.sessions>0||+g.runs>0)){const parts=[];if(+g.sessions>0)parts.push(`${Math.min(ds.size,+g.sessions)} of ${+g.sessions} sessions`);if(+g.runs>0)parts.push(`${Math.min(rn,+g.runs)} of ${+g.runs} runs`);
+   const have=(+g.sessions>0?Math.min(ds.size,+g.sessions):0)+(+g.runs>0?Math.min(rn,+g.runs):0),want=(+g.sessions||0)+(+g.runs||0),hit=have>=want;
+   const t=el('a',{class:'tile',href:'settings.html#goals'},el('small',{},'This week\'s goal'),el('b',{},hit?'Goal hit':parts.join(', ')),el('span',{},hit?'You did what you set out to do. Anything extra is a bonus.':'Tap to change your goal.'),
+    el('i',{class:'gbar','aria-hidden':'true'},el('u',{style:'width:'+Math.round(100*have/want)+'%'})));tiles.push(t)}
+  else if(log.length>=3)tiles.push(el('a',{class:'tile',href:'settings.html#goals'},el('small',{},'Weekly goal'),el('b',{},'Set a goal'),el('span',{},'Pick how many sessions you want each week.')))}catch{}
+ try{if(store.get('fg.seen','')!==WHATS_NEW)tiles.push(el('a',{class:'tile go',href:'settings.html#new'},el('small',{},'What is new'),el('b',{},'New on Forge Gainz'),el('span',{},'See what was added.')))}catch{}
  if(tiles.length){$('tiles').replaceChildren(...tiles);$('today').hidden=false;if(dayOf||log.length||runs.length)document.querySelector('.crest').before($('today'))}})();
 
 // Wall clock, date, greeting and week strip. Everything is read from this browser only.

@@ -40,4 +40,19 @@ $('imp').onchange=async()=>{const f=$('imp').files[0];$('imp').value='';if(!f)re
   if(!await ask(`Replace the data on this device with ${keys.length} items from this backup? It overwrites matching items.`,'Replace'))return;
   for(const k of keys)localStorage.setItem(k,j.data[k]);applyLook();paint();msg.textContent=`Imported ${keys.length} items. Open any page to see them.`}
  catch{msg.textContent='That file is not a Forge Gainz backup, so nothing was changed.'}};
+/* ---------- weekly goals ---------- */
+(()=>{const g=store.get('fg.goals',{sessions:0,runs:0});
+ for(const[id,k,max]of[['gs','sessions',7],['gr','runs',7]]){const s=$(id);for(let i=0;i<=max;i++)s.append(el('option',{value:i},i?String(i):'No goal'));s.value=String(Math.min(max,Math.max(0,+g[k]||0)));
+  s.onchange=()=>{const v=store.get('fg.goals',{sessions:0,runs:0});v[k]=+s.value;store.set('fg.goals',v);const n=(+v.sessions||0),r=(+v.runs||0);$('goalmsg').textContent=n||r?`Saved. Your week: ${[n?n+' workout'+(n>1?'s':''):'',r?r+' run'+(r>1?'s':''):''].filter(Boolean).join(' and ')}.`:'Goal cleared.'}}})();
+/* ---------- what is new ---------- */
+const NEWS=[
+ ['Settings','Light or dark page, your own button and accent colors, and backups.'],
+ ['Repeat last time','One tap on the Log page fills in last session\'s weights and reps.'],
+ ['Ghost sets','Each set shows what you did last time, and tells you when you beat it.'],
+ ['Comeback mode','After two weeks away, the weights start lighter and build back up.'],
+ ['Weekly goals','Set workouts and runs per week and watch the home page fill in.'],
+ ['Pick up where you left off','A half-finished workout now has a shortcut on the home page.'],
+ ['Rest day ideas','Rest days suggest a stretch, a walk or mobility work.']];
+$('newlist').replaceChildren(...NEWS.map(([t,d])=>el('li',{},el('b',{},t+'. '),d)));
+store.set('fg.seen',WHATS_NEW);
 paint();

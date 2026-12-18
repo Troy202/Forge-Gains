@@ -19,6 +19,7 @@ function applyLook(){try{const r=document.documentElement,mode=pageMode();if(mod
  if(mode==='light')r.style.setProperty('--brass',fitTo(A,'#f0eadb',3));
  if(t&&t.glow)r.dataset.glow='1';else delete r.dataset.glow}catch{}}
 applyLook();
+const WHATS_NEW='2026-12-18';
 const $=id=>document.getElementById(id);
 function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k.startsWith('on'))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
 function barbell(text,onclick,extra={}){return el('button',{class:'bb',type:'button',onclick,...extra},el('span',{},text))}

@@ -25,6 +25,7 @@
 .preview .tag2{border:2px solid var(--brass);color:var(--brass);padding:4px 12px;border-radius:999px;font:1rem var(--display)}
 .bar{height:12px;border:2px solid var(--brass);border-radius:8px;flex:1 1 140px;position:relative;overflow:hidden;background:var(--iron)}.bar i{position:absolute;inset:0 35% 0 0;background:var(--brass)}
 #colornote{margin:8px 0 0;min-height:1.4em}
+.newlist{padding-left:18px;margin:0}.newlist li{margin:8px 0}.newlist b{font-family:var(--display);font-weight:400}
 .files{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
 .files input[type=file]{max-width:100%}
 </style></head><body>
@@ -61,6 +62,19 @@
 </div>
 <p id="datamsg" role="status"></p>
 <p class="src">A backup is a plain file with your data in it. Anyone who has it can read it, so keep it somewhere private. It never contains your password.</p>
+</section>
+<section class="crib" id="goals" aria-labelledby="goalh">
+<h2 id="goalh">Weekly goals</h2>
+<p>Pick what a good week looks like. The home page tracks it from Monday to Sunday.</p>
+<div class="pick">
+ <label for="gs">Workouts per week<select id="gs"></select></label>
+ <label for="gr">Runs per week<select id="gr"></select></label>
+</div>
+<p id="goalmsg" role="status"></p>
+</section>
+<section class="crib" id="new" aria-labelledby="newh">
+<h2 id="newh">What is new</h2>
+<ul id="newlist" class="newlist"></ul>
 </section>
 </div>
 </main>
