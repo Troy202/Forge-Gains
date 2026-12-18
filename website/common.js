@@ -137,6 +137,9 @@ const liftOf=id=>LIFTS.find(l=>l.ids.includes(id));
 const tierOf=e=>!e?'':liftOf(e.id)?.group==='primary'?'Primary':['strength','powerlifting','olympic weightlifting','strongman'].includes(e.category)?'Secondary':'';
 const tierTag=e=>{const t=tierOf(e);return t?el('span',{class:'tier '+t.toLowerCase()},t):null};
 // Under 18 through the year someone turns 18, going by whatever they have told us.
+// Posting to the shared boards and joining crews starts at 14, the same as accounts.
+const MIN_COMPETE=14;
+function canCompete(){const born=+store.get('fg.birthyear',0);return born?new Date().getFullYear()-born>=MIN_COMPETE:!isMinor()}
 function isMinor(){const born=+store.get('fg.birthyear',0),p=store.get('fg.profile',null);if(born)return new Date().getFullYear()-born<=18;
  return store.get('fg.current',null)?.profile?.age==='teen'||!!p&&p.band==='10'&&p.under18!=='no'}
 const isoDay=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;

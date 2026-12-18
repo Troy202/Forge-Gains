@@ -9,7 +9,7 @@ set role authenticated;
 select login('0a');
 select post_board_entry(2000,'Ann','bench',185,1,'open',current_date);
 select expect((select count(*) from board_entries)=1, 'adult can post');
-select expect_fail($$select post_board_entry(extract(year from now())::int-18,'Kid','bench',135,1,'open',current_date)$$, 'under 19 by year refused');
+select expect_fail($$select post_board_entry(extract(year from now())::int-13,'Kid','bench',135,1,'open',current_date)$$, 'under 14 by year refused');
 select expect_fail($$select post_board_entry(2000,'see www.spam.com','squat',225,1,'open',current_date)$$, 'links refused');
 select expect_fail($$select post_board_entry(2000,'Ann','bench',2000,1,'open',current_date)$$, 'unbelievable weight refused');
 select expect_fail($$select post_board_entry(2000,'Ann','nope',100,1,'open',current_date)$$, 'unknown lift refused');

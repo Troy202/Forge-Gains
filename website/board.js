@@ -63,7 +63,7 @@ $('lift').append(...GROUPS.map(([g,t])=>el('optgroup',{label:t},...EVENTS.filter
 function fields(){const k=kind($('lift').value);for(const n of document.querySelectorAll('[data-for]'))n.hidden=!n.dataset.for.split(' ').includes(k)}
 $('lift').onchange=()=>show_($('lift').value);fields();
 $('division').onchange=()=>{division=$('division').value;render()};
-const minor=isMinor();$('post').hidden=minor;$('teennote').hidden=!minor;
+const minor=!canCompete();$('post').hidden=minor;$('teennote').hidden=!minor;
 $('born').value=store.get('fg.birthyear','');$('author').value=store.get('fg.nick','');
 $('date').value=$('date').max=isoDay();
 // Arriving from a record on the PR page fills the form in.
@@ -77,7 +77,7 @@ $('post').onsubmit=async ev=>{ev.preventDefault();
  const reps=k==='lift'?Math.round(+$('reps').value):1;
  const range=k==='run'?`Enter a time from ${runTime(e.min)} to ${runTime(e.max)}.`:k==='reps'?`Enter ${e.min} to ${e.max} reps.`:`Enter a weight from ${e.min} to ${e.max} lb.`;
  const problem=author.length<2||author.length>24?'Add a nickname to show.':PRIVATE.test(author)?'No links, email addresses or phone numbers.':
-  !(born>=1900&&new Date().getFullYear()-born>=19)?'The board is for adults, 19 and up by the end of this year.':!(score>=e.min&&score<=e.max)?range:!(reps>=1&&reps<=30)?'Enter 1 to 30 reps.':!(date&&date<=isoDay())?'Check the date.':!$('agree').checked?'Tick the box to say this is a real result of yours.':'';
+  !(born>=1900&&new Date().getFullYear()-born>=MIN_COMPETE)?'The board is for ages 14 and up, by the end of this year.':!(score>=e.min&&score<=e.max)?range:!(reps>=1&&reps<=30)?'Enter 1 to 30 reps.':!(date&&date<=isoDay())?'Check the date.':!$('agree').checked?'Tick the box to say this is a real result of yours.':'';
  if(problem){say('postmsg',problem);return}
  if(!ready){store.set('fg.board',[{id:'local'+Date.now(),author,lift:e.key,score,reps,division:div,lifted_on:date,cheers:0},...local().filter(x=>x.lift!==e.key)]);say('postmsg','Saved on this device. Others will see it once the public board is switched on.')}
  else{if(!signedIn()){say('postmsg','Sign in on the Account page first.');return}say('postmsg','Posting.');

@@ -12,7 +12,7 @@ set role authenticated;
 select login('0a');
 select post_daily_score(2000,'Ann',current_date,'reps',87);
 select expect((select count(*) from daily_scores)=1, 'adult can post a daily score');
-select expect_fail($$select post_daily_score(extract(year from now())::int-18,'Kid',current_date,'reps',50)$$, 'under 19 refused');
+select expect_fail($$select post_daily_score(extract(year from now())::int-13,'Kid',current_date,'reps',50)$$, 'under 14 refused');
 select expect_fail($$select post_daily_score(2000,'Ann',current_date-5,'reps',50)$$, 'old day refused');
 select expect_fail($$select post_daily_score(2000,'Ann',current_date,'reps',99999)$$, 'unbelievable reps refused');
 select expect_fail($$select post_daily_score(2000,'Ann',current_date,'time',5)$$, 'impossible time refused');

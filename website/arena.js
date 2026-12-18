@@ -68,7 +68,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 paintMe();paint();
 
 /* ---------- today's scores (public board) ---------- */
-const minor=isMinor();
+const minor=!canCompete();
 async function loadScores(){const list=$('slist');
  if(!online()){list.replaceChildren(el('li',{class:'none'},'The shared board needs the account service, which is not switched on for this site. Your own scores above still work.'));$('pnote').textContent='';return}
  try{const asc=W.kind==='time',rows=await api(`/rest/v1/daily_scores?select=id,author,score&day=eq.${W.day}&kind=eq.${W.kind}&order=score.${asc?'asc':'desc'}&limit=20`);
@@ -80,22 +80,22 @@ async function report(id){if(!signedIn()){say('smsg','Sign in on the Account pag
  if(!await ask('Report this score as not believable? Three reports hide it until an admin looks.','Report'))return;
  try{await api('/rest/v1/daily_reports',{method:'POST',token:await token(),headers:{Prefer:'return=minimal'},body:{score_id:id}});say('smsg','Thanks. It has been reported.')}catch(e){say('smsg',e.status===409?'You already reported that score.':'That did not go through.')}}
 function showPost(){const can=online()&&signedIn()&&!minor&&lastScore!==null&&!!daily()[W.day];$('pform').hidden=!can;
- $('pnote').textContent=minor?'The shared board is for adults. Your scores stay on this device.':!online()?'':!signedIn()?'Sign in on the Account page to post your score.':lastScore===null?'Finish today\'s Hammer to post your score.':'';}
+ $('pnote').textContent=minor?'The shared board starts at age 14. Your scores stay on this device.':!online()?'':!signedIn()?'Sign in on the Account page to post your score.':lastScore===null?'Finish today\'s Hammer to post your score.':'';}
 $('pborn').value=store.get('fg.birthyear','');$('pnick').value=store.get('fg.nick','');
 $('pform').onsubmit=async e=>{e.preventDefault();const born=+$('pborn').value,nick=$('pnick').value.trim(),d=daily()[W.day];
  if(!d||d.kind!==W.kind){say('pmsg','Finish today\'s Hammer first.');return}
- if(!born||new Date().getFullYear()-born<19){say('pmsg','The shared board is for adults, 19 and over.');return}
+ if(!born||new Date().getFullYear()-born<MIN_COMPETE){say('pmsg','The shared board is for ages 14 and up.');return}
  if(nick.length<2||PRIVATE.test(nick)){say('pmsg','Use a nickname of 2 to 24 characters with no email, link or phone number.');return}
  if(!$('pagree').checked){say('pmsg','Tick the box to confirm.');return}
  say('pmsg','Posting.');try{await api('/rest/v1/rpc/post_daily_score',{method:'POST',token:await token(),body:{p_birth_year:born,p_author:nick,p_day:W.day,p_kind:d.kind,p_score:d.score}});
   store.set('fg.birthyear',born);store.set('fg.nick',nick);say('pmsg','You are on the board.');$('pagree').checked=false;celebrate();loadScores()}
- catch(err){say('pmsg',err.status===401||err.status===403?'Sign in again on the Account page.':/adult/.test(err.message)?'The shared board is for adults, 19 and over.':'That did not go through. Check the numbers and try again.')}};
+ catch(err){say('pmsg',err.status===401||err.status===403?'Sign in again on the Account page.':/14 or older/.test(err.message)?'The shared board is for ages 14 and up.':'That did not go through. Check the numbers and try again.')}};
 
 /* ---------- crews ---------- */
 const weekNow=()=>I.weekStart(today()),weekOf=w=>w==='last'?I.addDays(weekNow(),-7):weekNow();
 let which='this',crewsSeq=0;
 const rpc=async(name,body={})=>api('/rest/v1/rpc/'+name,{method:'POST',token:await token(),body});
-const errText=e=>e.status===401||e.status===403?'Sign in again on the Account page.':/adult/.test(e.message)?'Crews are for adults, 19 and over.':/3 crews/.test(e.message)?'You can be in 3 crews at most.':/full/.test(e.message)?'That crew is full (12 people).':/wrong codes/.test(e.message)?'Too many wrong codes. Wait a few minutes.':/duplicate|unique/i.test(e.message)?'That nickname is taken in this crew.':'That did not go through. Check what you typed and try again.';
+const errText=e=>e.status===401||e.status===403?'Sign in again on the Account page.':/14 or older/.test(e.message)?'Crews are for ages 14 and up.':/3 crews/.test(e.message)?'You can be in 3 crews at most.':/full/.test(e.message)?'That crew is full (12 people).':/wrong codes/.test(e.message)?'Too many wrong codes. Wait a few minutes.':/duplicate|unique/i.test(e.message)?'That nickname is taken in this crew.':'That did not go through. Check what you typed and try again.';
 function myWeek(){const days=I.byDay(I.read()),from=weekOf(which),to=I.addDays(from,6);let vol=0,sessions=0;for(const v of days.values())if(v.date>=from&&v.date<=to){vol+=v.vol;sessions+=v.sessions.length}return{vol:Math.round(vol),sessions}}
 async function crewList(){const seq=++crewsSeq,box=$('clist');
  let crews=[];try{crews=await rpc('my_crews')||[]}catch(e){say('cmsg',errText(e));return}
@@ -128,11 +128,11 @@ async function partnerStrip(c){let rows=[];try{rows=await rpc('crew_days_board',
  const stamp=el('button',{type:'button',class:'mini',onclick:async()=>{try{await rpc('post_crew_day',{p_crew:c.id,p_day:isoDay()});say('cmsg','Checked in for today.');celebrate();crewList()}catch(e){say('cmsg',errText(e))}}},'I trained today');
  return el('div',{},wrap,stamp)}
 function crewSetup(){
- if(minor){say('cstate','Crews are for adults, so they are switched off on this device. The Daily Hammer is for everyone.');return}
+ if(minor){say('cstate','Crews start at age 14, so they are switched off on this device. The Daily Hammer is for everyone.');return}
  if(!online()){say('cstate','Crews need the account service, which is not switched on for this site yet.');return}
  if(!signedIn()){say('cstate','Sign in on the Account page to start or join a crew.');return}
  $('cwrap').hidden=false;const born=store.get('fg.birthyear','');for(const id of['cborn','cjborn'])$(id).value=born;for(const id of['cnick','cjnick'])$(id).value=store.get('fg.nick','');
- const bad=(born,nick)=>!(+born&&new Date().getFullYear()-born>=19)?'Crews are for adults, 19 and over.':(nick.trim().length<2||PRIVATE.test(nick))?'Use a nickname of 2 to 20 characters with no email, link or phone number.':'';
+ const bad=(born,nick)=>!(+born&&new Date().getFullYear()-born>=MIN_COMPETE)?'Crews are for ages 14 and up.':(nick.trim().length<2||PRIVATE.test(nick))?'Use a nickname of 2 to 20 characters with no email, link or phone number.':'';
  $('cnew').onsubmit=async e=>{e.preventDefault();const name=$('cname').value.trim(),nick=$('cnick').value.trim(),born=+$('cborn').value,b=bad(born,nick);if(b||name.length<3||PRIVATE.test(name)){say('cmsg',b||'Use a crew name of 3 to 30 characters with no email, link or phone number.');return}
   try{await rpc('create_crew',{p_name:name,p_nick:nick,p_birth_year:born,p_partner:$('cpair').checked});store.set('fg.birthyear',born);store.set('fg.nick',nick);$('cname').value='';say('cmsg','Crew started. Your invite code is on the crew card.');celebrate();crewList()}catch(err){say('cmsg',errText(err))}};
  $('cjoin').onsubmit=async e=>{e.preventDefault();const code=$('ccode').value.trim().toUpperCase(),nick=$('cjnick').value.trim(),born=+$('cjborn').value,b=bad(born,nick);if(b){say('cmsg',b);return}

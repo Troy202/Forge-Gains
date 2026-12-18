@@ -1,4 +1,4 @@
--- Public PR board. Run after schema.sql. Adults only, self-reported, one entry per member per event.
+-- Public PR board. Run after schema.sql. Members 14 and up, self-reported, one entry per member per event.
 create table public.board_entries (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users on delete cascade,
@@ -76,7 +76,7 @@ create function public.post_board_entry(p_birth_year int, p_author text, p_lift 
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null or not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
-  if p_birth_year is null or extract(year from now())::int - p_birth_year < 19 then raise exception 'the board is for adults'; end if;
+  if p_birth_year is null or extract(year from now())::int - p_birth_year < 14 then raise exception 'the board needs an account holder 14 or older'; end if;
   if p_date is null or p_date > current_date + 1 or p_date < date '1950-01-01' then raise exception 'check the date'; end if;
   insert into public.board_entries as e (user_id, birth_year, author, lift, score, reps, division, lifted_on)
     values (auth.uid(), p_birth_year, p_author, p_lift, p_score, p_reps, p_division, p_date)

@@ -1,5 +1,5 @@
 -- Arena: the Daily Hammer scoreboard and Crews. Run after schema.sql and pr_board.sql.
--- Adults only (19+ by birth year, same rule as the PR board). Self-reported. No contact details in names.
+-- Members 14 and up by birth year, same rule as the PR board and accounts. Self-reported. No contact details in names.
 -- Every table is closed to the API. All reads and writes go through the functions below.
 
 /* ---------- Daily Hammer scores ---------- */
@@ -35,7 +35,7 @@ create function public.post_daily_score(p_birth_year int, p_author text, p_day d
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null or not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
-  if p_birth_year is null or extract(year from now())::int - p_birth_year < 19 then raise exception 'the scoreboard is for adults'; end if;
+  if p_birth_year is null or extract(year from now())::int - p_birth_year < 14 then raise exception 'the scoreboard needs an account holder 14 or older'; end if;
   -- Only today (give or take a day for time zones). No back-filling old days.
   if p_day is null or p_day < current_date - 1 or p_day > current_date + 1 then raise exception 'check the date'; end if;
   -- One score per day. A hidden one stays hidden and cannot be replaced.
@@ -116,7 +116,7 @@ revoke all on public.crews, public.crew_members, public.crew_weeks, public.crew_
 create function public.crew_adult(p_birth_year int) returns void language plpgsql stable security definer set search_path = '' as $$
 begin
   if auth.uid() is null or not public.access_ok() then raise exception 'not authorized' using errcode = '42501'; end if;
-  if p_birth_year is null or extract(year from now())::int - p_birth_year < 19 then raise exception 'crews are for adults'; end if;
+  if p_birth_year is null or extract(year from now())::int - p_birth_year < 14 then raise exception 'crews need an account holder 14 or older'; end if;
 end $$;
 
 create function public.create_crew(p_name text, p_nick text, p_birth_year int, p_partner boolean default false) returns text

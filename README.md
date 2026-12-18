@@ -76,7 +76,7 @@ one-rep max, percentage chart, warm-up ramp, interval timer), Arena (Daily Hamme
 gym mode, warm-up ramp sets, voice logging, plateau detective and "this hurts" swaps. The Run page gained the Forge forecast.
 
 Arena needs `supabase/arena.sql` (run after `schema.sql` and `pr_board.sql`). `supabase/test_arena.sql` holds its attack tests
-(passed on a local Postgres-compatible engine, not on Supabase itself). Everything in Arena is adults only (19+).
+(passed on a local Postgres-compatible engine, not on Supabase itself). Run `supabase/age_14.sql` once on a database that already ran `pr_board.sql`. The shared boards and crews are for ages 14 and up (the same minimum as accounts). Body photos, measurements and calorie tools stay hidden under 19.
 Admin review of reported Daily Hammer scores, PR board entries and shared plans is one queue on the Admin page.
 `arena.sql` now also holds training-partner crews (a crew capped at two, with `post_crew_day` and `crew_days_board`);
 `test_arena.sql` has 79 checks, run on a local Postgres-compatible engine only.
