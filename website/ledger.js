@@ -16,7 +16,7 @@ function quests(){const qs=L.quests(D,key,today,unit),reg=L.sealed(),season=L.se
  $('sline').textContent=`${last} day${last===1?'':'s'} left this month. ${sealedN} quest${sealedN===1?'':'s'} sealed this season${tier==='gold'?'.':`. Seal ${(tier==='silver'?12:tier==='bronze'?8:4)-sealedN} more for ${tier==='silver'?'gold':tier==='bronze'?'silver':'bronze'}.`}`;
  $('qlist').replaceChildren(...qs.map(q=>{const pct=Math.min(100,q.have/q.goal*100),b=el('i');b.style.width=pct+'%';
   return el('article',{class:'q'+(q.done?' done':''),'aria-label':`${q.name}: ${q.done?'sealed':L.showHave(q,unit)+' of '+L.showGoal(q,unit)}`},el('h4',{},q.name),el('p',{},q.desc),
-   el('div',{class:'bar',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(pct),'aria-label':q.name},b),el('p',{},`${L.showHave(q,unit)} of ${L.showGoal(q,unit)}`))}));
+   el('div',{class:'bar',role:'progressbar','aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(pct),'aria-label':q.name},b),el('p',{},q.id==='record'?`${Math.floor(q.have)} record${Math.floor(q.have)===1?'':'s'} broken this month`:`${L.showHave(q,unit)} of ${L.showGoal(q,unit)}`))}));
  const st=I.streak(I.activeDates(D),today);
  $('sn').textContent=st.n;$('stext').textContent=st.n?`week${st.n>1?'s':''} in a row. Best: ${st.best}.${st.frozen.length?` A freeze has covered ${st.frozen.length} missed week${st.frozen.length>1?'s':''}.`:''}`:'Train or run this week to start one.';
  $('sfreeze').replaceChildren(...[0,1].map(i=>el('i',{class:i<st.bank?'':'empty'})));

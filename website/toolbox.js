@@ -19,34 +19,37 @@ for(const id of UNITS){$(id).value=unit;$(id).onchange=()=>setUnit($(id).value)}
 /* ---------- plate loader ---------- */
 const KGCOL={25:'#c0392b',20:'#2f6db3',15:'#d4b52a',10:'#2e8b57',5:'#e9e0cc',2.5:'#c0392b',1.25:'#aeb4b9'};
 const PH={lb:{45:170,35:150,25:124,10:92,5:70,2.5:54},kg:{25:170,20:170,15:150,10:124,5:92,2.5:70,1.25:54}},PW={lb:{45:24,35:20,25:16,10:12,5:9,2.5:7},kg:{25:24,20:22,15:19,10:15,5:11,2.5:8,1.25:6}};
-let have=new Set(I.PLATES[unit]),side=[];
+let have=new Set(I.PLATES[unit]),side=[],manual=false;
 const sideText=(p,w)=>p.side.length?p.side.map(o=>o.n>1?`${o.n} x ${o.p}`:String(o.p)).join(' + ')+(p.ok?'':' (close)'):w>0&&p.ok?'bar only':'';
 function chips(){const set=I.PLATES[unit];if(![...have].every(p=>set.includes(p))||!have.size)have=new Set(set);
  $('pchips').replaceChildren(...set.map(p=>el('button',{type:'button','aria-pressed':String(have.has(p)),'aria-label':`${p} ${unit} plates`,onclick:()=>{have.has(p)?have.size>1&&have.delete(p):have.add(p);plateTool()}},String(p))));
- $('pcoins').replaceChildren(...set.map(p=>el('button',{type:'button',class:'coin','aria-label':`Add a ${p} ${unit} plate to each side`,onclick:()=>{if(side.length<12){side.push(p);side.sort((a,b)=>b-a);total()}}},String(p))));
+ $('pcoins').replaceChildren(...set.map(p=>el('button',{type:'button',class:'coin','aria-label':`Add a ${p} ${unit} plate to each side`,onclick:()=>{if(side.length<12){side.push(p);side.sort((a,b)=>b-a);manual=true;drawBar()}}},String(p))));
  const cur=$('pb').value;$('pb').replaceChildren(...I.BARS[unit].map(([w,t])=>el('option',{value:w},t)));if([...$('pb').options].some(o=>o.value===cur))$('pb').value=cur}
-function drawBar(list){const svg=svgEl('svg',{viewBox:'0 0 360 200',role:'img','aria-label':list.length?`One side of the bar: ${list.map(o=>`${o.n} of ${o.p}`).join(', ')}`:'Empty bar'});
- svg.append(svgEl('rect',{x:10,y:93,width:340,height:14,rx:4,fill:'#c9c4b8'}),svgEl('rect',{x:10,y:93,width:340,height:5,rx:2,fill:'#fff6'}),svgEl('rect',{x:30,y:76,width:12,height:48,rx:3,fill:'var(--brass)',stroke:'#17181a','stroke-width':2}));
- const flat=list.flatMap(o=>Array(o.n).fill(o.p)),totalW=flat.reduce((s,p)=>s+PW[unit][p]+3,0),k=Math.min(1,255/Math.max(totalW,1));let x=48;
- flat.forEach((p,i)=>{const h=PH[unit][p],w=PW[unit][p]*k,g=svgEl('g',{class:'pl',style:`animation-delay:${reduced()?0:i*70}ms`});
-  const fill=unit==='kg'?KGCOL[p]:'#2a2c2f',ink=unit==='kg'&&[5,1.25,15].includes(p)?'#17181a':'#e9e0cc';
-  g.append(svgEl('rect',{x,y:100-h/2,width:w,height:h,rx:4,fill,stroke:'#c49a45','stroke-width':2}));
-  if(w>=9)g.append(svgEl('text',{x:x+w/2,y:100,transform:`rotate(-90 ${x+w/2} 100)`,'text-anchor':'middle','dominant-baseline':'central',fill:ink,'font-size':12,'font-family':'Zilla Slab, Georgia, serif','font-weight':700},String(p)));
-  svg.append(g);x+=w+3*k});
- svg.append(svgEl('rect',{x:x+2,y:82,width:9,height:36,rx:3,fill:'var(--brass)',stroke:'#17181a','stroke-width':2}));
- $('bar').replaceChildren(svg)}
-function plateTool(){chips();const w=val('pw'),bar=+$('pb').value,set=[...have];
+function drawBar(){const flat=side,svg=svgEl('svg',{viewBox:'0 0 720 200',role:'img','aria-label':flat.length?`The loaded bar, each side: ${flat.join(', ')}`:'Empty bar'});
+ const defs=svgEl('defs'),gr=svgEl('linearGradient',{id:'steel',x1:0,y1:0,x2:0,y2:1});gr.append(svgEl('stop',{offset:'0','stop-color':'#eee'}),svgEl('stop',{offset:'1','stop-color':'#777'}));defs.append(gr);
+ svg.append(defs,svgEl('rect',{x:0,y:94,width:720,height:12,rx:6,fill:'url(#steel)'}));
+ const totalW=flat.reduce((s,p)=>s+PW[unit][p]+3,0),k=Math.min(1,150/Math.max(totalW,1)),GAP=62;
+ // Same look as the home page: black plates with a brass edge, biggest plate nearest the middle, both sides alike.
+ for(const dir of[-1,1]){let x=0;flat.forEach((p,i)=>{const h=PH[unit][p],w=PW[unit][p]*k,left=360+dir*(GAP+x)-(dir<0?w:0),g=svgEl('g',{class:'pl',style:`animation-delay:${reduced()?0:i*70}ms`});
+  const fill=unit==='kg'?KGCOL[p]:'#17181a',ink=unit==='kg'&&[5,1.25,15].includes(p)?'#17181a':'#e9e0cc';
+  g.append(svgEl('rect',{x:left,y:100-h/2,width:w,height:h,rx:5,fill,stroke:'#c49a45','stroke-width':2}));
+  if(w>=9)g.append(svgEl('text',{x:left+w/2,y:100,transform:`rotate(-90 ${left+w/2} 100)`,'text-anchor':'middle','dominant-baseline':'central',fill:ink,'font-size':12,'font-family':'Zilla Slab, Georgia, serif','font-weight':700},String(p)));
+  svg.append(g);x+=w+3*k})}
+  $('bar').replaceChildren(svg);total()}
+function plateTool(){manual=false;chips();const w=val('pw'),bar=+$('pb').value,set=[...have];
  for(const b of $('pchips').children)b.setAttribute('aria-pressed',String(have.has(+b.textContent)));
- if(!(w>0)){$('pside').textContent='';$('pnote').textContent='Enter a weight.';drawBar([]);return}
- if(w<bar){$('pside').textContent='Under the bar';$('pnote').textContent=`The bar alone is ${bar} ${unit}.`;drawBar([]);return}
+ if(!(w>0)){$('pside').textContent='';$('pnote').textContent='Enter a weight, or tap plates below to load the bar yourself.';side=[];drawBar();return}
+ if(w<bar){$('pside').textContent='Under the bar';$('pnote').textContent=`The bar alone is ${bar} ${unit}.`;side=[];drawBar();return}
  const p=I.platesFor(w,unit,bar,set);
  $('pside').textContent=p.side.length?`Each side: ${sideText(p,w)}`:'Just the bar';
  if(p.ok)$('pnote').textContent=`Loaded: ${fmt(p.loaded)} ${unit}.`;
  else{const small=Math.min(...set),up=p.loaded+2*small;$('pnote').textContent=`${fmt(w)} ${unit} cannot be loaded with these plates. Closest: ${fmt(p.loaded)} ${unit} (${fmt(w-p.loaded)} under) or ${fmt(up)} ${unit} (${fmt(up-w)} over).`}
- drawBar(p.side)}
+ side=p.side.flatMap(o=>Array(o.n).fill(o.p)).sort((a,b)=>b-a);drawBar()}
 function total(){const bar=+$('pb').value,sum=side.reduce((a,b)=>a+b,0);
- $('ptotal').textContent=`${fmt(bar+2*sum)} ${unit} total${side.length?`. Each side: ${side.join(' + ')}`:''}`}
-$('pclear').onclick=()=>{side=[];total()};$('pw').oninput=plateTool;$('pb').onchange=()=>{plateTool();total()};
+ if(manual){const g=[];for(const p of side){const l=g[g.length-1];l&&l.p===p?l.n++:g.push({p,n:1})}
+  $('pside').textContent=side.length?`Each side: ${g.map(o=>o.n>1?`${o.n} x ${o.p}`:o.p).join(' + ')}`:'Just the bar';$('pnote').textContent=`On the bar: ${fmt(bar+2*sum)} ${unit}.`}
+ $('ptotal').textContent=`${fmt(bar+2*sum)} ${unit} on the bar${side.length?`. Each side: ${side.join(' + ')}`:''}`}
+$('pclear').onclick=()=>{side=[];manual=true;drawBar()};$('pw').oninput=plateTool;$('pb').onchange=plateTool;
 
 /* ---------- one-rep max ---------- */
 function maxTool(){const w=val('mw'),r=Math.round(val('mr')),o=I.oneRepMax(w,r),body=$('mtab').tBodies[0];
