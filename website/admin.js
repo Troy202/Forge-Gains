@@ -25,6 +25,17 @@ function card(u){const who=u.email,btn=(t,run,cls='mini')=>el('button',{type:'bu
   btn('Remove and block',()=>act(u,`Remove ${who}, delete everything they saved and posted, and stop this email signing up again? The deletion cannot be undone.`,'Remove and block','admin_remove_user',{target:u.id,block:true},`${who} is removed and blocked.`))]:[];
  const tags=[u.role==='member'?null:el('span',{class:'tag gold'},u.role==='owner'?'Owner':'Admin'),u.suspended?el('span',{class:'tag red'},'Suspended'):null,u.two_step?el('span',{class:'tag'},'Two-step on'):null,u.must_change?el('span',{class:'tag'},'New password due'):null,mine(u)?el('span',{class:'tag'},'You'):null];
  return el('li',{},el('b',{},who),el('p',{class:'tags'},...tags.filter(Boolean)),el('p',{},`Joined ${when(u.created_at)}. Last sign-in ${when(u.last_sign_in_at)}.`),el('div',{class:'row'},...acts.filter(Boolean)))}
+// One queue for every kind of reported post. The database decides who may see or change them.
+const KINDS=[['Daily Hammer score','admin_reported_daily','admin_review_daily',r=>`${r.author}: ${r.kind==='time'?runTime(r.score):r.score+' reps'} on ${r.day}`],
+ ['PR board entry','admin_reported_entries','admin_review_entry',r=>`${r.author}: ${r.lift}, ${r.score}${r.reps>1?' x '+r.reps:''}`],
+ ['Shared plan','admin_reported_plans','admin_review_plan',r=>`${r.author}: ${r.title}${r.about?' - '+String(r.about).slice(0,120):''}`]];
+async function reports(){const items=[];
+ for(const[label,list,review,text]of KINDS){let rows=[];try{rows=(await call(list))||[]}catch{}
+  for(const r of rows){const decide=async keep=>{if(!keep&&!await ask(`Remove this ${label.toLowerCase()} for everyone? This cannot be undone.`,'Remove it'))return;
+    try{await call(review,{target:r.id,keep});say('msg',keep?'Put back.':'Removed.')}catch{say('msg','That did not go through. Refresh and try again.')}await reports()};
+   items.push(el('li',{},el('p',{class:'tags'},el('span',{class:'tag'},label),r.hidden?el('span',{class:'tag red'},'Hidden'):null,el('span',{class:'tag'},`${r.reports} report${+r.reports===1?'':'s'}`)),el('p',{},text(r)),
+    el('div',{class:'row'},el('button',{type:'button',class:'mini','aria-label':`Keep ${label}`,onclick:()=>decide(true)},'Keep'),el('button',{type:'button',class:'mini','aria-label':`Remove ${label}`,onclick:()=>decide(false)},'Remove'))))}}
+ $('reports').replaceChildren(...(items.length?items:[el('li',{},'Nothing has been reported.')]))}
 async function load(){
  try{users=(await call('admin_list_users',{search:$('search').value.trim()}))||[];
   $('count').textContent=users.length===500?'Showing the newest 500. Search by email to find others.':`${users.length} account${users.length===1?'':'s'}.`;
@@ -32,6 +43,7 @@ async function load(){
   const blocked=(await call('admin_blocked_emails'))||[];
   $('blocked').replaceChildren(...blocked.map(e=>el('li',{},el('span',{},e),el('button',{type:'button',class:'mini','aria-label':'Unblock '+e,onclick:()=>act(null,`Let ${e} sign up again?`,'Unblock','admin_unblock_email',{address:e},`${e} is unblocked.`)},'Unblock'))));
   if(!blocked.length)$('blocked').append(el('li',{},'Nobody is blocked.'));
+  await reports();
   const log=(await call('admin_activity'))||[];
   $('activity').replaceChildren(...log.map(l=>el('li',{},`${new Date(l.at).toLocaleString('en-US')}: ${l.actor_email} ${WORDS[l.action]||l.action} ${l.target_email||''}`)));
   if(!log.length)$('activity').append(el('li',{},'No admin actions yet.'))}
