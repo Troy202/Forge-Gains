@@ -17,7 +17,7 @@ function note(){const c=cur(),n=$('colornote');const onBtn=bestOn(c.o),r=contras
  n.textContent=msgs.join(' ')||'Text on buttons and accents stays readable with these colors.'}
 function paint(){const c=cur(),m=store.get('fg.mode','dark');
  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===m));
- $('cb').value=c.o;$('ca').value=c.a;$('cbname').textContent=nameOf(c.o);$('caname').textContent=nameOf(c.a);
+ $('cb').value=c.o;$('ca').value=c.a;$('cbname').textContent=c.o.toUpperCase();$('caname').textContent=c.a.toUpperCase();
  for(const b of $('sw').children)b.setAttribute('aria-pressed',String(b.dataset.a===c.a&&b.dataset.o===c.o));note()}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{store.set('fg.mode',b.dataset.mode);applyLook();paint()};
 matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{applyLook();paint()});
