@@ -86,7 +86,7 @@ const elapsed=()=>Math.min(total,banked+(running?(Date.now()-began)/1000:0));
 const startOf=i=>steps.slice(0,i).reduce((s,x)=>s+x.secs,0);
 function at(t){let sum=0;for(let i=0;i<steps.length;i++){if(t<sum+steps[i].secs)return[i,t-sum];sum+=steps[i].secs}return[steps.length-1,steps.at(-1).secs]}
 
-function beep(high){if(!prefs.beep||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;o.frequency.value=high?880:620;g.gain.setValueAtTime(.18,now);g.gain.exponentialRampToValueAtTime(.001,now+.35);o.connect(g).connect(audio.destination);o.start(now);o.stop(now+.36)}catch{}}
+function beep(high){if(!prefs.beep||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;Sfx.tune(o,high?880:620);g.gain.setValueAtTime(.18,now);g.gain.exponentialRampToValueAtTime(.001,now+.35);o.connect(g).connect(audio.destination);o.start(now);o.stop(now+.36)}catch{}}
 
 function showStep(i){const s=steps[i];shown=i;
  const art=s.lift?demo(s.lift):Figures.make(s.id,s.name+' demonstration');

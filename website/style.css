@@ -73,3 +73,11 @@ footer a{display:inline-block;padding:10px 4px}
 @media(min-width:701px){header.top nav a{padding:6px 9px}}
 
 input[type=number],select{min-height:36px}
+
+.gl{border-bottom:1.5px dotted var(--brass);cursor:help}.gl:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#gltip{position:absolute;z-index:60;background:var(--iron);color:var(--chalk);border:2px solid var(--brass);border-radius:6px;padding:8px 12px;box-shadow:4px 5px 0 #0006;font:.95rem/1.4 var(--body)}
+:root[data-mode=light] #gltip{--iron:#17181a;--chalk:#e9e0cc;color:#e9e0cc}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:70;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;max-width:min(94vw,520px);background:var(--iron);color:var(--chalk);border:2px solid var(--brass);border-radius:8px;padding:10px 14px;box-shadow:5px 6px 0 #0006}
+:root[data-mode=light] .upd{--iron:#17181a;--chalk:#e9e0cc;color:#e9e0cc}
+.upd .mini{text-decoration:none;display:inline-flex;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

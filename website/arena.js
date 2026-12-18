@@ -44,7 +44,7 @@ $('dmoves').replaceChildren(...W.moves.map(m=>el('li',{},el('b',{},String(m.reps
 $('dscale').textContent=W.format==='amrap'?`One round is ${W.per} reps. Tap +1 round each time you finish one.`:`One round is ${W.per} reps. Tap +1 round as you go so you can see where you are.`;
 let t0=0,tick=0,running=false,rounds=0,lock=null,audio=null,elapsed=0,sounds=true;
 const secs=()=>running?(Date.now()-t0)/1000:elapsed;
-const beep=(f=880,l=.2)=>{if(!sounds)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+l)}catch{}};
+const beep=(f=880,l=.2)=>{if(!sounds)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;Sfx.tune(o,f);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+l)}catch{}};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 async function awake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener?.('release',()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch{}}
 const paint=()=>{const s=secs();$('dclock').textContent=W.format==='amrap'?runTime(Math.max(0,Math.ceil(W.minutes*60-s))):runTime(s);

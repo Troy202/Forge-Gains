@@ -20,11 +20,13 @@
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
 .swatches button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:76px;background:var(--iron);color:var(--chalk);border:2px solid #e9e0cc33;border-radius:8px;cursor:pointer;padding:10px 6px;font:600 .9rem var(--body)}
 .swatches button[aria-pressed=true]{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}
+.swatches button[disabled]{opacity:.55;cursor:not-allowed}.swatches small{font-weight:400;color:var(--dim);text-align:center}
 .swatches .sw{display:flex;border-radius:999px;overflow:hidden;border:2px solid #0006}.swatches .sw i{display:block;width:26px;height:20px}
 .preview{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px;padding:14px;background:var(--charcoal);border:1.5px dashed #8886;border-radius:8px}
 .preview .tag2{border:2px solid var(--brass);color:var(--brass);padding:4px 12px;border-radius:999px;font:1rem var(--display)}
 .bar{height:12px;border:2px solid var(--brass);border-radius:8px;flex:1 1 140px;position:relative;overflow:hidden;background:var(--iron)}.bar i{position:absolute;inset:0 35% 0 0;background:var(--brass)}
 #colornote{margin:8px 0 0;min-height:1.4em}
+.crib dt{font-family:var(--display);margin-top:10px}.crib dd{margin:2px 0 0}
 .newlist{padding-left:18px;margin:0}.newlist li{margin:8px 0}.newlist b{font-family:var(--display);font-weight:400}
 .files{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
 .files input[type=file]{max-width:100%}
@@ -63,6 +65,13 @@
 <p id="datamsg" role="status"></p>
 <p class="src">A backup is a plain file with your data in it. Anyone who has it can read it, so keep it somewhere private. It never contains your password.</p>
 </section>
+<section class="crib" id="gear" aria-labelledby="gearh">
+<h2 id="gearh">Sounds and clock</h2>
+<p id="gearrank"></p>
+<h3 id="sfxh">Timer sound</h3><div class="swatches" id="sfxlist" role="group" aria-labelledby="sfxh"></div>
+<div class="row left"><button type="button" class="mini" id="sfxtry">Play a test beep</button></div>
+<h3 id="faceh">Home clock face</h3><div class="swatches" id="facelist" role="group" aria-labelledby="faceh"></div>
+</section>
 <section class="crib" id="goals" aria-labelledby="goalh">
 <h2 id="goalh">Weekly goals</h2>
 <p>Pick what a good week looks like. The home page tracks it from Monday to Sunday.</p>
@@ -72,11 +81,21 @@
 </div>
 <p id="goalmsg" role="status"></p>
 </section>
+<section class="crib" id="water" aria-labelledby="waterh"><h2 id="waterh">Water reminders</h2>
+<p>A nudge to drink water. It only works while a Forge Gainz page is open in a tab or on your screen, because a website cannot wake your phone by itself.</p>
+<div class="pick"><label for="won"><input type="checkbox" id="won" style="min-height:0"> Remind me</label>
+<label for="wev">Every<select id="wev"></select></label><label for="wfrom">From<select id="wfrom"></select></label><label for="wto">Until<select id="wto"></select></label></div>
+<p id="wmsg" role="status"></p></section>
+<section class="crib" id="report" aria-labelledby="reph"><h2 id="reph">Report a problem</h2>
+<p>Describe what went wrong. The report adds your browser, screen size and site version, and never includes your workouts, food or account details.</p>
+<label for="rtext" class="sr">What went wrong</label><textarea id="rtext" maxlength="1500" style="width:100%;min-height:100px" placeholder="What did you do, what did you expect, and what happened instead?"></textarea>
+<div class="row left"><span id="rcopy"></span><a class="mini" id="rmail" hidden style="display:none;text-decoration:none">Email it</a></div><p id="rmsg" role="status"></p></section>
+<section class="crib" id="words" aria-labelledby="wordsh"><h2 id="wordsh">Training words</h2><dl id="wordlist"></dl></section>
 <section class="crib" id="new" aria-labelledby="newh">
 <h2 id="newh">What is new</h2>
 <ul id="newlist" class="newlist"></ul>
 </section>
 </div>
 </main>
-<script src="data.js"></script><script src="common.js"></script><script src="settings.js"></script>
+<script src="config.js"></script><script src="data.js"></script><script src="common.js"></script><script src="pr.js"></script><script src="iron.js"></script><script src="settings.js"></script>
 </body></html>

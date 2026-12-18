@@ -40,10 +40,35 @@ $('imp').onchange=async()=>{const f=$('imp').files[0];$('imp').value='';if(!f)re
   if(!await ask(`Replace the data on this device with ${keys.length} items from this backup? It overwrites matching items.`,'Replace'))return;
   for(const k of keys)localStorage.setItem(k,j.data[k]);applyLook();paint();msg.textContent=`Imported ${keys.length} items. Open any page to see them.`}
  catch{msg.textContent='That file is not a Forge Gainz backup, so nothing was changed.'}};
+/* ---------- sounds and clock faces, unlocked by rank ---------- */
+(()=>{let ri=0;try{const rk=Iron.rank(Iron.read().log);ri=rk.i;$('gearrank').textContent=`Your rank: ${rk.name}. ${rk.next?`Reach ${rk.next} to unlock more.`:'Everything is unlocked.'}`}catch{ri=rankIndex();$('gearrank').textContent='Log workouts to rank up and unlock more.'}
+ store.set('fg.rank',ri);
+ const RN=['Apprentice','Journeyman','Ironworker','Foreman','Master smith','Forge legend'];
+ const draw=(box,list,key)=>{const cur=store.get(key,list[0].id);box.replaceChildren(...list.map(x=>{const open=x.rank<=ri;return el('button',{type:'button','aria-pressed':String(cur===x.id&&open),disabled:!open,onclick:()=>{store.set(key,x.id);if(key==='fg.sfx')play(x);draw(box,list,key)}},el('b',{},x.name),el('small',{},open?x.about:'Locked. Reach '+RN[x.rank]+'.'))}))};
+ const play=x=>{try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=880*x.mult;if(x.type)o.type=x.type;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.55)}catch{}};
+ $('sfxtry').onclick=()=>play(chosen(SOUNDS,'fg.sfx'));draw($('sfxlist'),SOUNDS,'fg.sfx');draw($('facelist'),FACES,'fg.face')})();
 /* ---------- weekly goals ---------- */
 (()=>{const g=store.get('fg.goals',{sessions:0,runs:0});
  for(const[id,k,max]of[['gs','sessions',7],['gr','runs',7]]){const s=$(id);for(let i=0;i<=max;i++)s.append(el('option',{value:i},i?String(i):'No goal'));s.value=String(Math.min(max,Math.max(0,+g[k]||0)));
   s.onchange=()=>{const v=store.get('fg.goals',{sessions:0,runs:0});v[k]=+s.value;store.set('fg.goals',v);const n=(+v.sessions||0),r=(+v.runs||0);$('goalmsg').textContent=n||r?`Saved. Your week: ${[n?n+' workout'+(n>1?'s':''):'',r?r+' run'+(r>1?'s':''):''].filter(Boolean).join(' and ')}.`:'Goal cleared.'}}})();
+$('wordlist').replaceChildren(...GLOSSARY.flatMap(g=>[el('dt',{},g[1]),el('dd',{},g[2])]));
+/* ---------- water reminders ---------- */
+(()=>{const w=store.get('fg.water',{on:false,every:2,from:8,to:20});
+ for(const[id,vals,fmt]of[['wev',[1,2,3,4],v=>v+' hour'+(v>1?'s':'')],['wfrom',[5,6,7,8,9,10],v=>v+':00'],['wto',[17,18,19,20,21,22],v=>v+':00']]){const s=$(id);for(const v of vals)s.append(el('option',{value:v},fmt(v)))}
+ $('wev').value=String(w.every||2);$('wfrom').value=String(w.from||8);$('wto').value=String(w.to||20);$('won').checked=!!w.on;
+ const save=async()=>{const v={on:$('won').checked,every:+$('wev').value,from:+$('wfrom').value,to:+$('wto').value,last:store.get('fg.water',{}).last||0};store.set('fg.water',v);
+  if(!v.on){$('wmsg').textContent='Reminders are off.';return}
+  let note='';try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch{}
+  note='Notification' in window&&Notification.permission==='granted'?'You will get a notification while a Forge Gainz page is open.':'You will see a reminder banner while a Forge Gainz page is open. Allow notifications in your browser if you would like a pop-up instead.';
+  $('wmsg').textContent=`On: every ${v.every} hour${v.every>1?'s':''} from ${v.from}:00 until ${v.to}:00. ${note}`};
+ for(const id of['won','wev','wfrom','wto'])$(id).onchange=save})();
+/* ---------- report a problem ---------- */
+(()=>{const info=()=>{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('fg.'))keys.push(k)}
+  return `Page: ${document.referrer?document.referrer.split('/').pop().split('?')[0]:'settings'}\nSite version: ${WHATS_NEW}\nBrowser: ${navigator.userAgent}\nScreen: ${innerWidth}x${innerHeight}, ${devicePixelRatio}x\nSaved items on this device: ${keys.length}\nPage color: ${pageMode()}\nTime: ${new Date().toString()}`};
+ const text=()=>`What went wrong:\n${$('rtext').value.trim()||'(not written yet)'}\n\n${info()}`;
+ const to=(window.FORGE_CONFIG||{}).contactEmail;
+ if(to){const a=$('rmail');a.hidden=false;a.style.display='inline-flex';a.href='mailto:'+to+'?subject='+encodeURIComponent('Forge Gainz problem report')+'&body='+encodeURIComponent(text());$('rtext').oninput=()=>{a.href='mailto:'+to+'?subject='+encodeURIComponent('Forge Gainz problem report')+'&body='+encodeURIComponent(text())}}
+ $('rcopy').append(barbell('Copy report',async()=>{try{await navigator.clipboard.writeText(text());$('rmsg').textContent='Copied. Paste it into a message to the Forge Gainz team.'}catch{$('rtext').value=text();$('rtext').select();$('rmsg').textContent='Your browser blocked copying. The report is in the box so you can copy it yourself.'}}))})();
 /* ---------- what is new ---------- */
 const NEWS=[
  ['Settings','Light or dark page, your own button and accent colors, and backups.'],
@@ -52,6 +77,9 @@ const NEWS=[
  ['Comeback mode','After two weeks away, the weights start lighter and build back up.'],
  ['Weekly goals','Set workouts and runs per week and watch the home page fill in.'],
  ['Pick up where you left off','A half-finished workout now has a shortcut on the home page.'],
+ ['Water reminders','A nudge to drink water, while a page is open.'],
+ ['Report a problem','A button that gathers the details for you.'],
+ ['Sound packs and clock faces','Unlock new timer sounds and home clock faces as your rank climbs.'],
  ['Rest day ideas','Rest days suggest a stretch, a walk or mobility work.']];
 $('newlist').replaceChildren(...NEWS.map(([t,d])=>el('li',{},el('b',{},t+'. '),d)));
 store.set('fg.seen',WHATS_NEW);

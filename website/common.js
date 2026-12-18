@@ -20,6 +20,55 @@ function applyLook(){try{const r=document.documentElement,mode=pageMode();if(mod
  if(t&&t.glow)r.dataset.glow='1';else delete r.dataset.glow}catch{}}
 applyLook();
 const WHATS_NEW='2026-12-18';
+
+// Sound packs and clock faces. Each unlocks at a rank, like the colors in the Ledger wardrobe.
+const SOUNDS=[{id:'classic',name:'Classic beep',rank:0,type:null,mult:1,about:'The original timer tone.'},
+ {id:'soft',name:'Soft tone',rank:0,type:'sine',mult:.75,about:'Rounder and quieter on the ears.'},
+ {id:'arcade',name:'Arcade',rank:1,type:'square',mult:1.25,about:'Bright and chirpy.'},
+ {id:'anvil',name:'Anvil',rank:2,type:'triangle',mult:.5,about:'A deep clang, like iron on iron.'},
+ {id:'bell',name:'Foreman\'s bell',rank:3,type:'sine',mult:1.5,about:'A clear shop bell.'},
+ {id:'legend',name:'Legend horn',rank:5,type:'sawtooth',mult:.7,about:'Big and brassy. Earned the hard way.'}];
+const FACES=[{id:'ivory',name:'Ivory and brass',rank:0,rim:'#c49a45',rim2:'#8a6a2a',face:'#efe6cf',ink:'#17181a',hot:'#9e3b2e',about:'The original.'},
+ {id:'slate',name:'Slate',rank:1,rim:'#92a0a8',rim2:'#4d5961',face:'#2a2d30',ink:'#e9e0cc',hot:'#e8924a',about:'Dark face, warm hand.'},
+ {id:'blueprint',name:'Blueprint',rank:2,rim:'#c49a45',rim2:'#8a6a2a',face:'#1f4e79',ink:'#dbe9f5',hot:'#ffd36b',about:'Drafting-table blue.'},
+ {id:'copper',name:'Copper',rank:3,rim:'#c9783f',rim2:'#7b4120',face:'#ecd9c0',ink:'#3a1f10',hot:'#2f6b5c',about:'Warm copper with a green hand.'},
+ {id:'obsidian',name:'Obsidian gold',rank:5,rim:'#ffd36b',rim2:'#9a7420',face:'#101112',ink:'#ffd36b',hot:'#ff6a4a',about:'Gold on black. Forge legends only.'}];
+let _ri=null;
+// The rank is worked out where the full history is loaded and remembered for pages that only need the number.
+function rankIndex(){if(_ri!==null)return _ri;try{_ri=Iron.rank(Iron.read().log).i;store.set('fg.rank',_ri)}catch{_ri=Math.max(0,Math.min(5,+store.get('fg.rank',0)||0))}return _ri}
+function chosen(list,key){const id=store.get(key,list[0].id),i=list.find(x=>x.id===id)||list[0];return i.rank<=rankIndex()?i:list[0]}
+const Sfx={pack:()=>chosen(SOUNDS,'fg.sfx'),
+ // Call right after creating an oscillator: sets its pitch and wave for the chosen pack.
+ tune(o,freq,base){const p=this.pack();o.frequency.value=freq*p.mult;if(p.type)o.type=p.type;else if(base)o.type=base}};
+
+// Plain-language help for training words. The first time a term shows in a page's main text it gets a dotted underline; tap or focus it for the meaning.
+const GLOSSARY=[['RPE','RPE','Rate of perceived exertion. How hard a set felt from 1 (very easy) to 10 (you could not do one more rep).'],
+ ['deload','deload','A lighter week of training so your body can recover before you build back up.'],
+ ['superset','superset','Two exercises done back to back with no rest between them.'],
+ ['AMRAP','AMRAP','As many rounds or reps as possible in the time given.'],
+ ['EMOM','EMOM','Every minute on the minute. Start a set at the top of each minute and rest whatever time is left.'],
+ ['1RM','one-rep max','The heaviest weight you could lift one time with good form. Also written 1RM.'],
+ ['overload','progressive overload','Slowly adding weight, reps or sets so your body keeps adapting.'],
+ ['hypertrophy','hypertrophy','Muscle growth.'],
+ ['dropset','drop set','After a hard set, lower the weight and keep going without resting.'],
+ ['working','working set','A hard set that counts toward your training, as opposed to a warm-up set.'],
+ ['plateau','plateau','A stretch where your numbers stop going up.'],
+ ['PR','PR','Personal record. Your best ever for a lift, rep count or run time.']];
+(()=>{const m=document.querySelector('main');if(!m)return;
+ const pats=[['RPE',/\bRPE\b/],['deload',/\bdeload(?:s|ed)?\b/i],['superset',/\bsuperset(?:s)?\b/i],['AMRAP',/\bAMRAP\b/],['EMOM',/\bEMOM\b/],['1RM',/\b(?:one-rep max|1RM)\b/i],['overload',/\bprogressive overload\b/i],['hypertrophy',/\bhypertrophy\b/i],['dropset',/\bdrop sets?\b/i],['working',/\bworking sets?\b/i],['plateau',/\bplateaus?\b/i]];
+ const used=new Set(),skip='script,style,a,button,label,input,textarea,select,option,dialog,summary,h1,h2,h3,h4,[contenteditable],.gl,[hidden],svg,canvas,nav,.tour';
+ const tip=el('div',{id:'gltip',role:'tooltip',hidden:true});document.body.append(tip);
+ let open=null;const hide=()=>{tip.hidden=true;open?.removeAttribute('aria-describedby');open=null};
+ const show=t=>{open?.removeAttribute('aria-describedby');open=t;tip.textContent=t.dataset.tip;tip.hidden=false;t.setAttribute('aria-describedby','gltip');
+  const r=t.getBoundingClientRect(),w=Math.min(280,innerWidth-24);tip.style.maxWidth=w+'px';tip.style.left=Math.max(12,Math.min(scrollX+r.left,scrollX+innerWidth-w-12))+'px';tip.style.top=(scrollY+r.bottom+8)+'px'};
+ document.addEventListener('click',ev=>{const t=ev.target.closest?.('.gl');if(t){ev.preventDefault();open===t?hide():show(t)}else hide()});
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hide();else if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList?.contains('gl')){ev.preventDefault();open===ev.target?hide():show(ev.target)}});
+ const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),nodes=[];let n;while(n=w.nextNode()){if(n.textContent.trim().length>2&&!n.parentElement.closest(skip))nodes.push(n)}
+ for(const node of nodes){let text=node.textContent,hit=null;
+  for(const[k,re]of pats){if(used.has(k))continue;const x=re.exec(text);if(x&&(!hit||x.index<hit.i))hit={k,i:x.index,s:x[0]}}
+  if(!hit)continue;used.add(hit.k);const g=GLOSSARY.find(x=>x[0]===hit.k),after=text.slice(hit.i+hit.s.length);
+  const span=el('span',{class:'gl',tabindex:'0',role:'button','data-tip':g[2],'aria-label':hit.s+': what is this?'});span.textContent=hit.s;
+  const frag=document.createDocumentFragment();frag.append(text.slice(0,hit.i),span,after);node.replaceWith(frag)}})();
 const $=id=>document.getElementById(id);
 function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k.startsWith('on'))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
 function barbell(text,onclick,extra={}){return el('button',{class:'bb',type:'button',onclick,...extra},el('span',{},text))}
@@ -40,8 +89,11 @@ const more=el('button',{type:'button','aria-expanded':'false','aria-controls':'m
 document.body.append(sheet,el('nav',{class:'tabbar','aria-label':'Main'},...tabs.map(([h,t])=>el('a',{href:h,'aria-current':h===cur?'page':false},t)),more));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){sheet.hidden=true;more.setAttribute('aria-expanded','false')}});
 // Works offline once it is hosted. Previews and local files skip this.
-if(location.protocol==='https:'&&window.top===window&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.body.append(el('div',{class:'wrap'},el('footer',{},el('p',{},el('a',{href:'about.html'},'About'),' and ',el('a',{href:'join.html'},'join the launch list'),'. Read our ',el('a',{href:'privacy.html'},'privacy and health data notice'),'.'),'Forge Gainz is in development for iPhone and is not on the App Store yet. Training and food information here is general, not medical advice. New and young lifters should learn each movement with light weight and a qualified adult or coach.')))})();
+if(location.protocol==='https:'&&window.top===window&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(reg=>{
+ // When a newer copy of the site finishes installing while a page is open, offer a reload. Nothing reloads by itself, so a workout in progress is safe.
+ const offer=()=>{if(document.getElementById('upd'))return;const b=el('div',{id:'upd',role:'status',class:'upd'},el('span',{},'A new version of Forge Gainz is ready.'),el('button',{type:'button',class:'mini',onclick:()=>location.reload()},'Reload now'),el('button',{type:'button',class:'mini',onclick:()=>b.remove()},'Later'));document.body.append(b)};
+ if(navigator.serviceWorker.controller)reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer()})})}).catch(()=>{});
+document.body.append(el('div',{class:'wrap'},el('footer',{},el('p',{},el('a',{href:'about.html'},'About'),' and ',el('a',{href:'join.html'},'join the launch list'),'. Read our ',el('a',{href:'privacy.html'},'privacy and health data notice'),'. Something wrong? ',el('a',{href:'settings.html#report'},'Report a problem'),'.'),'Forge Gainz is in development for iPhone and is not on the App Store yet. Training and food information here is general, not medical advice. New and young lifters should learn each movement with light weight and a qualified adult or coach.')))})();
 // Exercise data: [id,name,muscles,equipment,level,category,steps]
 const EX=(window.EXERCISES||[]).map(r=>({id:r[0],name:r[1],muscles:r[2],equipment:r[3],level:r[4],category:r[5],steps:r[6]}));
 const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
@@ -99,3 +151,14 @@ function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)r
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const isTimed=e=>e.category==='cardio'||e.category==='stretching'||/Plank|Hold|Wall Sit/.test(e.name);
 function demo(e){return window.Figures&&Figures.has(e.id)?Figures.make(e.id,e.name+' demonstration'):el('div',{class:'demo none'},'Written steps only for this one.')}
+
+// Water reminders. They run only while a Forge Gainz page is open, because a website cannot wake your phone on its own.
+(()=>{const w=store.get('fg.water',null);if(!w||!w.on)return;const every=Math.max(1,Math.min(6,+w.every||2)),from=+w.from||8,to=+w.to||20;
+ const check=()=>{const now=new Date(),h=now.getHours(),cur=store.get('fg.water',null);if(!cur||!cur.on||h<from||h>=to)return;
+  const last=+cur.last||0;if(Date.now()-last<every*36e5)return;
+  const food=store.get('fg.food.'+now.toDateString(),{}),g=+food.glasses||0;
+  cur.last=Date.now();store.set('fg.water',cur);
+  const msg=g?`Time for a glass of water. You are at ${g} today.`:'Time for a glass of water.';
+  try{if('Notification'in window&&Notification.permission==='granted'){new Notification('Forge Gainz',{body:msg});return}}catch{}
+  const b=el('div',{role:'status',class:'upd'},el('span',{},msg),el('a',{class:'mini',href:'nutrition.html'},'Log it'),el('button',{type:'button',class:'mini',onclick:()=>b.remove()},'Dismiss'));document.body.append(b);setTimeout(()=>b.remove(),20000)};
+ setTimeout(check,4000);setInterval(check,60000)})();

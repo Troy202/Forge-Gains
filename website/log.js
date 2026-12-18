@@ -157,7 +157,7 @@ function streak(){const st=Iron.streak(Iron.activeDates(Iron.read())),n=st.n;$('
 /* ---------- rest timer ---------- */
 let ends=0,ticking=null,audio=null;
 function buzz(){try{navigator.vibrate?.([250,100,250])}catch{}}
-function beep(){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.65)}catch{}}
+function beep(){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;Sfx.tune(o,880);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.65)}catch{}}
 function paintRest(){const left=ends?Math.max(0,Math.ceil((ends-Date.now())/1000)):rest;
  $('restleft').textContent=clock(left);$('resttimer').classList.toggle('running',!!ends);
  $('restgo').firstChild.textContent=ends?'Skip rest':'Start rest';
