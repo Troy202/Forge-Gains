@@ -5,17 +5,49 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-/* Topic: the lifter's ruled logbook. */
-.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;align-items:start}
-.ex{background:var(--chalk);color:var(--iron);border-radius:4px;padding:14px 14px 14px 30px;min-width:0;box-shadow:6px 8px 0 var(--iron);background-image:linear-gradient(90deg,transparent 18px,#9e3b2e88 18px,#9e3b2e88 20px,transparent 20px)}
-.ex p{margin:4px 0}.ex .plan{font-weight:600}.ex .last{font-size:.95rem}.ex .tip{color:var(--oxblood);font-weight:600}
+/* Topic: the lifter's ruled logbook, with a chalkboard on top. */
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chalk{background:#232a26;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:5px 5px;border:10px solid #7a5a2c;border-radius:6px;box-shadow:inset 0 0 30px #000a,6px 8px 0 var(--iron);padding:16px 18px;margin-block:12px 20px;color:#eee8d6}
+.chalk h2{margin:0;font:1.7rem var(--display);color:#f4eed9}.chalk p{margin:4px 0}
+.chalk .hello{font:1.05rem var(--body);color:#cfc7ae}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin-top:12px}
+.stats div{border:2px dashed #eee8d655;border-radius:4px;padding:8px 10px;text-align:center}
+.stats b{display:block;font:1.6rem var(--display);color:var(--brass);line-height:1.1}.stats small{color:#cfc7ae}
+.meter{height:12px;border-radius:6px;background:#0007;border:1.5px solid #eee8d655;margin-top:12px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--oxblood),var(--brass));transition:width .4s}
+#cheer{min-height:1.5em;font-style:italic;color:#e8dcb0}
+.who{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin-block:10px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:18px;align-items:start}
+.ex{position:relative;background:var(--chalk);color:var(--iron);border-radius:4px;padding:14px 14px 14px 32px;min-width:0;box-shadow:6px 8px 0 var(--iron);background-image:linear-gradient(90deg,transparent 20px,#9e3b2e88 20px,#9e3b2e88 22px,transparent 22px),repeating-linear-gradient(transparent 0 31px,#5b7a9922 31px 32px)}
+.ex.complete{outline:3px solid var(--oxblood);outline-offset:2px}
+.ex h3{margin:0 0 2px;font-size:1.35rem}
+.ex p{margin:4px 0}.ex .plan{font-weight:600}.ex .last{font-size:.95rem}
+.pips{display:flex;gap:5px;margin-block:6px}.pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--oxblood);background:transparent}.pips i.on{background:var(--oxblood)}
+.set{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:end;padding-block:10px;border-top:1px solid #5b7a9966}
+.set .n{width:34px;height:34px;border-radius:50%;background:var(--iron);color:var(--chalk);display:grid;place-items:center;font:1.05rem var(--display);align-self:center}
+.set.done .n{background:var(--oxblood)}
+.field{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.85rem;min-width:0}
+.step{display:flex;align-items:stretch}
+.step button{width:38px;min-height:42px;border:2px solid var(--iron);background:var(--iron);color:var(--chalk);font:700 1.3rem var(--body);cursor:pointer;padding:0}
+.step button:first-child{border-radius:6px 0 0 6px}.step button:last-child{border-radius:0 6px 6px 0}
+.step button:hover{background:var(--oxblood);border-color:var(--oxblood)}
+.step input{width:100%;min-width:2.6em;text-align:center;border-radius:0;background:#fff;color:var(--iron);border:2px solid var(--iron);border-inline:0;font:700 1.1rem var(--body);padding:4px 2px}
+.set .foot{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.plates{font-size:.85rem;color:#4a463c;min-width:0}
+.stamp{min-height:44px;min-width:118px;border:3px solid var(--oxblood);border-radius:6px;background:transparent;color:var(--oxblood);font:1rem var(--display);letter-spacing:.06em;cursor:pointer;padding:0 14px}
+.stamp:hover{background:#9e3b2e22}
+.set.done .stamp{background:var(--oxblood);color:var(--chalk);transform:rotate(-2deg);animation:thunk .28s ease-out}
+@keyframes thunk{0%{transform:scale(1.5) rotate(-9deg);opacity:.2}100%{transform:scale(1) rotate(-2deg);opacity:1}}
+.feel{margin-top:12px;border-top:2px dashed var(--oxblood);padding-top:10px}
+.feel legend{font-weight:600;padding:0}
+.feel .opts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.feel button{flex:1;min-width:84px;min-height:44px;border:2px solid var(--iron);background:transparent;color:var(--iron);border-radius:6px;font:600 1rem var(--body);cursor:pointer}
+.feel button[aria-pressed=true]{background:var(--iron);color:var(--chalk)}
+.verdict{margin-top:10px;padding:8px 10px;border-radius:4px;background:#fff8;font-weight:600}
+.verdict.up{background:var(--oxblood);color:var(--chalk);animation:thunk .3s ease-out}
 .ex .row{gap:8px;margin-block:10px 0}
-.ex input[type=number]{width:4.6em;background:#fff9;color:var(--iron);border-color:#9e3b2e99}
-.set{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding-block:7px;border-bottom:1px solid #5b7a9955}
-.set b{min-width:3.2em}.set label{flex-direction:row;align-items:center;gap:5px}
-.set .tick{margin-left:auto;min-height:40px}.tick input{width:24px;height:24px;accent-color:var(--oxblood)}
-.set.done{background:#9e3b2e22}
-@media(max-width:480px){.ex{padding-right:10px}.set{gap:6px}.set b{min-width:2.4em}.set label{gap:3px}.ex .set input[type=number]{width:3.2em;padding-inline:4px}.set .tick{font-size:.9rem}}
+.ex .minirow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .timer{position:sticky;bottom:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--iron);border:2px solid var(--brass);border-radius:10px 10px 0 0;padding:8px 14px;margin-top:20px}
 #streak{font:1.3rem var(--display);color:var(--brass)}#streak:empty{display:none}
 #restleft{font:2.2rem var(--display);min-width:3.2em;text-align:center;color:var(--chalk)}
@@ -23,16 +55,28 @@
 .timer label{flex-direction:row;align-items:center;gap:6px}
 #chart svg{width:100%;max-width:640px;height:auto;display:block}#chart text{fill:var(--dim);font:11px var(--body)}
 details{background:var(--panel);border-radius:8px;padding:10px 14px;margin-block:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
-[hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table.hist{border-collapse:collapse;width:100%;margin-block:8px}.hist th,.hist td{text-align:left;padding:6px 8px;border-bottom:1px solid #e9e0cc33;vertical-align:top}.hist th{color:var(--dim);font-weight:600}
+.up{color:#f0c46a;font-weight:700}
+.rank{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}.rank b{font:1.3rem var(--display);color:var(--brass)}
+@media(max-width:480px){.timer{padding:6px 10px;gap:4px 12px;margin-top:12px}#restleft{font-size:1.7rem}.stats b{font-size:1.35rem}.ex{padding-right:10px}.chalk{padding:12px}.stamp{min-width:104px}}
 </style></head><body>
-<main class="wrap">
+<main class="wrap" id="top">
 <h1>Workout log</h1>
-<p id="planname"></p>
-<p id="streak"></p>
-<div class="row"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label></div>
+<section class="chalk" aria-labelledby="hello">
+ <h2 id="hello">Let's lift</h2>
+ <p class="hello" id="planname"></p>
+ <p id="streak"></p>
+ <div class="stats" id="today">
+  <div><b id="stSets">0/0</b><small>sets done</small></div>
+  <div><b id="stVol">0</b><small id="stVolU">lb moved</small></div>
+  <div><b id="stTime">0:00</b><small>on the clock</small></div>
+ </div>
+ <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+ <p id="cheer" aria-live="polite"></p>
+</section>
+<div class="who"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label><label>Call me <input id="name" maxlength="24" autocomplete="nickname" placeholder="Your name"></label></div>
 <p id="phase"></p>
-<p>Enter what you did and tick each set when it's done. Ticking a set starts your rest timer.</p>
+<p>Set the weight and reps, then stamp each set when it's done. Stamping starts your rest timer. Hit every rep on every set and the logbook tells you when to add weight.</p>
 <div class="sheet" id="sheet"></div>
 <div class="row" id="finishrow"><b id="progress"></b></div>
 <p id="saved" role="status"></p>
@@ -40,11 +84,17 @@ details{background:var(--panel);border-radius:8px;padding:10px 14px;margin-block
  <b id="restleft">1:30</b><span id="restbtns"></span><label>Rest length <select id="rest"></select></label>
 </div>
 <p class="sr" id="restsay" aria-live="assertive"></p>
-<h2>Your progress</h2>
-<p id="nohistory">Finish a workout and your progress shows here.</p>
-<div id="progressbox" hidden><label>Exercise <select id="pick"></select></label><div id="chart"></div></div>
-<h2>Past workouts</h2>
-<div id="history"></div>
+<h2>Your logbook</h2>
+<p id="nohistory">Finish a workout and your history shows here.</p>
+<div id="book" hidden>
+ <div class="chalk"><div class="rank"><b id="rankname"></b><span id="ranknext"></span></div><div class="meter" aria-hidden="true"><i id="rankbar"></i></div><div class="stats" id="allstats"></div></div>
+ <h3>Every lift, session by session</h3>
+ <label>Exercise <select id="pick"></select></label>
+ <div id="chart"></div><div id="byex"></div>
+ <h3>Past workouts</h3>
+ <div id="history"></div>
+ <div class="row"><button type="button" class="mini" id="csv">Download history (CSV)</button></div>
+</div>
 <dialog id="dlg"></dialog>
 </main>
 <script src="data.js"></script><script src="figures.js"></script><script src="variants.js"></script><script src="common.js"></script><script src="pr.js"></script><script src="plan.js"></script><script src="log.js"></script>

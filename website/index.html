@@ -25,8 +25,38 @@
 .tile{display:block;text-decoration:none;background:var(--panel);border:2px solid var(--brass);border-radius:8px;padding:14px 16px}
 .tile:hover{background:var(--iron)}.tile small{display:block;color:var(--dim);font-weight:400}.tile b{display:block;font:1.35rem var(--display);color:var(--brass);margin:2px 0}
 .tile.go{border-color:var(--chalk)}
+
+.wall{display:grid;grid-template-columns:auto 1fr;gap:18px 28px;align-items:center;text-align:left;margin-block:10px 28px;padding:20px;background:var(--panel);border:3px solid var(--brass);border-radius:10px;box-shadow:8px 10px 0 var(--iron)}
+.wall .clockbtn{background:none;border:0;padding:0;cursor:pointer;width:min(210px,56vw);border-radius:50%}
+.wall .clockbtn svg{display:block;width:100%;height:auto;filter:drop-shadow(5px 6px 0 #0008)}
+.wall .greet{margin:0 0 4px;font-size:1.15rem;color:var(--dim)}
+.wall .dow{margin:0;font:2.6rem/1.1 var(--display);color:var(--chalk)}
+.wall .dmy{margin:2px 0 10px;font-size:1.3rem;color:var(--dim)}
+.wall .digital{display:inline-block;margin:0;font:1.9rem var(--display);color:var(--brass);background:var(--iron);border:2px solid var(--brass);border-radius:4px;padding:2px 14px}
+.wall .nameline{margin:12px 0 0;font-size:1rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wall .motto{margin:12px 0 0;font-size:1.1rem;font-style:italic;color:#e8dcb0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.wall .week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;padding:0;margin:4px 0 0;width:100%}
+.chip{display:block;text-align:center;border:2px solid #c49a4566;border-radius:6px;padding:6px 2px;background:var(--iron);color:var(--chalk);text-decoration:none;font-size:.8rem;min-height:60px;min-width:0}
+.chip b{display:block;font:1.2rem var(--display)}.chip span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.now{border-color:var(--brass);background:var(--oxblood)}.chip.done{border-color:var(--brass)}.chip.done span{color:var(--brass);font-weight:700}.chip.now.done span{color:var(--chalk)}
+.chip.off{opacity:.55}
+a.chip:hover{background:var(--oxblood)}
+.tile button.mini{margin-top:8px}
+@media(max-width:640px){.wall{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 12px}.wall .dow{font-size:2.1rem}.wall .nameline,.wall .motto{justify-content:center}.wall .chip{font-size:.7rem;padding:5px 0}}
 </style></head><body>
 <main class="wrap hero">
+<section class="wall" aria-label="Date and time">
+ <button type="button" class="clockbtn" id="clockbtn" aria-label="Wall clock. Press to switch between 12 and 24 hour time"><svg id="clock" viewBox="-100 -100 200 200" aria-hidden="true"></svg></button>
+ <div>
+  <p class="greet" id="greet"></p>
+  <p class="dow" id="dow"></p>
+  <p class="dmy" id="dmy"></p>
+  <p class="digital"><time id="digital"></time></p>
+  <p class="nameline"><button type="button" class="mini" id="namebtn">Add your name</button><button type="button" class="mini" id="tourbtn">Take the tour</button><label id="namelab" hidden>Call me <input id="nm" maxlength="24" autocomplete="nickname"></label></p>
+  <p class="motto"><span id="motto"></span><button type="button" class="mini" id="another">Another</button></p>
+ </div>
+ <ol class="week" id="week" aria-label="This week"></ol>
+</section>
 <svg class="crest" viewBox="0 0 560 430" role="img" aria-label="Forge Gainz crest: a barbell over an anvil">
  <circle cx="280" cy="215" r="206" fill="#17181a" stroke="#c49a45" stroke-width="8"/><circle cx="280" cy="215" r="190" fill="none" stroke="#e9e0cc" stroke-width="2" stroke-dasharray="2 7"/>
  <path id="top" d="M118 215a162 162 0 0 1 324 0" fill="none"/><path id="bot" d="M108 215a172 172 0 0 0 344 0" fill="none"/>
@@ -39,7 +69,7 @@
 <h1>Forged one rep at a time</h1>
 <p>Plan your split, learn the lifts and keep track of what you eat. Built for an iPhone app, with tools you can try here today.</p>
 <div class="row center"><a class="bb" href="myplan.html"><span>Find my plan</span></a></div>
-<section class="today" id="today" aria-labelledby="todayh" hidden><h2 id="todayh">Today</h2><div class="tiles" id="tiles"></div></section>
+<section class="today" id="today" aria-labelledby="todayh" hidden><h2 id="todayh">Today</h2><div class="tiles" id="tiles"></div><p class="row center"><button type="button" class="mini" id="glass">Drink a glass of water</button><span id="glassn" role="status"></span></p></section>
 <div class="bar" aria-hidden="true"><div class="side l" id="L"></div><div class="collar"></div><div class="side" id="R"></div></div>
 <div class="total" id="total" aria-live="polite"></div>
 <div class="row center" id="coins"></div>
@@ -57,7 +87,7 @@
  <a class="sign" href="join.html"><b>Join the list</b>Hear when the app opens</a>
 </nav>
 </main>
-<script src="common.js"></script>
+<script src="common.js"></script><script src="tour.js"></script>
 <script>
 let plates=[45,25];const size={45:165,35:145,25:122,10:94,5:74,2.5:58};
 function draw(){for(const s of ['L','R'])$(s).replaceChildren(...plates.map(p=>{const d=el('div',{class:'pl'});d.style.height=size[p]+'px';return d}));$('total').textContent=(45+2*plates.reduce((a,b)=>a+b,0))+' lb'}
@@ -83,4 +113,67 @@ $('coins').append(barbell('Strip the bar',()=>{plates=[];draw()}));draw();
  else if(log.length||runs.length)tile('nutrition.html','Food and water today','Nothing logged yet','Add what you have eaten.');
  if(runs.length){const r=runs.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];tile('run.html','Latest run',(r.m/1609.344).toFixed(2)+' miles, '+runTime(r.s),niceDay(r.date))}
  if(tiles.length){$('tiles').replaceChildren(...tiles);$('today').hidden=false;if(dayOf||log.length||runs.length)document.querySelector('.crest').before($('today'))}})();
+
+// Wall clock, date, greeting and week strip. Everything is read from this browser only.
+(()=>{const NS='http://www.w3.org/2000/svg',mk=(t,a,x)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(x!=null)n.textContent=x;return n};
+ const arr=v=>Array.isArray(v)?v:[],cleanName=v=>String(v||'').replace(/[<>]/g,'').trim().slice(0,24);
+ const svg=$('clock');
+ svg.append(mk('circle',{r:98,fill:'#c49a45'}),mk('circle',{r:92,fill:'#8a6a2a'}),mk('circle',{r:88,fill:'#efe6cf'}),mk('circle',{r:84,fill:'none',stroke:'#17181a55','stroke-width':1}));
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,l=i%5?4:9,r=84;svg.append(mk('line',{x1:Math.sin(a)*r,y1:-Math.cos(a)*r,x2:Math.sin(a)*(r-l),y2:-Math.cos(a)*(r-l),stroke:'#17181a','stroke-width':i%5?1:2.4}))}
+ for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;svg.append(mk('text',{x:Math.sin(a)*64,y:-Math.cos(a)*64+5,'text-anchor':'middle','font-family':"'Alfa Slab One',Georgia,serif",'font-size':15,fill:'#17181a'},i))}
+ svg.append(mk('text',{x:0,y:-28,'text-anchor':'middle','font-family':"'Alfa Slab One',Georgia,serif",'font-size':8,fill:'#9e3b2e','letter-spacing':1.5},'FORGE GAINZ'));
+ const hand=(w,len,col,tail)=>mk('line',{x1:0,y1:tail,x2:0,y2:-len,stroke:col,'stroke-width':w,'stroke-linecap':'round'});
+ const hh=hand(5,46,'#17181a',8),mm=hand(3.4,68,'#17181a',10),ss=hand(1.6,76,'#9e3b2e',16);
+ svg.append(hh,mm,ss,mk('circle',{r:5,fill:'#9e3b2e'}),mk('circle',{r:1.8,fill:'#efe6cf'}));
+ let h24=!!store.get('fg.clock24',false);
+ const greetFor=h=>h<5?'Burning the midnight oil':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ let lastDay='';
+ const name=()=>cleanName(store.get('fg.name',''));
+ function tick(){const n=new Date(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds();
+  hh.setAttribute('transform',`rotate(${(h%12)*30+m*.5})`);mm.setAttribute('transform',`rotate(${m*6+s*.1})`);ss.setAttribute('transform',`rotate(${s*6})`);
+  $('digital').textContent=n.toLocaleTimeString('en-US',{hour:h24?'2-digit':'numeric',minute:'2-digit',hour12:!h24,...(h24?{}:{})});$('digital').dateTime=n.toTimeString().slice(0,5);
+  $('greet').textContent=name()?`${greetFor(h)}, ${name()}.`:`${greetFor(h)}.`;
+  const key=n.toDateString();if(key!==lastDay){lastDay=key;
+   const start=new Date(n.getFullYear(),0,0),doy=Math.floor((n-start)/864e5),yearLen=(n.getFullYear()%4===0&&n.getFullYear()%100!==0)||n.getFullYear()%400===0?366:365;
+   $('dow').textContent=n.toLocaleDateString('en-US',{weekday:'long'});
+   $('dmy').textContent=`${n.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Day ${doy} of ${yearLen}.`;
+   motto();week()}}
+ $('clockbtn').onclick=()=>{h24=!h24;store.set('fg.clock24',h24);tick()};
+ // A saying for each day.
+ const SAYS=['Show up first. The weight can wait its turn.','Good form is a promise you keep to your future self.','Small plates, added often, make heavy bars.','Rest is part of the workout.','Chalk up, breathe in, lift.','Nobody remembers the easy days, so make the hard one count.','Sweat is just effort made visible.','Leave the gym a little stronger than you walked in.','Slow reps teach more than fast ones.','Your only rival is last month\'s you.','Warm up like you plan to be here for years.','Every rep you finish is one you never have to wonder about.','Eat like you want to train tomorrow.','Water first. Then iron.','A short workout beats a skipped one.','Strong is built a Tuesday at a time.','Respect the weight and it will respect you.','Count the reps. Then count the weeks.','Tired is not the same as done.','The bar does not care about your excuses, so give it none.','Keep a log. Memory flatters, paper tells the truth.','Go heavier only when every rep was clean.','Stretch like it is part of the work, because it is.','Pick one lift today and make it better.','Progress is quiet until it is obvious.','Hydrate, hinge, hold your brace.','Make the next set the best set.','One more week on the board.','Steady beats flashy.','Today is a good day to add five pounds.'];
+ let off=0;const idx=()=>{const n=new Date();return(Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)+off)%SAYS.length};
+ function motto(){$('motto').textContent=SAYS[idx()]}
+ $('another').onclick=()=>{off++;motto()};
+ // Name
+ const showName=()=>{const has=!!name();$('namebtn').textContent=has?'Change name':'Add your name';$('nm').value=name()};
+ $('namebtn').onclick=()=>{$('namelab').hidden=!$('namelab').hidden;if(!$('namelab').hidden)$('nm').focus()};
+ $('nm').oninput=()=>{store.set('fg.name',cleanName($('nm').value));tick()};
+ $('nm').onkeydown=ev=>{if(ev.key==='Enter'||ev.key==='Escape'){$('namelab').hidden=true;showName();$('namebtn').focus()}};
+ $('nm').onblur=()=>{showName()};
+ // The week strip: planned days, stamped when you trained or ran.
+ function week(){const plan=store.get('fg.current',null),log=arr(store.get('fg.log',[])),runs=arr(store.get('fg.runs',[]));
+  const did=new Set([...log,...runs].filter(x=>x&&typeof x.date==='string').map(x=>x.date));
+  const typeOn=d=>{try{if(!plan||!arr(plan.days).length||typeof plan.start!=='string')return null;const n=plan.days.length;let i;
+   if(plan.mode==='week')i=(d.getDay()+6)%7;else{const[y,m,dd]=plan.start.split('-').map(Number),k=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(y,m-1,dd))/864e5);i=((k%n)+n)%n}
+   const x=plan.days[i];return x&&typeof x.type==='string'?{type:x.type,i}:null}catch{return null}};
+  const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),kids=[];
+  for(let k=0;k<7;k++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k),iso=isoDay(d),p=typeOn(d),isToday=d.toDateString()===t.toDateString(),past=d<new Date(t.getFullYear(),t.getMonth(),t.getDate());
+   const rest=p?.type==='rest',done=did.has(iso),label=done?'Done':p?(rest?'Rest':cap(p.type.replace(/[-_]/g,' '))):'',cls='chip'+(isToday?' now':'')+(done?' done':'')+(past&&!done&&p&&!rest?' off':'');
+   const inner=[el('small',{},d.toLocaleDateString('en-US',{weekday:'short'})),el('b',{},String(d.getDate())),el('span',{},label)];
+   const aria=`${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}${label?': '+label:''}${isToday?', today':''}`;
+   kids.push(el('li',{},p&&!rest?el('a',{class:cls,href:`log.html?day=${p.i}`,'aria-label':aria,'aria-current':isToday?'date':false},...inner):el('div',{class:cls,role:'group','aria-label':aria},...inner)))}
+  $('week').replaceChildren(...kids)}
+ $('tourbtn').onclick=()=>window.Tour.open();
+ window.homeRefresh=()=>{showName();tick();week()};
+ showName();tick();setInterval(tick,1000);
+ addEventListener('storage',()=>{showName();week()});
+ window.addEventListener('runs-changed',week);
+})();
+
+// One tap to log a glass of water; the nutrition page reads the same record.
+(()=>{const key=()=>'fg.food.'+new Date().toDateString(),read=()=>{const d=store.get(key(),{});return d&&typeof d==='object'?d:{}};
+ const show=()=>{const g=+read().glasses||0;$('glassn').textContent=g?`${g} glass${g>1?'es':''} today (${g*8} oz)`:'None yet today.'};
+ $('glass').onclick=()=>{const d=read();d.glasses=Math.min(40,(+d.glasses||0)+1);store.set(key(),d);show();
+  const t=[...document.querySelectorAll('.tile')].find(a=>a.getAttribute('href')==='nutrition.html');if(t&&!t.querySelector('small').textContent.startsWith('Food')===false&&/glass/.test(t.textContent))t.querySelector('span').textContent=t.querySelector('span').textContent.replace(/\d+ glass(es)?/,d.glasses+' glass'+(d.glasses>1?'es':''))};
+ show()})();
 </script></body></html>
