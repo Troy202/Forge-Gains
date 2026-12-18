@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<meta name="description" content="Choose light or dark, pick your own button and accent colors, and back up or move your Forge Gainz data.">
+<title>Settings | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the tool crib, where you set up your own gear. */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;align-items:start}
+.crib{background:var(--panel);border:2px solid var(--brass);border-radius:8px;padding:18px 20px;box-shadow:6px 8px 0 #0004;min-width:0}
+.crib h2{margin-top:0;font-size:1.5rem}
+.modes3{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.modes3 button{flex:1 1 120px;min-height:48px;background:var(--iron);color:var(--chalk);border:2px solid #e9e0cc44;border-radius:8px;font:1rem var(--display);cursor:pointer;padding:8px 12px}
+.modes3 button[aria-pressed=true]{background:var(--brass);color:var(--on-accent);border-color:var(--brass)}
+.pick{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}
+.pick label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.pick input[type=color]{width:84px;height:48px;padding:2px;border:2px solid var(--brass);border-radius:6px;background:var(--iron);cursor:pointer}
+.pick small{font-weight:400;color:var(--dim)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
+.swatches button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:76px;background:var(--iron);color:var(--chalk);border:2px solid #e9e0cc33;border-radius:8px;cursor:pointer;padding:10px 6px;font:600 .9rem var(--body)}
+.swatches button[aria-pressed=true]{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass)}
+.swatches .sw{display:flex;border-radius:999px;overflow:hidden;border:2px solid #0006}.swatches .sw i{display:block;width:26px;height:20px}
+.preview{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px;padding:14px;background:var(--charcoal);border:1.5px dashed #8886;border-radius:8px}
+.preview .tag2{border:2px solid var(--brass);color:var(--brass);padding:4px 12px;border-radius:999px;font:1rem var(--display)}
+.bar{height:12px;border:2px solid var(--brass);border-radius:8px;flex:1 1 140px;position:relative;overflow:hidden;background:var(--iron)}.bar i{position:absolute;inset:0 35% 0 0;background:var(--brass)}
+#colornote{margin:8px 0 0;min-height:1.4em}
+.files{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+.files input[type=file]{max-width:100%}
+</style></head><body>
+<main class="wrap" id="main">
+<h1>Settings</h1>
+<p class="lead">Set up the site the way you like it. Everything here stays on this device.</p>
+<div class="grid2">
+<section class="crib" aria-labelledby="lookh">
+<h2 id="lookh">Look</h2>
+<p>Page color. Charcoal is the default.</p>
+<div class="modes3" role="group" aria-label="Page color">
+ <button type="button" id="m-dark" data-mode="dark" aria-pressed="false">Dark</button>
+ <button type="button" id="m-light" data-mode="light" aria-pressed="false">Light</button>
+ <button type="button" id="m-auto" data-mode="auto" aria-pressed="false">Match my device</button>
+</div>
+<h3>Buttons and accents</h3>
+<p>Buttons are the red ones you press to log, start and save. The accent is the brass on borders, headings, numbers and highlights.</p>
+<div class="pick">
+ <label for="cb">Button color<input type="color" id="cb" value="#9e3b2e"><small id="cbname"></small></label>
+ <label for="ca">Accent color<input type="color" id="ca" value="#c49a45"><small id="caname"></small></label>
+</div>
+<p id="colornote" role="status"></p>
+<h3>Quick picks</h3>
+<div class="swatches" id="sw"></div>
+<div class="row"><button type="button" class="mini" id="reset">Back to classic</button></div>
+<div class="preview" aria-label="Preview"><span id="pvbtn" style="padding:10px 20px;border-radius:6px;border:2px solid var(--brass);font:1rem var(--display);background:var(--oxblood);color:var(--on-button)">Start workout</span><span class="tag2">Personal best</span><span class="bar" aria-hidden="true"><i></i></span></div>
+</section>
+<section class="crib" aria-labelledby="datah">
+<h2 id="datah">Your data</h2>
+<p>Workouts, runs, food, records, notes and settings live in this browser. Save a copy to move to a new phone or keep a backup.</p>
+<div class="files">
+ <span id="exportbtn"></span>
+ <label class="mini" style="display:inline-flex;align-items:center;cursor:pointer;padding:6px 12px">Import a backup<input type="file" id="imp" accept="application/json,.json" hidden></label>
+</div>
+<p id="datamsg" role="status"></p>
+<p class="src">A backup is a plain file with your data in it. Anyone who has it can read it, so keep it somewhere private. It never contains your password.</p>
+</section>
+</div>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="settings.js"></script>
+</body></html>
