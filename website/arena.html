@@ -17,6 +17,8 @@
 .board .date{color:#cfd8c8;margin:0}
 .moves{list-style:none;padding:0;margin:14px 0;display:grid;gap:6px}.moves li{display:grid;grid-template-columns:3.2em 1fr;gap:10px;align-items:baseline;border-bottom:2px dashed #f1eee255;padding-bottom:6px;font-size:1.3rem}
 .moves b{font:1.6rem var(--display);text-align:right;color:#ffe9a8}.moves small{display:block;color:#cfd8c8;font-size:.95rem}
+.what{border:2px dashed #f1eee2aa;border-radius:8px;padding:8px 14px;margin:10px 0;background:#0004;font-size:1.05rem}.what summary,.how summary{cursor:pointer;font-weight:700;color:#ffe9a8}.what ul{margin:6px 0;padding-left:1.2em}.what li{margin-block:4px}.what p{max-width:none}
+.how{margin-top:4px}.how summary{font-size:.95rem}.how p{font-size:1rem;margin:4px 0 2px;max-width:60ch;color:#f1eee2}
 .fmt{display:inline-block;border:3px solid #f1eee2;border-radius:6px;padding:0 10px;font:1.1rem var(--display);transform:rotate(-2deg);margin-bottom:6px}
 .clock{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;text-align:center;background:#0006;border:3px solid #f1eee2;border-radius:10px;padding:12px;margin-top:10px}
 .clock .big{font:clamp(3rem,16vw,5.4rem)/1 var(--display);color:#ffe9a8;font-variant-numeric:tabular-nums}
@@ -47,6 +49,17 @@
 <section class="board" id="hammer" aria-labelledby="dh">
  <span class="fmt" id="fmt"></span>
  <h2 id="dh">The Daily Hammer</h2><p class="date" id="dtoday"></p>
+<details class="what" open><summary>New to workouts? Start here</summary>
+ <p>A workout is a short set of exercises done one after another to get your body moving and a little out of breath. You do not need equipment. Everything on this board uses only your body weight.</p>
+ <ul>
+  <li><b>Rep</b> is one time through a movement, like one squat.</li>
+  <li><b>Round</b> is doing every movement on the board once, in order. Then you start again at the top.</li>
+  <li><b>AMRAP</b> means "as many rounds as possible". There is a time limit, and you do as many rounds as you can before it runs out.</li>
+  <li><b>For time</b> means you do a set number of rounds and try to finish as fast as you can with good form.</li>
+  <li><b>Score</b> is your total reps for AMRAP, or your finish time for "for time". Beating your own past score is the goal.</li>
+ </ul>
+ <p>How to do it: read each movement below and tap "How to do it" for steps. Warm up for a few minutes first with marching in place, arm circles and easy squats. Move at a pace where you could still say a short sentence. Stop and rest if you feel dizzy, sharp pain or chest pain. Take the easier version any time. Quality beats speed.</p>
+</details>
  <p class="chalk" id="ddesc"></p><ol class="moves chalk" id="dmoves"></ol>
  <p class="chalk note" id="dscale" style="color:#cfd8c8"></p>
  <div class="clock" role="group" aria-label="Workout timer">
