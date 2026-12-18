@@ -145,9 +145,7 @@ const THEMES=[
  {id:'royal',name:'Royal plum',rank:4,a:'#cba6ec',o:'#5d3c8a',about:'A master smith\'s maker\'s mark.'},
  {id:'legend',name:'Forge legend',rank:5,a:'#ffd36b',o:'#7a1f1f',about:'Gold leaf on oxblood. Earned the hard way.',glow:true}];
 const hexOk=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
-function applyTheme(t=store.get('fg.theme',null),root=document.documentElement){
- if(t&&hexOk(t.a)&&hexOk(t.o)){root.style.setProperty('--brass',t.a);root.style.setProperty('--oxblood',t.o);root.dataset.glow=t.glow?'1':''}
- else{root.style.removeProperty('--brass');root.style.removeProperty('--oxblood');delete root.dataset.glow}}
+function applyTheme(){if(typeof applyLook==='function')applyLook()}
 const accent=()=>{const t=store.get('fg.theme',null);return t&&hexOk(t.a)?t.a:'#c49a45'};
 
 /* ---------- speaking a set: "bench 135 for 8" ---------- */

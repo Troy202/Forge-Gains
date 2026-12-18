@@ -38,7 +38,7 @@
 .plates{font-size:.85rem;color:#4a463c;min-width:0}
 .stamp{min-height:44px;min-width:118px;border:3px solid var(--oxblood);border-radius:6px;background:transparent;color:var(--oxblood);font:1rem var(--display);letter-spacing:.06em;cursor:pointer;padding:0 14px}
 .stamp:hover{background:#9e3b2e22}
-.set.done .stamp{background:var(--oxblood);color:var(--chalk);transform:rotate(-2deg);animation:thunk .28s ease-out}
+.set.done .stamp{background:var(--oxblood);color:var(--on-button);transform:rotate(-2deg);animation:thunk .28s ease-out}
 @keyframes thunk{0%{transform:scale(1.5) rotate(-9deg);opacity:.2}100%{transform:scale(1) rotate(-2deg);opacity:1}}
 .feel{margin-top:12px;border-top:2px dashed var(--oxblood);padding-top:10px}
 .feel legend{font-weight:600;padding:0}
@@ -46,7 +46,7 @@
 .feel button{flex:1;min-width:84px;min-height:44px;border:2px solid var(--iron);background:transparent;color:var(--iron);border-radius:6px;font:600 1rem var(--body);cursor:pointer}
 .feel button[aria-pressed=true]{background:var(--iron);color:var(--chalk)}
 .verdict{margin-top:10px;padding:8px 10px;border-radius:4px;background:#fff8;font-weight:600}
-.verdict.up{background:var(--oxblood);color:var(--chalk);animation:thunk .3s ease-out}
+.verdict.up{background:var(--oxblood);color:var(--on-button);animation:thunk .3s ease-out}
 .ex .row{gap:8px;margin-block:10px 0}
 .ex .minirow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .timer{position:sticky;bottom:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;background:var(--iron);border:2px solid var(--brass);border-radius:10px 10px 0 0;padding:8px 14px;margin-top:20px}
@@ -61,7 +61,7 @@ table.hist{border-collapse:collapse;width:100%;margin-block:8px}.hist th,.hist t
 .rank{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}.rank b{font:1.3rem var(--display);color:var(--brass)}
 
 /* Gym mode: one big next set, big buttons, nothing else. */
-.upnext{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;background:var(--oxblood);color:var(--chalk);border:3px solid var(--brass);border-radius:0 0 12px 12px;padding:10px 14px;margin-block:6px 10px;box-shadow:0 8px 0 var(--iron)}
+.upnext{position:sticky;top:0;z-index:12;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;background:var(--oxblood);color:var(--on-button);border:3px solid var(--brass);border-radius:0 0 12px 12px;padding:10px 14px;margin-block:6px 10px;box-shadow:0 8px 0 var(--iron)}
 .upnext small{grid-column:1}.upnext .big{font:1.7rem/1.1 var(--display);grid-column:1}.upnext .what{font:700 1.5rem var(--body);color:#ffe9a8;grid-column:1}
 .upnext .bigstamp{grid-column:2;grid-row:1/6;min-width:132px;min-height:96px;font:1.5rem var(--display);background:var(--chalk);color:var(--oxblood);border:4px solid var(--brass);border-radius:12px;cursor:pointer;transform:rotate(-2deg)}
 .upnext .bigstamp:active{transform:rotate(-2deg) scale(.95)}.upnext .mini{grid-column:1;justify-self:start;margin-top:4px}
@@ -76,10 +76,12 @@ body.gym .set .n{width:42px;height:42px}body.gym .minirow .mini{min-height:48px}
 .ramp{background:#fff8;border-radius:6px;padding:6px 12px;margin-block:8px}.ramp p{margin:4px 0}.ramp ol{list-style:none;padding:0;margin:4px 0}.ramp label{flex-direction:row;align-items:center;gap:8px;font-weight:600;min-height:38px}
 .ramp small{font-weight:400;color:#4a463c}.ramp input[type=checkbox]{width:20px;height:20px;accent-color:var(--oxblood)}
 .case{background:var(--panel);border:2px solid var(--brass);border-left-width:8px;border-radius:6px;padding:6px 16px 12px;margin-block:10px}.case h4{margin:6px 0 0;font:1.2rem var(--display);color:var(--brass)}
-dialog .opts{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}dialog .opts .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}.swaps{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.swaps p{flex-basis:100%;margin:0}
+dialog .opts{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}dialog .opts .mini[aria-pressed=true]{background:var(--brass);color:var(--on-accent)}.swaps{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.swaps p{flex-basis:100%;margin:0}
 .check{flex-direction:row;align-items:center;gap:8px;min-height:40px}.check input{width:20px;height:20px;accent-color:var(--brass)}
 .src{font-size:.9rem;color:var(--dim)}
 @media(max-width:480px){.timer{padding:6px 10px;gap:4px 12px;margin-top:12px}#restleft{font-size:1.7rem}.stats b{font-size:1.35rem}.ex{padding-right:10px}.chalk{padding:12px}.stamp{min-width:104px}}
+.ghost{color:#5b5543;font-size:.85rem;flex:1 1 100%;order:-1;opacity:.85}.ghost.beat{color:var(--brass);font-weight:700;opacity:1}
+#comeback{display:none}
 </style></head><body>
 <main class="wrap" id="top">
 <h1>Workout log</h1>
@@ -95,7 +97,7 @@ dialog .opts{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}dialog .opts .
  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
  <p id="cheer" aria-live="polite"></p>
 </section>
-<div class="who"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label><label>Call me <input id="name" maxlength="24" autocomplete="nickname" placeholder="Your name"></label><button type="button" class="mini" id="gym" aria-pressed="false">Gym mode</button><button type="button" class="mini" id="mic" aria-pressed="false" hidden>Log by voice</button></div>
+<div class="who"><label>Workout <select id="day"></select></label><label>Weights in <select id="unit"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select></label><label>Call me <input id="name" maxlength="24" autocomplete="nickname" placeholder="Your name"></label><button type="button" class="mini" id="gym" aria-pressed="false">Gym mode</button><button type="button" class="mini" id="repeat" title="Fill today with the weights and reps you used last time">Repeat last time</button><button type="button" class="mini" id="mic" aria-pressed="false" hidden>Log by voice</button></div>
 <p id="gymnote" role="status"></p><p id="voicesay" role="status" aria-live="polite"></p>
 <p id="phase"></p>
 <p id="intro">Set the weight and reps, then stamp each set when it's done. Stamping starts your rest timer. Hit every rep on every set and the logbook tells you when to add weight.</p>

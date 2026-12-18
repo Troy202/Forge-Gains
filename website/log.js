@@ -19,6 +19,7 @@ const clockLong=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600);retur
 const lastTimes=(id,before)=>log.filter(s=>s.date<before&&s.ex.some(x=>x.id===id&&x.sets.some(t=>t.done))).sort((a,b)=>b.date.localeCompare(a.date))
  .map(s=>{const x=s.ex.find(x=>x.id===id);return{date:s.date,unit:s.unit,target:x.target,planned:x.planned,sets:x.sets.filter(t=>t.done),easy:s.easy,feel:x.feel||''}});
 const lowerBody=e=>['quadriceps','hamstrings','glutes','lower back'].includes(e.muscles[0]);
+let backWeeks=0;
 const bodyweight=e=>e.equipment==='body only';
 const hitEvery=h=>!!h&&h.sets.length>=h.planned&&h.sets.every(t=>+t.r>=h.target);
 const topOf=h=>Math.max(0,...h.sets.map(t=>convert(+t.w||0,h.unit)));
@@ -33,6 +34,10 @@ function progress(e,item,day,all){const history=all.filter(h=>!h.easy),last=hist
  // A deload week the plateau detective set up: lighter for a week, then the normal rule takes over.
  const dl=store.get('fg.deload',{})[e.id];
  if(dl&&dl.until>=isoDate(new Date())){const w=convert(dl.w,dl.unit);return{last:summary,weight:w,text:`Deload week: ${w} ${unit}, about 90%. Keep every rep easy, then build back up.`}}
+ // Comeback mode: after time away the numbers restart lower so getting back in is safe.
+ const away=Math.floor((Date.parse(isoDate(new Date())+'T12:00:00')-Date.parse(last.date+'T12:00:00'))/864e5);
+ if(away>=14&&!day.easy&&top&&!bodyweight(e)){const f=away>=56?.7:away>=28?.8:.9,grid2=unit==='kg'?1.25:2.5,w=Math.max(grid2,Math.round(top*f/grid2)*grid2);backWeeks=Math.max(backWeeks,Math.floor(away/7));
+  return{last:summary,weight:w,back:true,text:`Welcome back after ${Math.floor(away/7)} weeks. Start at ${w} ${unit} (${Math.round(f*100)}% of your last), keep every rep easy and build up.`}}
  if(day.easy)return{last:summary,weight:top||'',text:'Easier week: keep the weight, do fewer sets, leave more in the tank.'};
  const hitAll=hitEvery(last),struggled=h=>h&&h.sets.every(t=>+t.r<h.target-2);
  if(bodyweight(e)&&!top)return{last:summary,weight:'',up:hitAll,text:hitAll?(last.feel==='easy'?'Every rep, and it felt easy. Add 2 reps to each set, or try a harder version.':'You hit every rep. Add 1 rep to each set, or try a harder version.'):`Aim for ${item.reps} on every set.`};
@@ -59,14 +64,14 @@ function plates(w){const bar=unit==='kg'?20:45;w=+w;if(!(w>bar))return'';
 let draft=null,current=null,gym=!!store.get('fg.gym',false);
 const stampOf=new Map(),rowOf=new Map();
 const saveDraft=()=>store.set('fg.draft',draft);
-function start(i){const d=sessionDay(plan,i),date=isoDate(new Date()),label=`${dayLabel(plan,i)}: ${TYPES[d.type].name}`;
+function start(i){backWeeks=0;const d=sessionDay(plan,i),date=isoDate(new Date()),label=`${dayLabel(plan,i)}: ${TYPES[d.type].name}`;
  const kept=store.get('fg.draft'),saved=log.find(s=>s.date===date&&s.day===label);
  if(kept&&kept.date===date&&kept.day===label&&Array.isArray(kept.ex))draft=kept;
  else if(saved)draft=structuredClone(saved);
  else draft={id:date+'-'+Date.now().toString(36),date,day:label,unit,easy:!!d.easy,ex:d.items.map(x=>{const e=byId[x.id],s=x.unit==='reps'?suggest(e,x,d):{weight:''};
    return{id:x.id,kind:x.unit,target:x.reps,planned:x.sets,feel:'',sets:Array.from({length:x.sets},()=>({w:s.weight,r:x.reps,done:false}))}})};
  if(draft.unit!==unit){for(const x of draft.ex)for(const t of x.sets)if(t.w!=='')t.w=convert(+t.w,draft.unit);draft.unit=unit}
- $('phase').textContent=plan.block&&d.week?`Week ${d.week}, phase ${d.phase}${d.easy?': an easier week':''}.`:'';
+ $('phase').textContent=(plan.block&&d.week?`Week ${d.week}, phase ${d.phase}${d.easy?': an easier week':''}. `:'')+(backWeeks?`Comeback mode: you have been away about ${backWeeks} weeks, so today's weights start lighter.`:'');
  render(d)}
 function stepper(value,label,max,step,onchange){
  const input=el('input',{type:'number',inputmode:'decimal',min:0,max,step:'any',value,'aria-label':label,onchange:()=>commit(input.value)});
@@ -99,11 +104,13 @@ function exerciseCard(x,d){const e=byId[x.id];if(!e)return null;
   const paint=()=>{row.classList.toggle('done',t.done);stamp.setAttribute('aria-pressed',String(t.done));stamp.textContent=t.done?'Done':'Stamp it';stamp.setAttribute('aria-label',`${t.done?'Undo':'Mark done'}: ${name}`)};
   stamp.onclick=()=>{t.done=!t.done;if(t.done){draft.began??=Date.now();draft.ended=null;cheerAt++;
     const last=x.sets.every(y=>y.done);cheer(last?`${e.name} is done.`:CHEER[cheerAt%CHEER.length])}
-   saveDraft();paint();update();if(t.done&&!cardio)startRest();if(t.done)reveal()};
+   saveDraft();paint();beat();update();if(t.done&&!cardio)startRest();if(t.done)reveal()};
+  const prev=x.kind==='reps'?lastTimes(e.id,draft.date)[0]:null,pt=prev?prev.sets[Math.min(k,prev.sets.length-1)]:null,ghost=el('span',{class:'ghost'},pt?`Last time: ${convert(+pt.w||0,prev.unit)||'bodyweight'}${+pt.w?' '+unit:''} x ${pt.r}`:'');
+  const pv=pt?convert(+pt.w||0,prev.unit)*(+pt.r||0):0,beat=()=>{const now=(+t.w||0)*(+t.r||0);ghost.classList.toggle('beat',!!pv&&t.done&&now>pv);if(pt)ghost.textContent=`Last time: ${convert(+pt.w||0,prev.unit)||'bodyweight'}${+pt.w?' '+unit:''} x ${pt.r}${pv&&t.done&&now>pv?' \u2014 you beat it':''}`};
   const row=el('div',{class:'set'},el('span',{class:'n','aria-hidden':'true'},k+1),
    x.kind==='reps'?el('div',{class:'field'},el('span',{},`Weight (${unit})`),stepper(t.w,`${name}, weight in ${unit}`,1500,unit==='kg'?2.5:5,v=>{t.w=v;plateNote.textContent=isBar?plates(v):'';saveDraft();count()})):null,
    el('div',{class:'field',style:x.kind==='reps'?'':'grid-column:span 2'},el('span',{},cardio?'Minutes':x.kind==='sec'?'Seconds':'Reps'),stepper(t.r,`${name}, ${unitName}`,x.kind==='sec'?3600:300,x.kind==='sec'?5:1,v=>{t.r=v;saveDraft();update()})),
-   el('div',{class:'foot'},plateNote,stamp));
+   el('div',{class:'foot'},ghost,plateNote,stamp));
   rowOf.set(t,row);paint();card.append(row)});
  const opts=el('div',{class:'opts'});feel.append(opts);
  for(const[k,label]of[['easy','Easy'],['good','Solid'],['hard','Grind']])opts.append(el('button',{type:'button','data-k':k,'aria-pressed':'false',onclick:()=>{x.feel=x.feel===k?'':k;saveDraft();update()}},label));
@@ -348,6 +355,8 @@ $('unit').onchange=()=>{unit=$('unit').value;store.set('fg.unit',unit);if(draft)
 $('day').onchange=()=>{$('saved').textContent='';cheer('');start(+$('day').value)};
 $('pick').onchange=()=>{chart();byExercise()};
 $('csv').onclick=csv;
+$('repeat').onclick=()=>{if(!draft)return;let n=0;for(const x of draft.ex){if(x.kind!=='reps')continue;const l=lastTimes(x.id,draft.date)[0];if(!l)continue;x.sets.forEach((t,k)=>{if(t.done)return;const q=l.sets[Math.min(k,l.sets.length-1)],w=convert(+q.w||0,l.unit);t.w=w||'';t.r=+q.r||t.r});n++}
+ if(!n){cheer('Nothing to copy yet. Finish a session first.');return}saveDraft();render(current);cheer(`Last time's weights and reps are in for ${n} exercise${n>1?'s':''}. Change anything, then stamp.`)};
 $('gym').onclick=()=>setGym(!gym);
 if(SR){$('mic').hidden=false;$('mic').onclick=listen}
 $('restbtns').append(barbell('Start rest',()=>ends?stopRest():startRest(),{id:'restgo'}),el('button',{type:'button',class:'mini',id:'plus15','aria-label':'Add 15 seconds of rest',onclick:()=>{if(ends){ends+=15000;paintRest()}}},'+15 s'));

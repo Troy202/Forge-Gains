@@ -11,7 +11,7 @@
 .marquee::before,.marquee::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe9a8 45%,transparent 50%) 0 0/26px 10px repeat-x;animation:bulbs 1s steps(2) infinite}
 @keyframes bulbs{to{background-position:26px 0}}
 .marquee h1{margin:6px 0;color:#ffe9a8;text-shadow:0 0 18px #c49a45,4px 4px 0 var(--iron)}.marquee p{margin:4px auto}
-#groups,#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}#groups .mini[aria-pressed=true]{background:var(--oxblood)}#tabs .mini[aria-pressed=true]{background:var(--brass);color:var(--iron)}
+#groups,#tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}#groups .mini[aria-pressed=true]{background:var(--oxblood)}#tabs .mini[aria-pressed=true]{background:var(--brass);color:var(--on-accent)}
 #title{text-align:center}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;max-width:640px;margin:20px auto}
 .step{text-align:center;min-width:0;overflow-wrap:anywhere}.who b{display:block;font:1.2rem var(--display);font-weight:400}.who span{display:block}
@@ -27,7 +27,7 @@
 .track i{display:block;height:100%;width:var(--w);background:repeating-linear-gradient(115deg,var(--oxblood) 0 14px,#b4503f 14px 28px);animation:fill .9s ease-out both}
 .r1 .track i{background:repeating-linear-gradient(115deg,#c49a45 0 14px,#ffe9a8 14px 28px)}@keyframes fill{from{width:0}}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
-#goals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}.goal{border:2px dashed #e9e0cc77;border-radius:999px;padding:4px 14px;font-weight:600}.goal.got{border-style:solid;border-color:var(--brass);background:var(--brass);color:var(--iron)}
+#goals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:14px}.goal{border:2px dashed #e9e0cc77;border-radius:999px;padding:4px 14px;font-weight:600}.goal.got{border-style:solid;border-color:var(--brass);background:var(--brass);color:var(--on-accent)}
 #post{background:var(--panel);border-radius:10px;padding:4px 16px 12px}#post[hidden]{display:none}
 label[hidden]{display:none}
 .check{flex-direction:row;align-items:center;gap:8px}

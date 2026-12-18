@@ -1,7 +1,24 @@
 // Shared by every page.
 const PAGES=[['index.html','Home'],['myplan.html','My plan'],['log.html','Log'],['run.html','Run'],['calendar.html','Calendar'],['pr.html','PRs'],['board.html','PR board'],['ledger.html','Ledger'],['arena.html','Arena'],['toolbox.html','Toolbox'],['exercises.html','Exercises'],['splits.html','Splits'],['community.html','Community'],['warmup.html','Warm-up'],['nutrition.html','Nutrition'],['account.html','Account']];
-// A saved accent color, unlocked by rank on the Ledger page. Only a plain color code is accepted.
-try{const t=JSON.parse(localStorage.getItem('fg.theme')||'null'),ok=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);if(t&&ok(t.a)&&ok(t.o)){const r=document.documentElement;r.style.setProperty('--brass',t.a);r.style.setProperty('--oxblood',t.o);if(t.glow)r.dataset.glow='1'}}catch{}
+// How the site looks: dark or light page, and the colors you chose for buttons and accents.
+// Only plain color codes are accepted, and the text color on a button is picked so it stays readable.
+const hexOk=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b),hi=Math.max(x,y),lo=Math.min(x,y);return(hi+.05)/(lo+.05)};
+const bestOn=bg=>contrast(bg,'#17181a')>=contrast(bg,'#f4efe2')?'#17181a':'#f4efe2';
+// Darkens (or lightens) a color a step at a time until it reaches the contrast you ask for.
+function fitTo(hex,bg,min){let h=hex;for(let i=0;i<20&&contrast(h,bg)<min;i++){const k=lum(bg)>.5?0:255,m=x=>Math.round(x+(k-x)*.12).toString(16).padStart(2,'0');h='#'+[1,3,5].map(j=>m(parseInt(h.slice(j,j+2),16))).join('')}return h}
+function pageMode(){let m='dark';try{m=localStorage.getItem('fg.mode')||'dark';m=JSON.parse(m)}catch{}
+ if(m==='auto')m=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';return m==='light'?'light':'dark'}
+function applyLook(){try{const r=document.documentElement,mode=pageMode();if(mode==='light')r.dataset.mode='light';else delete r.dataset.mode;
+ let t=null;try{t=JSON.parse(localStorage.getItem('fg.theme')||'null')}catch{}
+ const a=t&&hexOk(t.a)?t.a:null,o=t&&hexOk(t.o)?t.o:null;
+ for(const[k,v]of[['--brass',a],['--oxblood',o]])v?r.style.setProperty(k,v):r.style.removeProperty(k);
+ const A=a||'#c49a45',O=o||'#9e3b2e';r.style.setProperty('--on-accent',bestOn(A));r.style.setProperty('--on-button',bestOn(O));r.style.setProperty('--brass-d',A);
+ // On the light page the accent is darkened until it can be read against the paper.
+ if(mode==='light')r.style.setProperty('--brass',fitTo(A,'#f0eadb',3));
+ if(t&&t.glow)r.dataset.glow='1';else delete r.dataset.glow}catch{}}
+applyLook();
 const $=id=>document.getElementById(id);
 function el(tag,attrs={},...kids){const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else if(k.startsWith('on'))n[k]=v;else if(v!==false&&v!=null)n.setAttribute(k,v===true?'':v)}n.append(...kids.filter(k=>k!=null&&k!==false));return n}
 function barbell(text,onclick,extra={}){return el('button',{class:'bb',type:'button',onclick,...extra},el('span',{},text))}
