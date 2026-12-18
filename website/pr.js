@@ -91,5 +91,24 @@ $('add').onsubmit=ev=>{ev.preventDefault();const event=eventOf($('lift').value),
   if(!store.set('fg.prs',[...typed(),r])){say('This browser would not save it.');return}}
  const record=beats(r,before);say(record?`New ${event.name.toLowerCase()} record. ${before?'The old one stays in your history.':'Your first one is on the wall.'}`:`Saved. Your record is still ${line(before)}.`);
  if(record)celebrate();for(const id of['weight','hr','min','sec'])$(id).value='';render()};
-render();
+/* ---------- strength trend: best estimated 1RM per day for one lift ---------- */
+function trend(){const entries=all(),keys=EVENTS.filter(e=>e.group!=='run'&&e.group!=='reps'&&entries.some(r=>r.lift===e.key&&r.reps<=10));
+ const sel=$('tlift'),keep=sel.value;sel.replaceChildren(...keys.map(e=>el('option',{value:e.key},e.name)));if(keys.some(e=>e.key===keep))sel.value=keep;
+ const box=$('trend');if(!keys.length){box.replaceChildren(el('p',{},'Log a few sets of a barbell lift and your trend line appears here.'));$('trendnote').textContent='';return}
+ const key=sel.value,by={};for(const r of entries.filter(r=>r.lift===key&&r.reps<=10)){const e=estimate([r]);if(!by[r.date]||e>by[r.date])by[r.date]=e}
+ const pts=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0]));
+ if(pts.length<2){box.replaceChildren(el('p',{},`One day logged so far: ${show(pts[0][1])} estimated. Train this lift again and the line will draw.`));$('trendnote').textContent='';return}
+ const NS='http://www.w3.org/2000/svg',node=(t,a,txt)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(txt!=null)n.textContent=txt;return n};
+ const v=pts.map(p=>unit==='kg'?p[1]*KG:p[1]),lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)*.15||5,y0=lo-pad,y1=hi+pad,W=640,H=260,L=46,R=14,T=14,B=30;
+ const t0=Date.parse(pts[0][0]),t1=Date.parse(pts.at(-1)[0]),X=d=>L+(Date.parse(d)-t0)/(t1-t0||1)*(W-L-R),Y=n=>T+(1-(n-y0)/(y1-y0))*(H-T-B);
+ const svg=node('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Estimated one-rep max for ${EVENTS.find(e=>e.key===key).name}: from ${Math.round(v[0])} to ${Math.round(v.at(-1))} ${unit} over ${pts.length} days.`});
+ for(let i=0;i<=3;i++){const n=y0+(y1-y0)*i/3;svg.append(node('line',{x1:L,x2:W-R,y1:Y(n),y2:Y(n),class:'gd'}),node('text',{x:L-6,y:Y(n)+4,'text-anchor':'end'},String(Math.round(n))))}
+ svg.append(node('text',{x:L,y:H-8},niceDay(pts[0][0])),node('text',{x:W-R,y:H-8,'text-anchor':'end'},niceDay(pts.at(-1)[0])));
+ svg.append(node('polyline',{class:'ln',points:pts.map((p,i)=>`${X(p[0])},${Y(v[i])}`).join(' ')}));
+ pts.forEach((p,i)=>svg.append(node('circle',{class:'dt',cx:X(p[0]),cy:Y(v[i]),r:5})));
+ box.replaceChildren(svg);const d=v.at(-1)-v[0];
+ $('trendnote').textContent=`${Math.round(v.at(-1))} ${unit} now, ${d>=0?'up':'down'} ${Math.abs(Math.round(d))} ${unit} since ${niceDay(pts[0][0])}. Highest day: ${Math.round(hi)} ${unit}.`}
+$('tlift').onchange=trend;
+
+render();trend();
 })();

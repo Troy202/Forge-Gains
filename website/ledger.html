@@ -48,6 +48,8 @@ dialog#story{width:min(560px,96vw);max-height:94vh;overflow:auto;background:#1b1
 .src{font-size:.9rem;color:var(--dim)}.page .src{color:#5b5543}
 .check{flex-direction:row;align-items:center;gap:8px}
 @media(max-width:480px){.book{padding:12px}.book .page{padding:10px 12px}}
+.bestlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.bestlist div{border:2px dashed #5b554388;border-radius:6px;padding:10px 12px;color:var(--iron)}.bestlist b{display:block;font:1.5rem var(--display);color:var(--oxblood)}.bestlist small{display:block}
+.gbarx{height:14px;border:2px solid var(--iron);border-radius:8px;overflow:hidden;background:#0001;margin:8px 0}.gbarx i{display:block;height:100%;width:0;background:var(--oxblood)}
 </style></head><body>
 <main class="wrap">
 <h1>Iron Ledger</h1>
@@ -65,6 +67,8 @@ dialog#story{width:min(560px,96vw);max-height:94vh;overflow:auto;background:#1b1
 
 <section class="book" id="foreman" aria-labelledby="fh"><h2 id="fh">The Foreman's report</h2><div class="page"><div class="note" id="fnote"></div><div class="stats3" id="fstats"></div></div></section>
 
+<section class="book" id="bests" aria-labelledby="bsh"><h2 id="bsh">Best week and best month</h2><div class="page"><div id="bestlist" class="bestlist"></div><p class="src" id="bestnote"></p>
+ <h3 id="chh">Season challenge</h3><p id="chtext"></p><div class="gbarx" aria-hidden="true"><i id="chbar"></i></div><div class="row left"><button type="button" class="bb" id="chjoin"><span>Join the challenge</span></button></div></div></section>
 <section class="book" id="year" aria-labelledby="yh"><h2 id="yh">Year in Iron</h2><div class="page"><p>A look back at your year: the weight you moved, your best lift, your longest streak. You can save it as a picture.</p>
  <div class="row left"><label>Year <select id="yearsel"></select></label><button type="button" class="bb" id="yearbtn"><span>Open my year</span></button></div><p id="yearmsg" role="status"></p></div></section>
 

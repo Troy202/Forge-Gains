@@ -108,5 +108,26 @@ function wardrobe(){const rk=I.rank(D.log),cur=store.get('fg.theme',null)?.id||'
    (()=>{const w=el('span',{class:'sw','aria-hidden':'true'});for(const c of [t.a,t.o,t.a]){const i=el('i');i.style.background=c;w.append(i)}return w})(),el('b',{},t.name),el('small',{},open?t.about:`Locked. Reach ${I.RANKS[t.rank][1]}.`))}))}
 
 quests();badges();foreman();wardrobe();
+/* ---------- best week, best month, season challenge ---------- */
+function bests(){const wk=new Map(),mo=new Map();
+ for(const[d,v]of days){if(!(v.vol>0||v.sessions.length||v.runs.length))continue;const w=I.weekStart(d),m=d.slice(0,7);
+  for(const[map,k]of[[wk,w],[mo,m]]){const x=map.get(k)||{vol:0,days:0};x.vol+=v.vol;x.days++;map.set(k,x)}}
+ const top=map=>[...map].sort((a,b)=>b[1].vol-a[1].vol||b[1].days-a[1].days)[0],bw=top(wk),bm=top(mo),cw=wk.get(I.weekStart(today))||{vol:0,days:0},cm=mo.get(key)||{vol:0,days:0};
+ const monthName=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const card=(t,big,small)=>el('div',{},el('small',{},t),el('b',{},big),el('small',{},small));
+ const list=$('bestlist');
+ if(!bw){list.replaceChildren(el('p',{},'Log a few workouts and your best week and month show up here.'));$('bestnote').textContent=''}
+ else{list.replaceChildren(card('Best week',showLb(bw[1].vol),`Week of ${niceDay(bw[0])}, ${bw[1].days} active day${bw[1].days>1?'s':''}`),card('This week',showLb(cw.vol),bw[0]===I.weekStart(today)?'This is your best week so far.':cw.vol>=bw[1].vol*.8?'Close to your best.':`${Math.round(100*cw.vol/bw[1].vol)}% of your best`),
+  card('Best month',showLb(bm[1].vol),`${monthName(bm[0])}, ${bm[1].days} active days`),card('This month',showLb(cm.vol),bm[0]===key?'This is your best month so far.':`${Math.round(100*cm.vol/bm[1].vol)}% of your best`));
+  $('bestnote').textContent='Totals count the weight you lifted in ticked sets: weight times reps.'}
+ // Season challenge: train on enough days across the season. Opt in; nothing is sent anywhere.
+ const season=L.seasonMonths(key),goal=36,ch=store.get('fg.season',null),on=ch&&ch.id===season.keys[0]&&ch.on;
+ let n=0;for(const[d,v]of days)if(season.keys.includes(d.slice(0,7))&&(v.sessions.length||v.runs.length))n++;
+ $('chh').textContent=season.name+' challenge';
+ $('chtext').textContent=on?`${Math.min(n,goal)} of ${goal} training days so far.${n>=goal?' Done. The season is yours.':''}`:`Train on ${goal} days between now and the end of the season. Lifting or running counts. You are at ${n} so far.`;
+ $('chbar').style.width=Math.min(100,Math.round(100*n/goal))+'%';
+ $('chjoin').hidden=!!on;$('chjoin').onclick=()=>{store.set('fg.season',{id:season.keys[0],on:true});bests()}}
+bests();
+
 if(fresh.added.length||fresh.badges?.length)setTimeout(celebrate,300);
 })();
