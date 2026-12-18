@@ -1,5 +1,5 @@
 // Shared by every page.
-const PAGES=[['index.html','Home'],['myplan.html','My plan'],['log.html','Log'],['run.html','Run'],['calendar.html','Calendar'],['pr.html','PRs'],['board.html','PR board'],['ledger.html','Ledger'],['arena.html','Arena'],['toolbox.html','Toolbox'],['exercises.html','Exercises'],['splits.html','Splits'],['community.html','Community'],['warmup.html','Warm-up'],['nutrition.html','Nutrition'],['account.html','Account'],['settings.html','Settings']];
+const PAGES=[['index.html','Home'],['myplan.html','My plan'],['log.html','Log'],['run.html','Run'],['calendar.html','Calendar'],['pr.html','PRs'],['board.html','PR board'],['ledger.html','Ledger'],['arena.html','Arena'],['toolbox.html','Toolbox'],['exercises.html','Exercises'],['splits.html','Splits'],['community.html','Community'],['warmup.html','Warm-up'],['nutrition.html','Nutrition'],['body.html','Body'],['notebook.html','Notebook'],['account.html','Account'],['settings.html','Settings']];
 // How the site looks: dark or light page, and the colors you chose for buttons and accents.
 // Only plain color codes are accepted, and the text color on a button is picked so it stays readable.
 const hexOk=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);

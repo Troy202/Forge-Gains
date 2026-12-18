@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b2d2f">
+<meta name="description" content="Track body measurements and keep progress photos on your own device. Nothing is uploaded.">
+<title>Body | Forge Gainz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Topic: the tailor's tape and the photo wall. */
+.crib{background:var(--panel);border:2px solid var(--brass);border-radius:8px;padding:16px 20px;margin-bottom:22px;box-shadow:6px 8px 0 #0004}
+.crib h2{margin-top:0;font-size:1.5rem}
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
+.mrow label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.tabs2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tabs2 button{min-height:40px;background:var(--iron);color:var(--chalk);border:1.5px solid #e9e0cc44;border-radius:999px;padding:4px 14px;cursor:pointer;font:600 .95rem var(--body)}.tabs2 button[aria-pressed=true]{background:var(--brass);color:var(--on-accent);border-color:var(--brass)}
+#bchart svg{width:100%;height:auto;display:block}#bchart text{fill:var(--dim);font:11px var(--body)}.ln{fill:none;stroke:var(--oxblood);stroke-width:3}.dt{fill:var(--brass);stroke:var(--iron);stroke-width:2}.gd{stroke:var(--dim);stroke-opacity:.3}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.photos figure{margin:0;background:var(--iron);border:2px solid var(--brass);border-radius:6px;padding:6px;box-shadow:4px 5px 0 #0004}.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:3px}.photos figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;font-size:.9rem}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.cmp figure{margin:0}.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border:2px solid var(--brass);border-radius:6px}
+.hist2{width:100%;border-collapse:collapse;margin-top:10px}.hist2 th,.hist2 td{text-align:left;padding:6px 8px;border-bottom:1px solid #8884}
+</style></head><body>
+<main class="wrap" id="main">
+<h1>Body</h1>
+<p class="lead">Measurements and progress photos, kept on this device only.</p>
+<section class="crib" id="gate" hidden><h2>Not shown on this account</h2><p>Body measurements and photos are hidden here. Training progress shows up in your lifts, runs and streaks instead. If you want to track your body, talk with a doctor or coach you trust first.</p></section>
+<div id="all">
+<section class="crib" aria-labelledby="addh"><h2 id="addh">Add measurements</h2>
+<form id="mform" class="mrow" novalidate>
+ <label for="md">Date<input type="date" id="md"></label>
+ <label for="mw">Weight<input id="mw" inputmode="decimal" autocomplete="off"></label>
+ <label for="mc">Chest<input id="mc" inputmode="decimal" autocomplete="off"></label>
+ <label for="mwa">Waist<input id="mwa" inputmode="decimal" autocomplete="off"></label>
+ <label for="mh">Hips<input id="mh" inputmode="decimal" autocomplete="off"></label>
+ <label for="ma">Arm<input id="ma" inputmode="decimal" autocomplete="off"></label>
+ <label for="mt">Thigh<input id="mt" inputmode="decimal" autocomplete="off"></label>
+ <span id="msave"></span>
+</form>
+<p id="mmsg" role="status"></p>
+<p class="src">Fill in what you want. Weight is in your chosen weight unit. Tape measurements use <b id="lenu">inches</b>. Measure at the same spot each time.</p>
+</section>
+<section class="crib" aria-labelledby="trh"><h2 id="trh">Trend</h2>
+<div class="tabs2" id="mtabs" role="group" aria-label="Measurement"></div>
+<div id="bchart" aria-live="polite"></div><p id="bnote" class="src"></p>
+<div style="overflow-x:auto"><table class="hist2" id="mtable"></table></div>
+</section>
+<section class="crib" aria-labelledby="phh"><h2 id="phh">Progress photos</h2>
+<p>Photos are saved inside this browser. They are never uploaded, and they are not part of a backup file or your account. Clearing site data deletes them.</p>
+<div class="row left"><label class="mini" style="display:inline-flex;align-items:center;cursor:pointer;padding:6px 12px">Add a photo<input type="file" id="pin" accept="image/*" hidden></label><button type="button" class="mini" id="pcmp">Compare first and latest</button></div>
+<p id="pmsg" role="status"></p><div class="photos" id="photos"></div><div class="cmp" id="cmp" hidden></div>
+</section>
+</div>
+</main>
+<script src="data.js"></script><script src="common.js"></script><script src="body.js"></script>
+</body></html>
